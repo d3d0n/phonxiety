@@ -14,7 +14,6 @@ class CallsStabilityTest {
         assertStableHolders(
             CallsUiState::class.java,
             CallsFailure::class.java,
-            CallBrief::class.java,
             CallAudioUiState::class.java,
             CallDetailUiState::class.java
         )

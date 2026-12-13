@@ -11,8 +11,8 @@ import kotlinx.serialization.Serializable
  *   section's root;
  * - every other key is pushed onto the stack of the section it was opened from, so back returns
  *   to that stack and a tab switch keeps it;
- * - [OnboardingKey], [LiveCallKey] and [ComposerKey] are full-screen flows and hide the
- *   navigation suite; everything else keeps it visible;
+ * - [OnboardingKey] and [LiveCallKey] are full-screen flows and hide the navigation suite;
+ *   everything else keeps it visible;
  * - a key restored by [androidx.navigation3.runtime.rememberNavBackStack] must be registered in
  *   the host's saved-state configuration and keep its class name in the R8 rules.
  *
@@ -53,18 +53,6 @@ data object UpdatesKey : NavKey
 @Serializable
 data class LiveCallKey(val callId: String) : NavKey
 
-/** One call's record, transcript, recording and actions. */
+/** One call's record, transcript and recording. */
 @Serializable
 data class CallDetailKey(val callId: String) : NavKey
-
-/**
- * A call placed from the phone. The prefill is what "call again" carries over; every field is
- * still editable and revalidated before anything is dialled.
- */
-@Serializable
-data class ComposerKey(
-    val destination: String? = null,
-    val goal: String? = null,
-    val context: String? = null,
-    val constraints: String? = null
-) : NavKey

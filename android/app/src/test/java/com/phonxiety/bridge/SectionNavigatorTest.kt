@@ -111,7 +111,6 @@ class SectionNavigatorTest {
         assertTrue(showsNavigationSuite(listOf(CallsKey, CallDetailKey("call-1"))))
         assertTrue(showsNavigationSuite(listOf(LabKey, DoctorKey)))
         assertFalse(showsNavigationSuite(listOf(DashboardKey, LiveCallKey("call-1"))))
-        assertFalse(showsNavigationSuite(listOf(CallsKey, ComposerKey())))
         assertFalse(showsNavigationSuite(listOf(DashboardKey, OnboardingKey())))
         assertFalse(showsNavigationSuite(listOf(OnboardingKey(), DoctorKey)))
     }

@@ -85,6 +85,12 @@
     <string name="settings_loglevel_error">Error</string>
     <string name="settings_device_help">The log viewer in the test lab keeps lines at or above this level. The system log always gets everything.</string>
 
+    <!-- Maintenance card -->
+    <string name="settings_card_maintenance_title">Maintenance</string>
+    <string name="settings_card_maintenance_subtitle">Check the setup and update the app</string>
+    <string name="settings_maintenance_doctor">Doctor</string>
+    <string name="settings_maintenance_updates">Updates</string>
+
     <!-- Daemon card -->
     <string name="settings_card_daemon_title">Daemon settings</string>
     <string name="settings_card_daemon_subtitle">Read from the daemon. A save sends only the keys that changed.</string>

@@ -93,7 +93,8 @@ data class SettingsCallbacks(
     val onRelayMode: (String) -> Unit = {},
     val onRelayUrls: (String) -> Unit = {},
     val onRefreshCandidates: () -> Unit = {},
-    val onOpenDoctor: () -> Unit = {}
+    val onOpenDoctor: () -> Unit = {},
+    val onOpenUpdates: () -> Unit = {}
 )
 
 /** Settings and auto-tune; the daemon's values and the phone's own, side by side. */
@@ -101,6 +102,7 @@ data class SettingsCallbacks(
 fun SettingsRoute(
     onBack: () -> Unit,
     onOpenDoctor: () -> Unit,
+    onOpenUpdates: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -141,7 +143,8 @@ fun SettingsRoute(
             onRelayMode = viewModel::setRelayMode,
             onRelayUrls = viewModel::setRelayUrls,
             onRefreshCandidates = viewModel::refreshCandidates,
-            onOpenDoctor = onOpenDoctor
+            onOpenDoctor = onOpenDoctor,
+            onOpenUpdates = onOpenUpdates
         ),
         snackbarHost = { SnackbarHost(snackbar) },
         modifier = modifier
@@ -184,6 +187,7 @@ fun SettingsScreen(
                 DeviceCard(state.phone, callbacks)
                 DaemonCard(daemon, callbacks)
                 AutoTuneCard(state.autoTune, callbacks)
+                MaintenanceCard(callbacks)
             }
             // The daemon card is three screens tall, so a pending save stays reachable from
             // anywhere in it.
@@ -451,6 +455,24 @@ private fun DeviceCard(phone: PhoneSettings, callbacks: SettingsCallbacks) {
             text = stringResource(R.string.settings_device_help),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** The two screens that have no tab of their own. */
+@Composable
+private fun MaintenanceCard(callbacks: SettingsCallbacks) {
+    SectionCard(
+        title = stringResource(R.string.settings_card_maintenance_title),
+        subtitle = stringResource(R.string.settings_card_maintenance_subtitle)
+    ) {
+        InCardTextButton(
+            label = stringResource(R.string.settings_maintenance_doctor),
+            onClick = callbacks.onOpenDoctor
+        )
+        InCardTextButton(
+            label = stringResource(R.string.settings_maintenance_updates),
+            onClick = callbacks.onOpenUpdates
         )
     }
 }

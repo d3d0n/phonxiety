@@ -17,7 +17,6 @@
     <string name="calls_unknown_number">Unknown number</string>
     <string name="calls_no_summary">No summary yet</string>
     <string name="calls_recording_available">Recording</string>
-    <string name="calls_place_call">Place a call</string>
     <string name="calls_status_unknown">Unknown</string>
     <string name="calls_open_call">Open the call</string>
 
@@ -135,7 +134,6 @@
     <string name="call_detail_role_agent">Agent</string>
     <string name="call_detail_role_far_end">Far end</string>
 
-    <string name="call_detail_action_call_again">Call again</string>
     <string name="call_detail_action_share">Share</string>
 
     <string name="call_detail_delete_title">Delete</string>

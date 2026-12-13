@@ -33,7 +33,6 @@ import com.phonxiety.bridge.model.LinkTests
 import com.phonxiety.bridge.model.LoopbackResult
 import com.phonxiety.bridge.model.MarksResponse
 import com.phonxiety.bridge.model.PauseResult
-import com.phonxiety.bridge.model.PlaceCallRequest
 import com.phonxiety.bridge.model.ProbeResult
 import com.phonxiety.bridge.model.RotateResult
 import com.phonxiety.bridge.model.SettingsSnapshot
@@ -43,7 +42,6 @@ import com.phonxiety.bridge.model.TestCallRequest
 import com.phonxiety.bridge.model.ToneResult
 import com.phonxiety.bridge.model.TranscriptPage
 import com.phonxiety.bridge.model.TranscriptTurn
-import com.phonxiety.bridge.model.ValidationResult
 import java.io.OutputStream
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -106,10 +104,6 @@ class FakeCallsApi : DaemonApi {
     override suspend fun linkTests(limit: Int?): ApiOutcome<LinkTests> = ApiOutcome.Failure(501, "unused", "unused")
 
     override suspend fun probe(candidates: List<String>?): ApiOutcome<ProbeResult> = ApiOutcome.Failure(501, "unused", "unused")
-
-    override suspend fun placeCall(request: PlaceCallRequest): ApiOutcome<CallSnapshot> = ApiOutcome.Failure(501, "unused", "unused")
-
-    override suspend fun validateCall(request: PlaceCallRequest): ApiOutcome<ValidationResult> = ApiOutcome.Failure(501, "unused", "unused")
 
     override suspend fun testCall(request: TestCallRequest): ApiOutcome<CallSnapshot> = ApiOutcome.Failure(501, "unused", "unused")
 

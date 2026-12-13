@@ -42,8 +42,7 @@
         "events_wait_s": 25,
         "max_duration_s": 3600,
         "ring_timeout_s": 180,
-        "test_call_max_duration_s": 60,
-        "calls_per_hour": 12
+        "test_call_max_duration_s": 60
       },
       "mark_kinds": [
         "agreed",

@@ -432,46 +432,6 @@ class LanListenerProbeTests(unittest.IsolatedAsyncioTestCase):
 
 
 class CallsTests(_ApiCase):
-    async def test_validate_reports_fields_without_dialing(self) -> None:
-        status, body = await self.call("POST", "/app/v1/calls/validate", body={
-            "destination": "+12025550123", "goal": "Book a table",
-        })
-        self.assertEqual((status, body["valid"]), (200, True))
-        self.assertTrue(body["warnings"])
-        status, body = await self.call("POST", "/app/v1/calls/validate", body={
-            "destination": "12", "goal": "Book a table",
-        })
-        self.assertEqual((status, body["valid"]), (200, False))
-        self.assertEqual(body["errors"][0]["location"], "destination")
-
-    async def test_place_requires_a_confirmation_and_echoes_it(self) -> None:
-        status, body = await self.call("POST", "/app/v1/calls", body={
-            "destination": "+12025550123", "goal": "Confirm the appointment",
-        })
-        self.assertEqual((status, body["code"]), (400, "confirmation_required"))
-        status, body = await self.call("POST", "/app/v1/calls", body={
-            "destination": "+12025550123", "goal": "Confirm the appointment", "confirmation_id": "c-1",
-        })
-        self.assertEqual(status, 200)
-        self.assertEqual(body["confirmation_id"], "c-1")
-        self.assertEqual(body["request_id"], "app-c-1")
-        self.assertEqual(body["state"], "preparing")
-        # Same confirmation again is the same idempotent request, not a second call.
-        status, again = await self.call("POST", "/app/v1/calls", body={
-            "destination": "+12025550123", "goal": "Confirm the appointment", "confirmation_id": "c-1",
-        })
-        self.assertEqual((status, again["call_id"]), (200, body["call_id"]))
-
-    async def test_the_hourly_cap_refuses_more_calls(self) -> None:
-        self.api.hourly_call_cap = 1
-        await self.call("POST", "/app/v1/calls", body={
-            "destination": "+12025550123", "goal": "Confirm", "confirmation_id": "cap-1",
-        })
-        status, body = await self.call("POST", "/app/v1/calls", body={
-            "destination": "+12025550123", "goal": "Confirm", "confirmation_id": "cap-2",
-        })
-        self.assertEqual((status, body["code"]), (429, "hourly_call_cap"))
-
     async def test_test_call_uses_a_canned_brief_and_never_retries(self) -> None:
         status, body = await self.call("POST", "/app/v1/test-call", body={"destination": "+12025550123", "max_duration_s": 120})
         self.assertEqual((status, body["code"]), (400, "invalid_argument"))
@@ -704,22 +664,6 @@ class SettingsTests(_ApiCase):
             status, body = await self.call("PUT", "/app/v1/settings", body={"values": values})
             self.assertEqual(status, 400, values)
             self.assertEqual(body["code"], "invalid_argument")
-
-    async def test_call_defaults_reach_a_validated_call(self) -> None:
-        await self.call("PUT", "/app/v1/settings", body={"values": {
-            "ring_timeout_s": 45,
-            "max_duration_s": 600,
-            "default_result_fields": ["heard"],
-            "default_constraints": "One short question.",
-        }})
-        status, body = await self.call("POST", "/app/v1/calls/validate", body={
-            "destination": "+12025550123", "goal": "Confirm the Friday appointment is still on.",
-        })
-        self.assertEqual(status, 200)
-        request = body["request"]
-        self.assertEqual(request["limits"], {"max_duration_s": 600, "ring_timeout_s": 45})
-        self.assertEqual(request["result_fields"], ["heard"])
-        self.assertEqual(request["constraints"], "One short question.")
 
 
 class TestLabAndDoctorTests(_ApiCase):

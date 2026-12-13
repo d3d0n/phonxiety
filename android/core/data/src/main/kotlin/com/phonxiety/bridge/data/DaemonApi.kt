@@ -19,7 +19,6 @@ import com.phonxiety.bridge.model.LinkTests
 import com.phonxiety.bridge.model.LoopbackResult
 import com.phonxiety.bridge.model.MarksResponse
 import com.phonxiety.bridge.model.PauseResult
-import com.phonxiety.bridge.model.PlaceCallRequest
 import com.phonxiety.bridge.model.ProbeResult
 import com.phonxiety.bridge.model.RotateResult
 import com.phonxiety.bridge.model.SettingsSnapshot
@@ -28,7 +27,6 @@ import com.phonxiety.bridge.model.SummaryResult
 import com.phonxiety.bridge.model.TestCallRequest
 import com.phonxiety.bridge.model.ToneResult
 import com.phonxiety.bridge.model.TranscriptPage
-import com.phonxiety.bridge.model.ValidationResult
 import java.io.OutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -80,10 +78,6 @@ interface DaemonApi {
         outcome: String? = null,
         farEnd: String? = null
     ): ApiOutcome<CallsPage>
-
-    suspend fun placeCall(request: PlaceCallRequest): ApiOutcome<CallSnapshot>
-
-    suspend fun validateCall(request: PlaceCallRequest): ApiOutcome<ValidationResult>
 
     suspend fun testCall(request: TestCallRequest): ApiOutcome<CallSnapshot>
 
@@ -206,10 +200,6 @@ class DefaultDaemonApi @Inject constructor(
         )
         return call(CallsPage.serializer(), "GET", "/app/v1/calls", query = query)
     }
-
-    override suspend fun placeCall(request: PlaceCallRequest): ApiOutcome<CallSnapshot> = call(CallSnapshot.serializer(), "POST", "/app/v1/calls", body = encode(PlaceCallRequest.serializer(), request))
-
-    override suspend fun validateCall(request: PlaceCallRequest): ApiOutcome<ValidationResult> = call(ValidationResult.serializer(), "POST", "/app/v1/calls/validate", body = encode(PlaceCallRequest.serializer(), request))
 
     override suspend fun testCall(request: TestCallRequest): ApiOutcome<CallSnapshot> = call(CallSnapshot.serializer(), "POST", "/app/v1/test-call", body = encode(TestCallRequest.serializer(), request))
 

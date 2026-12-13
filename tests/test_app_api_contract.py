@@ -68,8 +68,6 @@ SERVED = frozenset({
     ("POST", "/app/v1/link-test"),
     ("POST", "/app/v1/probe"),
     ("GET", "/app/v1/calls"),
-    ("POST", "/app/v1/calls"),
-    ("POST", "/app/v1/calls/validate"),
     ("POST", "/app/v1/test-call"),
     ("POST", "/app/v1/loopback"),
     ("POST", "/app/v1/tone"),
@@ -489,48 +487,8 @@ EXCHANGES: list[Exchange] = [
         _prepare_history,
     ),
     Exchange(
-        "calls_place", ("POST", "/app/v1/calls"),
-        lambda case: _call(case, "POST", "/app/v1/calls", body={
-            "destination": DESTINATION,
-            "goal": GOAL,
-            "context": "Synthetic contract sample.",
-            "constraints": "Keep the call under a minute.",
-            "confirmation_id": "contract-1",
-            "max_duration_s": 600,
-            "ring_timeout_s": 45,
-            "result_fields": ["heard"],
-        }),
-    ),
-    Exchange(
-        "calls_place_missing_confirmation", ("POST", "/app/v1/calls"),
-        lambda case: _call(case, "POST", "/app/v1/calls", body={
-            "destination": DESTINATION,
-            "goal": GOAL,
-        }),
-    ),
-    Exchange(
-        "calls_validate_ok", ("POST", "/app/v1/calls/validate"),
-        lambda case: _call(case, "POST", "/app/v1/calls/validate", body={
-            "destination": DESTINATION,
-            "goal": "Confirm a table for two.",
-        }),
-    ),
-    Exchange(
-        "calls_validate_invalid", ("POST", "/app/v1/calls/validate"),
-        lambda case: _call(case, "POST", "/app/v1/calls/validate", body={
-            "destination": "12",
-            "goal": "Book",
-        }),
-    ),
-    Exchange(
         "calls_get_unknown", ("GET", "/app/v1/calls/{call_id}"),
         lambda case: _call(case, "GET", f"/app/v1/calls/{UNKNOWN_CALL}"),
-    ),
-    Exchange(
-        # The app's `call("validate")`: this daemon answers 405 on a call route used
-        # with the wrong method, and the app must surface the code.
-        "calls_validate_wrong_method", ("GET", "/app/v1/calls/validate"),
-        lambda case: _call(case, "GET", "/app/v1/calls/validate"),
     ),
     Exchange(
         "test_call_post", ("POST", "/app/v1/test-call"),

@@ -71,12 +71,6 @@ internal class SectionNavigator(
         stack.add(key)
     }
 
-    /** The call a screen was replaced with, e.g. the composer by the call it placed. */
-    fun replaceTop(key: NavKey) {
-        val stack = stack()
-        stack[stack.lastIndex] = key
-    }
-
     /** Runs [AppSignal]'s rule; see its KDoc for the table this implements. */
     fun open(signal: AppSignal) {
         when (signal) {

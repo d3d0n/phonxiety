@@ -71,7 +71,6 @@ MAX_TRANSCRIPT_PAGE = 200
 ATTACHMENT_CHUNK = 64 * 1024
 CALLS_PAGE = 20
 CALLS_PAGE_MAX = 100
-DEFAULT_HOURLY_CALL_CAP = 12
 FEED_EVENTS_MAX = 2000
 FEEDS_MAX = 32
 BUNDLES_KEEP = 8
@@ -93,7 +92,6 @@ KNOWN_PATHS = frozenset({
     "/app/v1/link-test",
     "/app/v1/probe",
     "/app/v1/calls",
-    "/app/v1/calls/validate",
     "/app/v1/test-call",
     "/app/v1/loopback",
     "/app/v1/tone",
@@ -255,7 +253,6 @@ class AppApi:
         controller: Any,
         *,
         link_info: Callable[[], dict[str, Any]] | None = None,
-        hourly_call_cap: int | None = None,
     ) -> None:
         self.settings = settings
         self.controller = controller
@@ -273,10 +270,6 @@ class AppApi:
         self._wake = asyncio.Event()
         self._archive_lock = asyncio.Lock()
         self._tasks: set[asyncio.Task[Any]] = set()
-        cap = hourly_call_cap if hourly_call_cap is not None else int(
-            os.environ.get("PHONXIETY_APP_CALL_CAP", DEFAULT_HOURLY_CALL_CAP)
-        )
-        self.hourly_call_cap = max(1, cap)
         # Values the phone can see and change; a PUT applies on the next start.
         self.values: dict[str, Any] = {
             "audio_codec": settings.audio_codec,
@@ -357,15 +350,8 @@ class AppApi:
                 return await self._link_tests(query, body)
         if path == "/app/v1/probe" and method == "POST":
             return await self._probe(query, body)
-        if path == "/app/v1/calls":
-            if method == "GET":
-                return await self._calls(query, body)
-            if method == "POST":
-                return await self._place(query, body)
-        if path == "/app/v1/calls/validate":
-            if method != "POST":
-                raise ApiError(405, "method_not_allowed", f"{method} is not used on {path}")
-            return await self._validate(query, body)
+        if path == "/app/v1/calls" and method == "GET":
+            return await self._calls(query, body)
         if path == "/app/v1/test-call" and method == "POST":
             return await self._test_call(query, body)
         if path == "/app/v1/loopback" and method == "POST":
@@ -550,7 +536,6 @@ class AppApi:
                 "max_duration_s": 3600,
                 "ring_timeout_s": 180,
                 "test_call_max_duration_s": 60,
-                "calls_per_hour": self.hourly_call_cap,
             },
             "mark_kinds": list(MARK_KINDS),
             # Where else the phone can reach this daemon; the phone stores these as candidates.
@@ -787,68 +772,7 @@ class AppApi:
                 "addresses": addresses,
                 "detail": "pair by this address with `phonxiety pair --tailscale`"}
 
-    # -- calls: place, validate, test -----------------------------------
-
-    def _call_request(self, body: dict[str, Any], *, request_prefix: str = "app",
-                      require_confirmation: bool = True) -> tuple[CallRequest, str]:
-        confirmation = body.get("confirmation_id")
-        if confirmation is None and not require_confirmation:
-            confirmation = "validate"
-        if not isinstance(confirmation, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", confirmation):
-            raise ApiError(
-                400, "confirmation_required",
-                "confirmation_id must be 1..128 characters of letters, digits, '_', '.', ':' or '-'",
-            )
-        request_id = body.get("request_id")
-        if request_id is None:
-            request_id = f"{request_prefix}-{confirmation}"
-        if not isinstance(request_id, str):
-            raise ApiError(400, "invalid_argument", "request_id must be a string")
-        request = CallRequest(
-            request_id=request_id,
-            destination=body.get("destination"),
-            goal=body.get("goal"),
-            context=body.get("context", ""),
-            constraints=body.get("constraints") or self.values.get("default_constraints", ""),
-            limits=CallLimits(
-                max_duration_s=body.get("max_duration_s", self.values.get("max_duration_s", 900)),
-                ring_timeout_s=body.get("ring_timeout_s", self.values.get("ring_timeout_s", 60)),
-            ),
-            result_fields=body.get("result_fields") or self.values.get("default_result_fields") or [],
-            phone_account=body.get("phone_account"),
-        )
-        return request, confirmation
-
-    async def _place(self, query: dict[str, Any], body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-        request, confirmation = self._call_request(body)
-        if self.controller.store.recent_count(time.time() - 3600) >= self.hourly_call_cap:
-            raise ApiError(429, "hourly_call_cap", f"at most {self.hourly_call_cap} calls per hour")
-        snapshot = await self.controller.place_call(request)
-        await self._notify_local()
-        return 200, {**snapshot, "confirmation_id": confirmation}
-
-    async def _validate(self, query: dict[str, Any], body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-        try:
-            request, _ = self._call_request(body, request_prefix="validate", require_confirmation=False)
-        except ApiError as exc:
-            return 200, {"valid": False, "errors": [{"location": exc.code, "message": exc.message}], "warnings": []}
-        except ValidationError as exc:
-            return 200, {"valid": False, "errors": _validation_errors(exc), "warnings": []}
-        warnings: list[str] = []
-        if len(request.goal.strip()) < 10:
-            warnings.append("the goal is very short; the agent may not know what to accomplish")
-        if not request.result_fields:
-            warnings.append("no result fields: the summary will be free text")
-        if len(request.destination) <= 6 and not request.destination.startswith("+"):
-            warnings.append("this is a service short number; menus are common")
-        if request.limits.max_duration_s >= 1800:
-            warnings.append("long calls cost the far end's patience as well as the model's time")
-        return 200, {
-            "valid": True,
-            "errors": [],
-            "warnings": warnings,
-            "request": request.model_dump(mode="json"),
-        }
+    # -- calls: test -----------------------------------------------------
 
     TEST_GOAL = "Confirm that the line connects and that audio flows in both directions."
     TEST_CONTEXT = (

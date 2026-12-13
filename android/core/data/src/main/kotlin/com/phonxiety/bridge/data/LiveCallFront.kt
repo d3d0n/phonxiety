@@ -6,13 +6,14 @@ import androidx.annotation.VisibleForTesting
 /**
  * The call-scoped, one-shot permission to bring Phonxiety's own screen back over the system's
  * in-call UI. A call the computer places also runs through Telecom, but nobody on the phone asked
- * to watch that one, so the token exists only for a call placed from this phone: the composer, or
- * the test lab's test call.
+ * to watch that one, so the token exists only for a call placed from this phone: the test lab's
+ * test call.
  *
- * It lives in the data layer because both of those screens arm it and neither may depend on the
- * other. It lives outside the activity on purpose: it is armed when a placement is accepted, spent
- * the first time the screen is pulled forward, and cleared when that call ends. Recreation
- * therefore cannot re-arm it, and a second cover of the same call finds it spent.
+ * It lives in the data layer because the test lab arms it and the live call screen spends it, and
+ * neither may depend on the other. It lives outside the activity on purpose: it is armed when a
+ * placement is accepted, spent the first time the screen is pulled forward, and cleared when that
+ * call ends. Recreation therefore cannot re-arm it, and a second cover of the same call finds it
+ * spent.
  *
  * A call has two separate one-shot permits, both bound to the same placed call id:
  *
@@ -39,7 +40,7 @@ import androidx.annotation.VisibleForTesting
 object LiveCallFront {
     private val lock = Any()
 
-    /** The call id placed from the composer, kept until that call ends. */
+    /** The call id placed from this phone, kept until that call ends. */
     private var placedCallId: String? = null
 
     /** A placement request is travelling; the in-call cover it causes has not been drawn yet. */
@@ -60,7 +61,7 @@ object LiveCallFront {
     /** Monotonic time the answer cover opened; read only while [answer] is [Answer.OPEN]. */
     private var answerOpenedAt = 0L
 
-    /** The composer is about to ask the daemon to place a call from this phone. */
+    /** The test lab is about to ask the daemon to place a call from this phone. */
     fun expectPlacement(nowElapsed: Long = SystemClock.elapsedRealtime()) {
         synchronized(lock) {
             placementInFlight = true
@@ -93,7 +94,7 @@ object LiveCallFront {
         }
     }
 
-    /** True while the in-call screen that followed a composer placement may still be pulled back. */
+    /** True while the in-call screen that followed a placement from this phone may still be pulled back. */
     fun awaitsCover(nowElapsed: Long = SystemClock.elapsedRealtime()): Boolean = synchronized(lock) {
         stillOpen(nowElapsed) && (placementInFlight || returnAvailable)
     }

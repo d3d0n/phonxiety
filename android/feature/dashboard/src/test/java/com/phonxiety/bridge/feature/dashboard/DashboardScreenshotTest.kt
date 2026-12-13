@@ -95,7 +95,6 @@ class DashboardScreenshotTest {
         width: Dp = 411.dp,
         nowEpochMs: Long = DashboardSamples.now,
         onOpenLiveCall: (String) -> Unit = {},
-        onNewCall: () -> Unit = {},
         onRunLinkTest: () -> Unit = {},
         onUnpair: () -> Unit = {}
     ) {
@@ -121,10 +120,8 @@ class DashboardScreenshotTest {
                             ),
                             onOpenSetup = {},
                             onOpenDoctor = {},
-                            onNewCall = onNewCall,
                             onOpenLiveCall = onOpenLiveCall,
                             onRunLinkTest = onRunLinkTest,
-                            onOpenUpdates = {},
                             onRequestUnpair = { confirming = true },
                             onDismissUnpair = { confirming = false },
                             onConfirmUnpair = {
@@ -386,28 +383,11 @@ class DashboardScreenshotTest {
     }
 
     @Test
-    fun aCallInProgressOffersOneWayInAndNoSecondCall() {
-        setScreen(bridge = DashboardSamples.relayInCall)
-        composeRule.onNodeWithText("Open live call").assertExists()
-        composeRule.onNodeWithText("New call").assertDoesNotExist()
-        composeRule.onNodeWithText("A call is running. Open it above to end it before starting another.")
-            .assertExists()
-    }
-
-    @Test
     fun openingTheLiveCallReportsTheCallsOwnId() {
         var opened: String? = null
         setScreen(bridge = DashboardSamples.relayInCall, onOpenLiveCall = { opened = it })
         composeRule.onNodeWithText("Open live call").performClick()
         assertEquals("preview", opened)
-    }
-
-    @Test
-    fun aNewCallIsThePrimaryActionWhenNothingRuns() {
-        var newCalls = 0
-        setScreen(onNewCall = { newCalls++ })
-        composeRule.onNodeWithText("New call").performClick()
-        assertEquals(1, newCalls)
     }
 
     @Test
@@ -458,10 +438,8 @@ class DashboardScreenshotTest {
                         state = DashboardUiState(bridge = bridge.value, paired = true),
                         onOpenSetup = {},
                         onOpenDoctor = {},
-                        onNewCall = {},
                         onOpenLiveCall = {},
                         onRunLinkTest = {},
-                        onOpenUpdates = {},
                         onRequestUnpair = {},
                         onDismissUnpair = {},
                         onConfirmUnpair = {},

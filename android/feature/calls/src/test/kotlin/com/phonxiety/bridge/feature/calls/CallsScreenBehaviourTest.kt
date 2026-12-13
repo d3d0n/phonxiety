@@ -63,8 +63,7 @@ class CallsScreenBehaviourTest {
                             onOutcomeChange = {},
                             onFarEndChange = {},
                             onClearFilters = {},
-                            onOpenCall = {},
-                            onNewCall = {}
+                            onOpenCall = {}
                         )
                     }
                 }

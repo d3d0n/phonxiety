@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The live call and the composer. One word per concept: "Live" is the call phase,
+    <!-- The live call. One word per concept: "Live" is the call phase,
          "Far end" is the person on the other side, and a daemon token is shown as words. -->
 
     <string name="live_call_fallback_title">Call</string>
@@ -117,83 +117,4 @@
     <string name="live_call_action_failed_title">The daemon did not accept that</string>
     <string name="live_call_hang_up_failed_title">The call is still up</string>
     <string name="live_call_open_call_screen">Open the phone\'s call screen</string>
-
-    <string name="composer_title">New call</string>
-    <string name="composer_who_title">Who</string>
-    <string name="composer_who_subtitle">International format, such as +998 90 123 45 67</string>
-    <string name="composer_number_label">Number</string>
-    <string name="composer_number_placeholder">+998 90 123 45 67</string>
-    <string name="composer_status_valid">Valid</string>
-    <string name="composer_status_check_brief">Check the brief</string>
-    <string name="composer_status_check_number">Check the number</string>
-    <string name="composer_status_check_goal">Check the goal</string>
-    <string name="composer_status_draft">Draft</string>
-
-    <string name="composer_why_title">Why</string>
-    <string name="composer_why_subtitle">What the agent must accomplish</string>
-    <string name="composer_goal_label">Goal and brief</string>
-    <string name="composer_goal_placeholder">Book a table for two on Thursday at 20:00</string>
-    <string name="composer_context_label">Context (optional)</string>
-    <string name="composer_context_placeholder">Name, order number, anything the agent should know</string>
-    <string name="composer_constraints_label">Constraints (optional)</string>
-    <string name="composer_constraints_placeholder">Do not pay a deposit; ask for a window seat if possible</string>
-
-    <string name="composer_fields_title">What to bring back</string>
-    <string name="composer_fields_subtitle">Each field becomes a labeled answer in the result</string>
-    <string name="composer_fields_empty">No fields yet: the summary will be free text.</string>
-    <string name="composer_field_label">Field</string>
-    <string name="composer_field_placeholder">Reservation time</string>
-    <string name="composer_add_field">Add the field</string>
-    <string name="composer_remove_field">Remove %1$s</string>
-
-    <string name="composer_limits_title">Limits</string>
-    <string name="composer_limits_subtitle">The daemon enforces these; the phone cannot extend them</string>
-    <string name="composer_longest_call">Longest call</string>
-    <string name="composer_ring_timeout">Ring timeout</string>
-    <string name="composer_calls_per_hour">Calls per hour</string>
-    <plurals name="composer_duration_seconds">
-        <item quantity="one">%1$d&#160;s</item>
-        <item quantity="other">%1$d&#160;s</item>
-    </plurals>
-    <plurals name="composer_duration_minutes">
-        <item quantity="one">%1$d&#160;min</item>
-        <item quantity="other">%1$d&#160;min</item>
-    </plurals>
-    <string name="composer_duration_minutes_seconds">%1$d&#160;min %2$d&#160;s</string>
-    <plurals name="composer_shorter">
-        <item quantity="one">%1$d second shorter</item>
-        <item quantity="other">%1$d seconds shorter</item>
-    </plurals>
-    <plurals name="composer_longer">
-        <item quantity="one">%1$d second longer</item>
-        <item quantity="other">%1$d seconds longer</item>
-    </plurals>
-
-    <string name="composer_warnings_title">Worth knowing</string>
-    <string name="composer_warnings_pill">Warnings</string>
-    <string name="composer_warning_bullet">· %1$s</string>
-    <string name="composer_error_title">The call was not placed</string>
-    <string name="composer_error_destination_emergency">Emergency numbers can\'t be called by the agent.</string>
-    <string name="composer_error_destination">The daemon can\'t call this number.</string>
-    <string name="composer_error_goal">The daemon needs a goal it can act on.</string>
-    <string name="composer_error_goal_too_long">The goal is longer than the 8,000-character limit.</string>
-    <string name="composer_goal_counter">%1$s / %2$s characters</string>
-
-    <string name="composer_action_placing">Placing the call…</string>
-    <string name="composer_action_checking">Checking the brief…</string>
-    <string name="composer_action_fix_number">Fix the number</string>
-    <string name="composer_action_fix_goal">Fix the goal</string>
-    <string name="composer_action_review">Review and place</string>
-    <string name="composer_action_finish">Finish the brief</string>
-
-    <string name="composer_confirm_title">Place this call?</string>
-    <string name="composer_confirm_body">The agent dials %1$s now. The record and transcript stay in Calls.</string>
-    <string name="composer_confirm_sent_as">Sent as</string>
-    <string name="composer_review_goal">Goal</string>
-    <string name="composer_review_context">Context</string>
-    <string name="composer_review_constraints">Constraints</string>
-    <string name="composer_confirm_result_fields">Result fields</string>
-    <string name="composer_confirm_none">None</string>
-    <string name="composer_edit">Edit</string>
-    <string name="composer_place_call">Place call</string>
 </resources>

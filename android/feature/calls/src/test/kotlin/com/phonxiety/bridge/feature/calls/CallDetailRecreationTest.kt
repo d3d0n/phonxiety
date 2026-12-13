@@ -70,7 +70,6 @@ class CallDetailRecreationTest {
                     onRefresh = {},
                     onLoadMoreTranscript = {},
                     onMark = {},
-                    onCallAgain = {},
                     onOpenLive = {},
                     onDownloadAudio = {},
                     onTogglePlayback = {},

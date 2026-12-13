@@ -8,7 +8,7 @@ import com.phonxiety.bridge.model.CallId
 import com.phonxiety.bridge.model.DeviceApiError
 import com.phonxiety.bridge.model.DeviceApiRequest
 import com.phonxiety.bridge.model.DeviceApiResult
-import com.phonxiety.bridge.model.PlaceCallRequest
+import com.phonxiety.bridge.model.TestCallRequest
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 import kotlin.random.Random
@@ -78,7 +78,7 @@ class DaemonApiRetryTest {
 
     @Test
     fun postIsNeverRetried() = runTest {
-        val transport = failingTransport { it.placeCall(PlaceCallRequest(destination = "+15550100", goal = "book a table")) }
+        val transport = failingTransport { it.testCall(TestCallRequest(destination = "+15550100")) }
 
         assertEquals(listOf("POST"), transport.requests.map { it.first })
     }

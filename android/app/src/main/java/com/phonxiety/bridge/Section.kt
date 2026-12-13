@@ -41,10 +41,10 @@ internal class SectionStacks(
 internal fun sectionOf(key: NavKey?): Section? = Section.entries.firstOrNull { it.key == key }
 
 /**
- * A full-screen flow: the wizard, the live call and the composer draw their own way out and hide
- * the navigation suite.
+ * A full-screen flow: the wizard and the live call draw their own way out and hide the
+ * navigation suite.
  */
-internal fun NavKey.isFullScreenFlow(): Boolean = this is OnboardingKey || this is LiveCallKey || this is ComposerKey
+internal fun NavKey.isFullScreenFlow(): Boolean = this is OnboardingKey || this is LiveCallKey
 
 /**
  * Whether the navigation suite is drawn for [stack]. It stays visible on every destination nested

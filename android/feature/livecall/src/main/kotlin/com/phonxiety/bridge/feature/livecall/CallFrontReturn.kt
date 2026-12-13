@@ -8,9 +8,10 @@ import com.phonxiety.bridge.model.CallPhase
 import com.phonxiety.bridge.model.CallState
 
 /**
- * The policy that brings Phonxiety's live screen back over Telecom's in-call UI after a call placed
- * from the composer: once over the initial cover after the placement, and once over the cover
- * Telecom raises when the call is answered.
+ * The policy that brings Phonxiety back over Telecom's in-call UI after a call placed from this
+ * phone, which is the test lab's test call: once over the initial cover after the placement, and
+ * once over the cover Telecom raises when the call is answered. The screen that returns is the one
+ * the app was showing, the test lab or the live call opened from it.
  *
  * Telecom's in-call screen is an activity drawn above every app, so placing a call from this phone
  * covers the live call, and answering it covers the live screen again when the call goes ACTIVE.
@@ -30,7 +31,7 @@ import com.phonxiety.bridge.model.CallState
  * The two one-shot permits in [LiveCallFront] share the placed call id and nothing else:
  *
  * - the initial permit is spent by the first cover after placement. The delay covers the placement
- *   reply: the daemon answers the composer only after Telecom has already drawn its screen, so the
+ *   reply: the daemon answers the test lab only after Telecom has already drawn its screen, so the
  *   call is marked as this phone's a moment after the stop. A resumed screen, a deliberate leave, an
  *   exhausted wait for the reply and a hangup all close that opportunity, so a placement reply that
  *   lands late cannot pull the live screen over somebody else's call. A screen showing another call

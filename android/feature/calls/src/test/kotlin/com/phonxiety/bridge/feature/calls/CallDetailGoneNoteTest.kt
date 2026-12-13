@@ -63,7 +63,6 @@ class CallDetailGoneNoteTest {
                     onRefresh = {},
                     onLoadMoreTranscript = {},
                     onMark = {},
-                    onCallAgain = {},
                     onOpenLive = {},
                     onDownloadAudio = {},
                     onTogglePlayback = {},

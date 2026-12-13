@@ -72,8 +72,7 @@ data class ApiLimits(
     @SerialName("events_wait_s") val eventsWaitSeconds: Int? = null,
     @SerialName("max_duration_s") val maxDurationSeconds: Int? = null,
     @SerialName("ring_timeout_s") val ringTimeoutSeconds: Int? = null,
-    @SerialName("test_call_max_duration_s") val testCallMaxDurationSeconds: Int? = null,
-    @SerialName("calls_per_hour") val callsPerHour: Int? = null
+    @SerialName("test_call_max_duration_s") val testCallMaxDurationSeconds: Int? = null
 )
 
 @Serializable
@@ -204,7 +203,6 @@ data class CallSnapshot(
     @SerialName("audio_codec") val audioCodec: String? = null,
     val live: JsonObject? = null,
     val counters: JsonObject? = null,
-    @SerialName("confirmation_id") val confirmationId: String? = null,
     val profile: String? = null,
     /** The archive's recording descriptor (`file`, `compressed.file`); absent for a live call. */
     val recording: JsonObject? = null
@@ -275,20 +273,6 @@ data class CallEvent(
     val fields: JsonObject? = null
 )
 
-@Serializable
-data class PlaceCallRequest(
-    val destination: String,
-    val goal: String,
-    val context: String = "",
-    val constraints: String = "",
-    @SerialName("max_duration_s") val maxDurationSeconds: Int? = null,
-    @SerialName("ring_timeout_s") val ringTimeoutSeconds: Int? = null,
-    @SerialName("result_fields") val resultFields: List<String> = emptyList(),
-    @SerialName("phone_account") val phoneAccount: String? = null,
-    @SerialName("confirmation_id") val confirmationId: String? = null,
-    @SerialName("request_id") val requestId: String? = null
-)
-
 /**
  * A test call, with the audio probes the daemon starts and stops itself once the line is up.
  *
@@ -309,17 +293,6 @@ data class TestCallTone(
     val hz: Int = 1_000,
     val dbfs: Double = -20.0,
     val seconds: Int
-)
-
-@Serializable
-data class ValidationIssue(val location: String, val message: String)
-
-@Serializable
-data class ValidationResult(
-    val valid: Boolean = false,
-    val errors: List<ValidationIssue> = emptyList(),
-    val warnings: List<String> = emptyList(),
-    val request: JsonObject? = null
 )
 
 @Serializable

@@ -28,7 +28,6 @@ import com.phonxiety.bridge.model.LinkTests
 import com.phonxiety.bridge.model.LoopbackResult
 import com.phonxiety.bridge.model.MarksResponse
 import com.phonxiety.bridge.model.PauseResult
-import com.phonxiety.bridge.model.PlaceCallRequest
 import com.phonxiety.bridge.model.ProbeResult
 import com.phonxiety.bridge.model.RotateResult
 import com.phonxiety.bridge.model.SettingsSnapshot
@@ -38,7 +37,6 @@ import com.phonxiety.bridge.model.TestCallRequest
 import com.phonxiety.bridge.model.ToneResult
 import com.phonxiety.bridge.model.TranscriptPage
 import com.phonxiety.bridge.model.TranscriptTurn
-import com.phonxiety.bridge.model.ValidationResult
 import java.io.OutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
@@ -205,10 +203,6 @@ private class TranscriptOnlyApi(private val page: TranscriptPage) : DaemonApi {
     override suspend fun probe(candidates: List<String>?): ApiOutcome<ProbeResult> = unused()
 
     override suspend fun calls(limit: Int?, offset: Int?, before: Double?, outcome: String?, farEnd: String?): ApiOutcome<CallsPage> = unused()
-
-    override suspend fun placeCall(request: PlaceCallRequest): ApiOutcome<CallSnapshot> = unused()
-
-    override suspend fun validateCall(request: PlaceCallRequest): ApiOutcome<ValidationResult> = unused()
 
     override suspend fun testCall(request: TestCallRequest): ApiOutcome<CallSnapshot> = unused()
 

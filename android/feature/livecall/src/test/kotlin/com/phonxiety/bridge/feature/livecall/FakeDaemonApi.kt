@@ -29,7 +29,6 @@ import com.phonxiety.bridge.model.LinkTests
 import com.phonxiety.bridge.model.LoopbackResult
 import com.phonxiety.bridge.model.MarksResponse
 import com.phonxiety.bridge.model.PauseResult
-import com.phonxiety.bridge.model.PlaceCallRequest
 import com.phonxiety.bridge.model.ProbeResult
 import com.phonxiety.bridge.model.RotateResult
 import com.phonxiety.bridge.model.SettingsSnapshot
@@ -38,21 +37,17 @@ import com.phonxiety.bridge.model.SummaryResult
 import com.phonxiety.bridge.model.TestCallRequest
 import com.phonxiety.bridge.model.ToneResult
 import com.phonxiety.bridge.model.TranscriptPage
-import com.phonxiety.bridge.model.ValidationIssue
-import com.phonxiety.bridge.model.ValidationResult
 import java.io.OutputStream
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.JsonObject
 
 /**
  * One daemon for every feature test: each handler is a queue the test fills, and every call is
- * recorded so a test can assert the cursor, the confirmation id or the instruction text.
+ * recorded so a test can assert the cursor or the instruction text.
  */
 class FakeDaemonApi : DaemonApi {
     val eventsRequests = mutableListOf<Long?>()
     var callReads = 0
-    val validateRequests = mutableListOf<PlaceCallRequest>()
-    val placedRequests = mutableListOf<PlaceCallRequest>()
     val instructionRequests = mutableListOf<String>()
     val dtmfRequests = mutableListOf<String>()
     val markRequests = mutableListOf<String>()
@@ -66,8 +61,6 @@ class FakeDaemonApi : DaemonApi {
     var info: ApiOutcome<DaemonInfo> = ApiOutcome.Ok(200, DaemonInfo())
     var callSnapshot: ApiOutcome<CallSnapshot> = ApiOutcome.Failure(404, "call_not_found", "no call")
     var events: MutableList<ApiOutcome<CallEventsPage>> = mutableListOf()
-    var validation: ApiOutcome<ValidationResult> = ApiOutcome.Ok(200, ValidationResult(valid = true))
-    var place: ApiOutcome<CallSnapshot> = ApiOutcome.Failure(500, "not_configured", "no place handler")
     var instruction: ApiOutcome<InstructionResult> = ApiOutcome.Ok(200, InstructionResult(delivered = true))
     var pause: ApiOutcome<PauseResult> = ApiOutcome.Ok(200, PauseResult(muted = true))
     var resume: ApiOutcome<PauseResult> = ApiOutcome.Ok(200, PauseResult(muted = false))
@@ -99,16 +92,6 @@ class FakeDaemonApi : DaemonApi {
     override suspend fun call(callId: CallId): ApiOutcome<CallSnapshot> {
         callReads++
         return callSnapshot
-    }
-
-    override suspend fun validateCall(request: PlaceCallRequest): ApiOutcome<ValidationResult> {
-        validateRequests += request
-        return validation
-    }
-
-    override suspend fun placeCall(request: PlaceCallRequest): ApiOutcome<CallSnapshot> {
-        placedRequests += request
-        return place
     }
 
     override suspend fun instruction(callId: CallId, text: String): ApiOutcome<InstructionResult> {
@@ -194,9 +177,3 @@ class FakeDaemonApi : DaemonApi {
 
     override suspend fun downloadBundle(bundleId: String, sink: OutputStream): com.phonxiety.bridge.data.ApiResult = com.phonxiety.bridge.data.ApiResult.Success(200, JsonObject(emptyMap()))
 }
-
-/** The validation error the composer must render against the field it names. */
-fun fieldInvalidError(field: String, message: String): ApiOutcome<ValidationResult> = ApiOutcome.Ok(
-    200,
-    ValidationResult(valid = false, errors = listOf(ValidationIssue(field, message)))
-)

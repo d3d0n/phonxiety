@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -70,7 +69,6 @@ import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.EmptyState
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.LoadingState
-import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.designsystem.farEndLabel
@@ -85,7 +83,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun CallsRoute(
     onOpenCall: (String) -> Unit,
-    onNewCall: () -> Unit,
     onOpenDoctor: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CallsViewModel = hiltViewModel()
@@ -100,7 +97,6 @@ fun CallsRoute(
         onFarEndChange = viewModel::setFarEnd,
         onClearFilters = viewModel::clearFilters,
         onOpenCall = onOpenCall,
-        onNewCall = onNewCall,
         onOpenDoctor = onOpenDoctor,
         modifier = modifier
     )
@@ -117,7 +113,6 @@ fun CallsScreen(
     onFarEndChange: (String?) -> Unit,
     onClearFilters: () -> Unit,
     onOpenCall: (String) -> Unit,
-    onNewCall: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenDoctor: () -> Unit = {}
 ) {
@@ -183,16 +178,10 @@ fun CallsScreen(
                         message = stringResource(
                             if (state.filtered) R.string.calls_empty_filtered_body else R.string.calls_empty_body
                         ),
-                        action = {
-                            if (state.filtered) {
-                                TextButton(onClick = onClearFilters) { Text(stringResource(R.string.calls_filter_clear)) }
-                            } else {
-                                PrimaryActionButton(
-                                    label = stringResource(R.string.calls_place_call),
-                                    onClick = onNewCall,
-                                    modifier = Modifier.widthIn(max = 260.dp)
-                                )
-                            }
+                        action = if (state.filtered) {
+                            { TextButton(onClick = onClearFilters) { Text(stringResource(R.string.calls_filter_clear)) } }
+                        } else {
+                            null
                         }
                     )
 

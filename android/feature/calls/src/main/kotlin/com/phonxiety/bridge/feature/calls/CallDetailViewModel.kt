@@ -25,16 +25,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-/** The brief a finished call can be repeated with: exactly the fields the composer takes. */
-@Immutable
-data class CallBrief(
-    val destination: String,
-    val goal: String,
-    val context: String = "",
-    val constraints: String = "",
-    val resultFields: List<String> = emptyList()
-)
-
 @Immutable
 data class CallAudioUiState(
     val downloading: Boolean = false,
@@ -73,20 +63,6 @@ data class CallDetailUiState(
     /** The computer no longer has the call this screen shows from the copy saved on the phone. */
     val goneOnComputer: Boolean
         get() = snapshot != null && error?.code?.let { it in CALL_MISSING_CODES } == true
-    val brief: CallBrief?
-        get() {
-            val snapshot = snapshot ?: return null
-            val request = snapshot.request
-            val destination = snapshot.destination ?: request?.string("destination") ?: return null
-            return CallBrief(
-                destination = destination,
-                goal = request?.string("goal").orEmpty(),
-                context = request?.string("context").orEmpty(),
-                constraints = request?.string("constraints").orEmpty(),
-                resultFields = request?.stringList("result_fields").orEmpty()
-            )
-        }
-
     val resultFields: List<String>
         get() = snapshot?.request?.stringList("result_fields").orEmpty()
 
@@ -334,8 +310,6 @@ class CallDetailViewModel @Inject constructor(
 
 /** The refusals that mean the computer no longer has the call. */
 internal val CALL_MISSING_CODES = setOf("call_not_found", "404")
-
-private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
 private fun JsonObject.stringList(key: String): List<String> = (this[key] as? kotlinx.serialization.json.JsonArray)
     ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }

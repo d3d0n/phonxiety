@@ -91,7 +91,6 @@ import kotlinx.serialization.json.contentOrNull
 fun CallDetailRoute(
     callId: String,
     onBack: () -> Unit,
-    onCallAgain: (CallBrief) -> Unit,
     onOpenLive: (String) -> Unit,
     onOpenDoctor: () -> Unit,
     modifier: Modifier = Modifier,
@@ -106,7 +105,6 @@ fun CallDetailRoute(
         onRefresh = viewModel::refresh,
         onLoadMoreTranscript = viewModel::loadMoreTranscript,
         onMark = viewModel::mark,
-        onCallAgain = onCallAgain,
         onOpenLive = onOpenLive,
         onDownloadAudio = viewModel::downloadAudio,
         onTogglePlayback = viewModel::togglePlayback,
@@ -135,7 +133,6 @@ fun CallDetailScreen(
     onRefresh: () -> Unit,
     onLoadMoreTranscript: () -> Unit,
     onMark: (String) -> Unit,
-    onCallAgain: (CallBrief) -> Unit,
     onOpenLive: (String) -> Unit,
     onDownloadAudio: () -> Unit,
     onTogglePlayback: () -> Unit,
@@ -191,7 +188,6 @@ fun CallDetailScreen(
                 onRefresh = onRefresh,
                 onLoadMoreTranscript = onLoadMoreTranscript,
                 onMark = onMark,
-                onCallAgain = onCallAgain,
                 onOpenLive = onOpenLive,
                 onDownloadAudio = onDownloadAudio,
                 onTogglePlayback = onTogglePlayback,
@@ -234,7 +230,6 @@ private fun CallDetailBody(
     onRefresh: () -> Unit,
     onLoadMoreTranscript: () -> Unit,
     onMark: (String) -> Unit,
-    onCallAgain: (CallBrief) -> Unit,
     onOpenLive: (String) -> Unit,
     onDownloadAudio: () -> Unit,
     onTogglePlayback: () -> Unit,
@@ -285,7 +280,7 @@ private fun CallDetailBody(
             )
         }
         item { TranscriptCard(state = state, onLoadMore = onLoadMoreTranscript) }
-        item { DetailActions(state = state, onCallAgain = onCallAgain, onShareTranscript = onShareTranscript) }
+        item { ShareTranscriptButton(state = state, onShareTranscript = onShareTranscript) }
         item { DeleteCard(state = state, onRequestDelete = onRequestDelete) }
         item { Spacer(Modifier.width(4.dp)) }
     }
@@ -761,22 +756,13 @@ private fun DetailTurn(turn: TranscriptTurn) {
     }
 }
 
-/** One filled action, one tonal: "Call again" is what most people came for. */
+/** The transcript as text, handed to another app. */
 @Composable
-private fun DetailActions(
-    state: CallDetailUiState,
-    onCallAgain: (CallBrief) -> Unit,
-    onShareTranscript: () -> Unit
-) {
-    FlowRowChips {
-        Button(onClick = { state.brief?.let(onCallAgain) }, enabled = state.brief != null) {
-            Text(stringResource(R.string.call_detail_action_call_again))
-        }
-        FilledTonalButton(onClick = onShareTranscript, enabled = state.transcript.isNotEmpty()) {
-            Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.call_detail_action_share))
-        }
+private fun ShareTranscriptButton(state: CallDetailUiState, onShareTranscript: () -> Unit) {
+    FilledTonalButton(onClick = onShareTranscript, enabled = state.transcript.isNotEmpty()) {
+        Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.call_detail_action_share))
     }
 }
 

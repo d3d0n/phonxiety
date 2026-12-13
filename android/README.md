@@ -22,7 +22,7 @@ notification's hang-up reaches `:feature:widgets` from there. Among the core mod
 | `:core:designsystem` | The theme, brand tokens, shared components, and the screenshot test fixtures | `PhonxietyTheme`, `ScreenScaffold` | `:core:designsystem:testDebugUnitTest`, `:core:designsystem:verifyRoborazziDebug` |
 | `:feature:onboarding` | The setup wizard: root, the module, permissions, pairing | `OnboardingRoute` | `:feature:onboarding:testDebugUnitTest`, `…:verifyRoborazziDebug` |
 | `:feature:dashboard` | The home section: link, call, device, audio and pairing cards | `DashboardRoute` | `:feature:dashboard:testDebugUnitTest`, `…:verifyRoborazziDebug` |
-| `:feature:livecall` | The live call screen, the composer for a new call, the return over the system call screen | `LiveCallRoute`, `ComposerRoute`, `CallFrontReturn` | `:feature:livecall:testDebugUnitTest`, `…:verifyRoborazziDebug` |
+| `:feature:livecall` | The live call screen, the return over the system call screen | `LiveCallRoute`, `CallFrontReturn` | `:feature:livecall:testDebugUnitTest`, `…:verifyRoborazziDebug` |
 | `:feature:calls` | Call history and each call's transcript, result and recording | `CallsRoute`, `CallDetailRoute` | `:feature:calls:testDebugUnitTest`, `…:verifyRoborazziDebug` |
 | `:feature:lab` | Link and audio tests, codec trials, the test call, diagnostics to share | `LabRoute` | `:feature:lab:testDebugUnitTest`, `…:verifyRoborazziDebug` |
 | `:feature:settings` | Connection, audio, device and daemon settings, auto-tune with undo | `SettingsRoute` | `:feature:settings:testDebugUnitTest`, `…:verifyRoborazziDebug` |

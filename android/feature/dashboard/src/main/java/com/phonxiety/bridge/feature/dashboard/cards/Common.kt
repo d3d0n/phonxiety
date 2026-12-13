@@ -33,20 +33,7 @@ internal fun TileRow(content: @Composable () -> Unit) {
     }
 }
 
-/** Action buttons wrap at their own width so no label is ever split or clipped. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun ActionFlow(content: @Composable () -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        content()
-    }
-}
-
-/** An ended call stays on the card for review; only a call still in progress blocks the actions. */
+/** An ended call stays on the card for review; only a call still in progress counts as live. */
 internal fun CallState?.isLive(): Boolean = this != null && phase != CallPhase.ENDED
 
 internal fun CallState?.takeIfLive(): CallState? = takeIf { it.isLive() }

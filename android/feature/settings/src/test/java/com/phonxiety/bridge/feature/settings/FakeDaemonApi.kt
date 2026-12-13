@@ -26,7 +26,6 @@ import com.phonxiety.bridge.model.LinkTests
 import com.phonxiety.bridge.model.LoopbackResult
 import com.phonxiety.bridge.model.MarksResponse
 import com.phonxiety.bridge.model.PauseResult
-import com.phonxiety.bridge.model.PlaceCallRequest
 import com.phonxiety.bridge.model.ProbeResult
 import com.phonxiety.bridge.model.RotateResult
 import com.phonxiety.bridge.model.SettingsSnapshot
@@ -35,7 +34,6 @@ import com.phonxiety.bridge.model.SummaryResult
 import com.phonxiety.bridge.model.TestCallRequest
 import com.phonxiety.bridge.model.ToneResult
 import com.phonxiety.bridge.model.TranscriptPage
-import com.phonxiety.bridge.model.ValidationResult
 import java.io.OutputStream
 import kotlinx.serialization.json.JsonObject
 
@@ -91,8 +89,6 @@ open class FakeDaemonApi : DaemonApi {
 
     override suspend fun status(): ApiOutcome<DaemonStatus> = unset("status")
     override suspend fun calls(limit: Int?, offset: Int?, before: Double?, outcome: String?, farEnd: String?): ApiOutcome<CallsPage> = unset("calls")
-    override suspend fun placeCall(request: PlaceCallRequest): ApiOutcome<CallSnapshot> = unset("placeCall")
-    override suspend fun validateCall(request: PlaceCallRequest): ApiOutcome<ValidationResult> = unset("validateCall")
     override suspend fun call(callId: CallId): ApiOutcome<CallSnapshot> = unset("call")
     override suspend fun transcript(callId: CallId, cursor: Long?, limit: Int?): ApiOutcome<TranscriptPage> = unset("transcript")
     override suspend fun events(callId: CallId, since: Long?, waitSeconds: Double?): ApiOutcome<CallEventsPage> = unset("events")

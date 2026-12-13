@@ -38,7 +38,6 @@ import com.phonxiety.bridge.feature.dashboard.cards.DeviceCard
 import com.phonxiety.bridge.feature.dashboard.cards.LinkCard
 import com.phonxiety.bridge.feature.dashboard.cards.PairingCard
 import com.phonxiety.bridge.feature.dashboard.cards.PermissionCard
-import com.phonxiety.bridge.feature.dashboard.cards.QuickActionsCard
 import com.phonxiety.bridge.feature.dashboard.cards.isLive
 import com.phonxiety.bridge.model.AudioState
 import com.phonxiety.bridge.model.BridgeState
@@ -64,10 +63,8 @@ internal const val DASHBOARD_SCROLL_TO_TOP_KEY = "dashboard"
 fun DashboardRoute(
     onOpenSetup: () -> Unit,
     onOpenDoctor: () -> Unit,
-    onNewCall: () -> Unit,
     onOpenLiveCall: (String) -> Unit,
     onRunLinkTest: () -> Unit,
-    onOpenUpdates: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
@@ -76,10 +73,8 @@ fun DashboardRoute(
         state = state,
         onOpenSetup = onOpenSetup,
         onOpenDoctor = onOpenDoctor,
-        onNewCall = onNewCall,
         onOpenLiveCall = onOpenLiveCall,
         onRunLinkTest = onRunLinkTest,
-        onOpenUpdates = onOpenUpdates,
         onRequestUnpair = viewModel::requestUnpair,
         onDismissUnpair = viewModel::dismissUnpair,
         onConfirmUnpair = viewModel::unpair,
@@ -91,8 +86,8 @@ fun DashboardRoute(
  * Link, call, audio and device cards plus the permissions the bridge is missing. Every "connected"
  * claim on this screen is a measurement from [DashboardUiState.bridge]; nothing here probes.
  *
- * The call card comes first because it answers "what is happening now"; the actions follow the
- * answer. [nowEpochMs] fixes the clock for previews and screenshots; the screen ticks by itself.
+ * The call card comes first because it answers "what is happening now".
+ * [nowEpochMs] fixes the clock for previews and screenshots; the screen ticks by itself.
  *
  * The unpair question is a value of [state], not of this composition: a rotation re-composes the
  * screen with the same pending confirmation and the dialog stays open. The screen registers its
@@ -104,10 +99,8 @@ fun DashboardScreen(
     state: DashboardUiState,
     onOpenSetup: () -> Unit,
     onOpenDoctor: () -> Unit,
-    onNewCall: () -> Unit,
     onOpenLiveCall: (String) -> Unit,
     onRunLinkTest: () -> Unit,
-    onOpenUpdates: () -> Unit,
     onRequestUnpair: () -> Unit,
     onDismissUnpair: () -> Unit,
     onConfirmUnpair: () -> Unit,
@@ -162,14 +155,6 @@ fun DashboardScreen(
                     )
                 } else {
                     CallCard(state.bridge.call, now, onOpenLiveCall)
-                    QuickActionsCard(
-                        call = state.bridge.call,
-                        showLinkTest = state.bridge.link is LinkState.Up,
-                        onNewCall = onNewCall,
-                        onRunLinkTest = onRunLinkTest,
-                        onOpenDoctor = onOpenDoctor,
-                        onOpenUpdates = onOpenUpdates
-                    )
                     LinkCard(
                         link = state.bridge.link,
                         nowEpochMs = now,
@@ -218,10 +203,8 @@ private fun DirectPreview() {
             state = DashboardUiState(bridge = DashboardSamples.direct, paired = true),
             onOpenSetup = {},
             onOpenDoctor = {},
-            onNewCall = {},
             onOpenLiveCall = {},
             onRunLinkTest = {},
-            onOpenUpdates = {},
             onRequestUnpair = {},
             onDismissUnpair = {},
             onConfirmUnpair = {},
@@ -238,10 +221,8 @@ private fun RelayPreview() {
             state = DashboardUiState(bridge = DashboardSamples.relayInCall, paired = true),
             onOpenSetup = {},
             onOpenDoctor = {},
-            onNewCall = {},
             onOpenLiveCall = {},
             onRunLinkTest = {},
-            onOpenUpdates = {},
             onRequestUnpair = {},
             onDismissUnpair = {},
             onConfirmUnpair = {},
@@ -258,10 +239,8 @@ private fun OfflinePreview() {
             state = DashboardUiState(bridge = DashboardSamples.offline, paired = true),
             onOpenSetup = {},
             onOpenDoctor = {},
-            onNewCall = {},
             onOpenLiveCall = {},
             onRunLinkTest = {},
-            onOpenUpdates = {},
             onRequestUnpair = {},
             onDismissUnpair = {},
             onConfirmUnpair = {},

@@ -49,10 +49,8 @@ class DashboardRecreationTest {
                     state = state,
                     onOpenSetup = {},
                     onOpenDoctor = {},
-                    onNewCall = {},
                     onOpenLiveCall = {},
                     onRunLinkTest = {},
-                    onOpenUpdates = {},
                     onRequestUnpair = viewModel::requestUnpair,
                     onDismissUnpair = viewModel::dismissUnpair,
                     onConfirmUnpair = viewModel::unpair

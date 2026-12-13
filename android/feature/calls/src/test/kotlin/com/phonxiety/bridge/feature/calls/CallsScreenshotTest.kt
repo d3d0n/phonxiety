@@ -106,8 +106,7 @@ class CallsScreenshotTest {
                             onOutcomeChange = onOutcomeChange,
                             onFarEndChange = onFarEndChange,
                             onClearFilters = onClearFilters,
-                            onOpenCall = {},
-                            onNewCall = {}
+                            onOpenCall = {}
                         )
                     }
                 }

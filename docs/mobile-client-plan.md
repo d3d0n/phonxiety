@@ -30,7 +30,7 @@ that is the whole control surface for the system:
 | Install | Taps one button in the wizard | Detects the root provider, checks the module prerequisites for it, installs the module, reboots, verifies, and resumes by itself |
 | Pair | Scans the daemon's QR (or opens a `phonxiety://pair` link, or types a code) | Validates ticket/certificate/token, connects, runs a link test and reports numbers |
 | Choose a connection | Leaves it on automatic, or pins one | Probes iroh (own relay, public relay), LAN, Tailscale-app and embedded-tailnet paths, scores them, keeps the best, re-probes on change |
-| Place a call | Types a number or picks a contact, writes the brief on the phone | Places it through the daemon, keeps the phone as the supervisor while it runs |
+| Place a call (removed December 2026: real calls start from the computer only) | Typed a number, wrote the brief on the phone | Placed it through the daemon, kept the phone as the supervisor while it ran |
 | Supervise | Watches the live call | Live transcript, agent activity, levels, timer, DTMF pad, hang-up, pause, "tell the agent this", summary on demand |
 | Review | Opens Calls | History from the daemon, outcome, summary, fields, transcript, recording playback, share, delete |
 | Test | Opens the test lab | Link test (stream and datagram), audio loopback, tone/volume checks, codec trials, a real test call with hard limits |
@@ -142,7 +142,7 @@ and is visible in the Updates screen as "needs a reboot".
   in/out level meters (dBFS, 20 ms frames), negotiated codec and bitrate, frames and drops.
 - **Phone health** — battery %, thermal status, Wi-Fi SSID/RSSI or cellular, doze exemption, service
   alive, audio route, `ACCESS_LOCAL_NETWORK`, root provider and module version.
-- **Quick actions** — place a call, run link test, export diagnostics, open Doctor.
+- **Quick actions** — removed December 2026. Doctor and Updates open from Settings, the link test from the test lab.
 
 ### 3.3 Live call
 
@@ -179,8 +179,8 @@ much of "instruct" and "pause" each voice backend can honour differs; Codex has 
   and the detail share one screen.
 - Detail: request (goal, constraints, result fields), timings, state and outcomes, `far_end`, summary,
   fields, transcript with speaker turns and timestamps, audio player for the `.m4a` share copy (and
-  `.wav` on request), share/save, delete on the daemon with an explicit confirmation, "call again with
-  the same brief".
+  `.wav` on request), share/save, delete on the daemon with an explicit confirmation. ("Call again with
+  the same brief" was removed with phone-placed calls.)
 - Live progress for an in-flight call, so a call started by an MCP client can be watched and supervised
   from the phone.
 
@@ -780,9 +780,9 @@ Pairing today hands out one `device_token` that can dial. Add a second, narrower
 - `device_token` — unchanged, device protocol only.
 - `app_token` — added to the pairing payload (`phonxiety://pair?...&app_token=…`): read history,
   transcripts and audio; read/write settings; run link tests, probes and the Doctor's daemon-side
-  checks; place calls **through the confirmed call flow** (`POST /calls` with a `confirmation_id`), with
-  the same hard limits as MCP and a per-hour cap; never touch another caller's in-flight call except to
-  hang up.
+  checks; place a test call (`POST /test-call`); never touch another caller's in-flight call except to
+  hang up. Placing a real call from the phone (`POST /calls` with a `confirmation_id`) was removed in
+  December 2026: real calls start from the computer only.
 - Rotation: `POST /app/v1/pair/rotate` issues a new `app_token` (and optionally a new device token) after
   re-authenticating with the current one.
 
@@ -797,8 +797,8 @@ behind a loopback route; the work is exposing it over the link and adding the mi
 | 2 | `GET /status` | health + link details: endpoint id, address, certificate fingerprint, connected since, reconnects, last error, route | wraps `controller.health()` + `/health` |
 | 3 | `POST /link-test` | `{seconds, codec, transport}` → `{p50, p95, max, loss, reorder, throughput, frames, verdict}`, persisted per run | logic exists (`DeviceHub.link_test`, `/link-test`); add persistence and fields |
 | 4 | `POST /probe` | `{candidates:[iroh, lan, tailscale]}` → per-candidate reachability and RTT as the daemon sees it | new (small) |
-| 5 | `POST /calls` | place a call from the phone: brief + number + `confirmation_id`; returns `call_id` | wraps `place_call` with the phone profile |
-| 6 | `POST /calls/validate` | validate a brief (fields, constraints, limits) before dialling | new (thin) |
+| 5 | `POST /calls` | removed: real calls start from the computer only | — |
+| 6 | `POST /calls/validate` | removed with endpoint 5 | — |
 | 7 | `GET /calls?limit&before&outcome&farEnd` | history page | new (reads `calls/*.json`) |
 | 8 | `GET /calls/{id}` | full record: request, timings, counters, fields, `far_end`, marks | new |
 | 9 | `GET /calls/{id}/transcript?cursor&limit` | paged transcript turns | new |
@@ -858,8 +858,8 @@ without a cable.
 | 2 | **Root layer and one-button setup.** `RootShell`, `RootProvider` ×4, detection, `ModuleController`, the wizard state machine, module install + reboot + verify, runtime permissions, battery exemption, pairing, first link test | 1 | A phone with the app sideloaded and no module installed reaches "paired and linked" with one tap, one root grant and one reboot — on Magisk, KernelSU (+ metamodule), KernelSU-Next and APatch |
 | 3 | **Reactive engine.** One serialised scope, `StateFlow<BridgeState>`, typed protocol models, engine split (protocol / calls / audio control); audio threads untouched; existing tests move | 1 | A real call still completes; the dashboard updates without the 1 Hz poll; engine logic unit-tested on the JVM |
 | 4 | **App API.** Framed `api` envelope + attachment stream, endpoints 1–4 and 24, typed client, error taxonomy, version negotiation | 3 | Link test and probes run from the phone and match `phonxiety link-test` within a few percent |
-| 5 | **Live call and phone-originated calls.** Composer (goal, constraints, fields, limits), endpoints 5–6 and 10–15 (`/calls`, validation, events, instruction, pause/resume, summarise, dtmf, hangup, marks), transcript view, agent controls, DTMF pad | 4 | A call placed **from the phone** is supervised live on the phone, with instructions reaching the agent and the summary visible before hang-up |
-| 6 | **Calls and detail.** Endpoints 7–9 and 16–17 (history, detail, transcript, audio attachment, delete), Room cache, playback, share, live progress for MCP-started calls, "call again" | 4 | After a call started from the Mac, the phone lists it, shows the transcript and plays the `.m4a` |
+| 5 | **Live call and phone-originated calls.** Composer (goal, constraints, fields, limits), endpoints 5–6 and 10–15 (`/calls`, validation, events, instruction, pause/resume, summarise, dtmf, hangup, marks), transcript view, agent controls, DTMF pad. The composer and endpoints 5–6 were removed in December 2026 | 4 | A call placed **from the phone** is supervised live on the phone, with instructions reaching the agent and the summary visible before hang-up |
+| 6 | **Calls and detail.** Endpoints 7–9 and 16–17 (history, detail, transcript, audio attachment, delete), Room cache, playback, share, live progress for MCP-started calls, "call again" (removed in December 2026) | 4 | After a call started from the Mac, the phone lists it, shows the transcript and plays the `.m4a` |
 | 7 | **Test lab and dashboard v1.** Endpoints 19–20 (test call, loopback, tone), charts, meters, phone health, link test UI, codec trials, results history, log viewer and export | 4 | A full smoke run from the phone: probe → link test → loopback → 30 s test call → export bundle |
 | 8 | **Settings and auto-tune.** Settings groups, endpoint 18 (`GET`/`PUT /settings`), hello preferences, auto-tune rules with change log and revert, Wi-Fi low-latency lock, thermal/battery awareness | 4 | Changing codec/bitrate from the phone changes the next call's negotiated codec, visible in `hello` and on the dashboard |
 | 9 | **Updates and ecosystem.** Endpoints 23–24, update manifest, APK self-update with signature check and rollback, module update + reboot, `updateJson`, `action.sh`/`actionIcon`, in-manager update parity, compatibility gate, version screen | 2, 4 | A test build installs from the app (including one privileged update with a reboot and a rollback), and the Magisk/KernelSU manager offers the same module update |

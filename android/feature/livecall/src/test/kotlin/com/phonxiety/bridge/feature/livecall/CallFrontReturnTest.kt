@@ -65,7 +65,7 @@ class CallFrontReturnTest {
         ShadowLooper.idleMainLooper(millis, TimeUnit.MILLISECONDS)
     }
 
-    /** The composer asked for this call and the daemon already accepted it. */
+    /** The test lab asked for this call and the daemon already accepted it. */
     private fun placed(callId: String) {
         LiveCallFront.expectPlacement(now)
         LiveCallFront.remember(callId, now)
@@ -88,7 +88,7 @@ class CallFrontReturnTest {
     fun placedCallReturnsOnceAfterThePlacementReply() {
         val front = controller()
 
-        // The composer asked for the call; Telecom's screen covers the app before the reply lands.
+        // The test lab asked for the call; Telecom's screen covers the app before the reply lands.
         LiveCallFront.expectPlacement(now)
         front.onStop(canReturn = true)
         idle(400)
@@ -108,7 +108,7 @@ class CallFrontReturnTest {
     fun aPlacementWhoseVoiceSessionDelaysTheCoverStillReturnsOverIt() {
         val front = controller()
 
-        // The phone's own timings for a composer placement: the daemon answered the composer about
+        // The phone's own timings for a placement from the phone: the daemon answered about
         // 4 s after the tap, and Telecom's cover came after the voice session, about 13 s after the
         // tap.
         LiveCallFront.expectPlacement(now)
@@ -161,7 +161,7 @@ class CallFrontReturnTest {
     fun thePlacementCoverReturnsWhenOnlyThePauseIsDelivered() {
         val front = controller()
 
-        // The order the phone logged: the composer's reply marked the call about a second and a
+        // The order the phone logged: the daemon's reply marked the call about a second and a
         // half before Telecom's screen covered the app, and the cover paused the activity without
         // ever stopping it — the task went to the back, no stop followed, and the live screen
         // stayed under the system screen for the whole call.
@@ -182,7 +182,7 @@ class CallFrontReturnTest {
     fun aPauseBeforeTheReplyStillReturnsOnceItLands() {
         val front = controller()
 
-        // The cover pauses the app before the daemon answers the composer, and the stop arrives
+        // The cover pauses the app before the daemon answers the placement, and the stop arrives
         // while the reply is still travelling. Neither observation may spend the permit early.
         LiveCallFront.expectPlacement(now)
         front.onPause(canReturn = true)

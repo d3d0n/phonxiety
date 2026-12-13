@@ -1,3 +1,14 @@
+# Phonxiety bridge, next release
+
+## Calls
+
+- **Calls start from the computer only.** The phone no longer has the New call screen or Call again on a finished call. The test call in the test lab stays.
+- The daemon settings lose Ring timeout, Max call length, Default result fields and Default constraints. They applied only to calls started from the phone.
+
+## Home and Settings
+
+- The Actions card is gone from Home. Doctor and Updates open from Settings, under Maintenance. The link test is in the test lab.
+
 # Phonxiety bridge 0.5.1
 
 ## Reliability

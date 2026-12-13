@@ -28,12 +28,7 @@
     <string name="dashboard_connected_at">Connected at</string>
     <string name="dashboard_open_live_call">Open live call</string>
 
-    <string name="dashboard_actions_title">Actions</string>
-    <string name="dashboard_new_call">New call</string>
     <string name="dashboard_link_test">Link test</string>
-    <string name="dashboard_doctor">Doctor</string>
-    <string name="dashboard_updates">Updates</string>
-    <string name="dashboard_actions_call_running">A call is running. Open it above to end it before starting another.</string>
 
     <string name="dashboard_link_title">Link</string>
     <string name="dashboard_link_subtitle">How this phone reaches the daemon</string>

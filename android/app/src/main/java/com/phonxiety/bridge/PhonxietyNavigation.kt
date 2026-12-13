@@ -53,8 +53,6 @@ import com.phonxiety.bridge.feature.calls.CallsRoute
 import com.phonxiety.bridge.feature.dashboard.DashboardRoute
 import com.phonxiety.bridge.feature.doctor.DoctorRoute
 import com.phonxiety.bridge.feature.lab.LabRoute
-import com.phonxiety.bridge.feature.livecall.ComposerIntent
-import com.phonxiety.bridge.feature.livecall.ComposerRoute
 import com.phonxiety.bridge.feature.livecall.LiveCallRoute
 import com.phonxiety.bridge.feature.onboarding.OnboardingRoute
 import com.phonxiety.bridge.feature.settings.SettingsRoute
@@ -122,16 +120,13 @@ internal fun PhonxietyNavigationHost(
             DashboardRoute(
                 onOpenSetup = { navigator.push(OnboardingKey()) },
                 onOpenDoctor = { navigator.push(DoctorKey) },
-                onNewCall = { navigator.push(ComposerKey()) },
                 onOpenLiveCall = { callId -> navigator.push(LiveCallKey(callId)) },
-                onRunLinkTest = { navigator.openSection(Section.LAB) },
-                onOpenUpdates = { navigator.push(UpdatesKey) }
+                onRunLinkTest = { navigator.openSection(Section.LAB) }
             )
         }
         entryIn<CallsKey>(section) {
             CallsRoute(
                 onOpenCall = { callId -> navigator.push(CallDetailKey(callId)) },
-                onNewCall = { navigator.push(ComposerKey()) },
                 onOpenDoctor = { navigator.push(DoctorKey) }
             )
         }
@@ -143,7 +138,11 @@ internal fun PhonxietyNavigationHost(
             )
         }
         entryIn<SettingsKey>(section) {
-            SettingsRoute(onBack = onBack, onOpenDoctor = { navigator.push(DoctorKey) })
+            SettingsRoute(
+                onBack = onBack,
+                onOpenDoctor = { navigator.push(DoctorKey) },
+                onOpenUpdates = { navigator.push(UpdatesKey) }
+            )
         }
         entryIn<UpdatesKey>(section) {
             UpdatesRoute(onBack = onBack, onOpenDoctor = { navigator.push(DoctorKey) })
@@ -163,34 +162,8 @@ internal fun PhonxietyNavigationHost(
             CallDetailRoute(
                 callId = key.callId,
                 onBack = onBack,
-                onCallAgain = { brief ->
-                    navigator.push(
-                        ComposerKey(
-                            destination = brief.destination,
-                            goal = brief.goal,
-                            context = brief.context,
-                            constraints = brief.constraints
-                        )
-                    )
-                },
                 onOpenLive = { callId -> navigator.push(LiveCallKey(callId)) },
                 onOpenDoctor = { navigator.push(DoctorKey) }
-            )
-        }
-        entryIn<ComposerKey>(section) { key ->
-            ComposerRoute(
-                onBack = onBack,
-                onPlaced = { callId ->
-                    // The composer is replaced by the call it placed: back returns to the list.
-                    navigator.replaceTop(LiveCallKey(callId))
-                },
-                onOpenDoctor = { navigator.push(DoctorKey) },
-                intent = ComposerIntent(
-                    destination = key.destination,
-                    goal = key.goal,
-                    context = key.context,
-                    constraints = key.constraints
-                )
             )
         }
     }
@@ -295,7 +268,6 @@ private fun navigationConfiguration(): SavedStateConfiguration = SavedStateConfi
             subclass(DoctorKey::class, DoctorKey.serializer())
             subclass(LiveCallKey::class, LiveCallKey.serializer())
             subclass(CallDetailKey::class, CallDetailKey.serializer())
-            subclass(ComposerKey::class, ComposerKey.serializer())
         }
     }
 }

@@ -39,7 +39,6 @@ import com.phonxiety.bridge.model.LoopbackResult
 import com.phonxiety.bridge.model.MarksResponse
 import com.phonxiety.bridge.model.PathKind
 import com.phonxiety.bridge.model.PauseResult
-import com.phonxiety.bridge.model.PlaceCallRequest
 import com.phonxiety.bridge.model.ProbeResult
 import com.phonxiety.bridge.model.RotateResult
 import com.phonxiety.bridge.model.SettingsSnapshot
@@ -48,7 +47,6 @@ import com.phonxiety.bridge.model.SummaryResult
 import com.phonxiety.bridge.model.TestCallRequest
 import com.phonxiety.bridge.model.ToneResult
 import com.phonxiety.bridge.model.TranscriptPage
-import com.phonxiety.bridge.model.ValidationResult
 import com.phonxiety.bridge.root.AppFacts
 import com.phonxiety.bridge.root.DetectedProvider
 import com.phonxiety.bridge.root.ModuleState
@@ -270,8 +268,6 @@ class FakeDaemonApi : DaemonApi {
     ): ApiOutcome<LinkTestResult> = unused()
     override suspend fun linkTests(limit: Int?): ApiOutcome<LinkTests> = unused()
     override suspend fun probe(candidates: List<String>?): ApiOutcome<ProbeResult> = unused()
-    override suspend fun placeCall(request: PlaceCallRequest): ApiOutcome<CallSnapshot> = unused()
-    override suspend fun validateCall(request: PlaceCallRequest): ApiOutcome<ValidationResult> = unused()
     override suspend fun testCall(request: TestCallRequest): ApiOutcome<CallSnapshot> = unused()
     override suspend fun call(callId: CallId): ApiOutcome<CallSnapshot> = unused()
     override suspend fun transcript(callId: CallId, cursor: Long?, limit: Int?): ApiOutcome<TranscriptPage> = unused()

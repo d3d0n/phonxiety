@@ -29,7 +29,6 @@ import com.phonxiety.bridge.model.LinkTests
 import com.phonxiety.bridge.model.LoopbackResult
 import com.phonxiety.bridge.model.MarksResponse
 import com.phonxiety.bridge.model.PauseResult
-import com.phonxiety.bridge.model.PlaceCallRequest
 import com.phonxiety.bridge.model.ProbeCandidate
 import com.phonxiety.bridge.model.ProbeResult
 import com.phonxiety.bridge.model.RotateResult
@@ -40,7 +39,6 @@ import com.phonxiety.bridge.model.TestCallRequest
 import com.phonxiety.bridge.model.ToneResult
 import com.phonxiety.bridge.model.TranscriptPage
 import com.phonxiety.bridge.model.TranscriptTurn
-import com.phonxiety.bridge.model.ValidationResult
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 import java.util.Base64
@@ -635,34 +633,7 @@ class DaemonContractTest {
             Exchange("calls_get.json", setOf("calls"), CallsPage.serializer().descriptor) { api, c ->
                 Outcome.Typed(api.calls(limit = c.query["limit"]?.toInt()))
             },
-            Exchange("calls_place.json", setOf("placeCall"), CallSnapshot.serializer().descriptor) { api, c ->
-                Outcome.Typed(api.placeCall(api.decodePlace(c.requestBody)))
-            },
-            Exchange(
-                "calls_place_missing_confirmation.json",
-                setOf("placeCall"),
-                CallSnapshot.serializer().descriptor
-            ) { api, c ->
-                Outcome.Typed(api.placeCall(api.decodePlace(c.requestBody)))
-            },
-            Exchange("calls_validate_ok.json", setOf("validateCall"), ValidationResult.serializer().descriptor) { api, c ->
-                Outcome.Typed(api.validateCall(api.decodePlace(c.requestBody)))
-            },
-            Exchange(
-                "calls_validate_invalid.json",
-                setOf("validateCall"),
-                ValidationResult.serializer().descriptor
-            ) { api, c ->
-                Outcome.Typed(api.validateCall(api.decodePlace(c.requestBody)))
-            },
             Exchange("calls_get_unknown.json", setOf("call"), CallSnapshot.serializer().descriptor) { api, c ->
-                Outcome.Typed(api.call(c.callId))
-            },
-            Exchange(
-                "calls_validate_wrong_method.json",
-                setOf("call"),
-                CallSnapshot.serializer().descriptor
-            ) { api, c ->
                 Outcome.Typed(api.call(c.callId))
             },
             Exchange("test_call_post.json", setOf("testCall"), CallSnapshot.serializer().descriptor) { api, c ->
@@ -831,24 +802,23 @@ class DaemonContractTest {
             CallSnapshot.serializer().descriptor.serialName to mapOf(
                 "marks" to Allowance(
                     "only a record read carries the marks; an action answer is the bridge's snapshot",
-                    setOf("calls_place.json", "test_call_post.json", "call_hangup_post.json")
+                    setOf("test_call_post.json", "call_hangup_post.json")
                 ),
                 "audio_codec" to Allowance(
                     "only a record read names the negotiated codec",
-                    setOf("calls_place.json", "test_call_post.json", "call_hangup_post.json")
+                    setOf("test_call_post.json", "call_hangup_post.json")
                 ),
                 "request" to Allowance(
                     "only a record read echoes the stored request",
-                    setOf("calls_place.json", "test_call_post.json", "call_hangup_post.json")
+                    setOf("test_call_post.json", "call_hangup_post.json")
                 ),
                 "far_end" to Allowance(
                     "only a record read names the far end",
-                    setOf("calls_place.json", "test_call_post.json", "call_hangup_post.json")
+                    setOf("test_call_post.json", "call_hangup_post.json")
                 ),
                 "live" to Allowance(
                     "only the live record carries the bridge's live block",
                     setOf(
-                        "calls_place.json",
                         "test_call_post.json",
                         "call_hangup_post.json",
                         "call_get_ended.json"
@@ -857,25 +827,14 @@ class DaemonContractTest {
                 "counters" to Allowance(
                     "only the live record carries the bridge's counters",
                     setOf(
-                        "calls_place.json",
                         "test_call_post.json",
                         "call_hangup_post.json",
                         "call_get_ended.json"
                     )
                 ),
-                "confirmation_id" to Allowance(
-                    "only a placed call echoes the caller's confirmation id",
-                    setOf(
-                        "test_call_post.json",
-                        "call_get_live.json",
-                        "call_get_ended.json",
-                        "call_hangup_post.json"
-                    )
-                ),
                 "profile" to Allowance(
                     "only a test call names the test profile",
                     setOf(
-                        "calls_place.json",
                         "call_get_live.json",
                         "call_get_ended.json",
                         "call_hangup_post.json"
@@ -884,7 +843,6 @@ class DaemonContractTest {
                 "recording" to Allowance(
                     "only an ended record carries the recording descriptor",
                     setOf(
-                        "calls_place.json",
                         "test_call_post.json",
                         "call_get_live.json",
                         "call_hangup_post.json"
@@ -897,12 +855,6 @@ class DaemonContractTest {
                 "has_more" to Allowance(
                     "an ended record's transcript is complete, so its read has no more pages",
                     setOf("call_get_ended.json")
-                )
-            ),
-            ValidationResult.serializer().descriptor.serialName to mapOf(
-                "request" to Allowance(
-                    "an invalid request is not echoed back",
-                    setOf("calls_validate_invalid.json")
                 )
             ),
             ProbeCandidate.serializer().descriptor.serialName to mapOf(
@@ -944,5 +896,3 @@ private fun JsonObject.pageData(file: String): String = (get("data") as? JsonPri
     ?: throw AssertionError("$file: the attachment page has no \"data\" field, which the paged decoder reads")
 
 private fun JsonObject.textOrNull(key: String): String? = get(key)?.jsonPrimitive?.contentOrNull
-
-private fun DefaultDaemonApi.decodePlace(body: JsonObject?): PlaceCallRequest = json.decodeFromJsonElement(PlaceCallRequest.serializer(), body!!)
