@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.asString
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.doctor.DoctorCallbacks
 import com.phonxiety.bridge.feature.doctor.DoctorUiState
 import com.phonxiety.bridge.feature.doctor.R
@@ -37,7 +37,7 @@ import com.phonxiety.bridge.feature.doctor.doctorTitle
 @Composable
 internal fun GuidedRecoveryCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
     val provider = state.provider
-    SectionCard(
+    Section(
         title = stringResource(R.string.doctor_card_recovery),
         subtitle = if (provider == null) {
             stringResource(R.string.doctor_recovery_subtitle_unknown)
@@ -72,18 +72,18 @@ internal fun GuidedRecoveryCard(state: DoctorUiState, callbacks: DoctorCallbacks
 @Composable
 internal fun RecoveryContent(page: RecoveryPage, onCopy: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = stringResource(R.string.doctor_recovery_what_happened)) {
+        Section(title = stringResource(R.string.doctor_recovery_what_happened)) {
             Text(
                 text = page.happened.asString(),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-        SectionCard(title = stringResource(R.string.doctor_recovery_on_phone)) {
+        Section(title = stringResource(R.string.doctor_recovery_on_phone)) {
             page.onPhone.forEachIndexed { index, step ->
                 StepLine(index = index + 1, step = step, onCopy = onCopy)
             }
         }
-        SectionCard(title = stringResource(R.string.doctor_recovery_from_computer)) {
+        Section(title = stringResource(R.string.doctor_recovery_from_computer)) {
             page.fromComputer.forEachIndexed { index, step ->
                 StepLine(index = index + 1, step = step, onCopy = onCopy)
             }

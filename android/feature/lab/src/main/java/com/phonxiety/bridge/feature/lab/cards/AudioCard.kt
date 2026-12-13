@@ -13,7 +13,7 @@ import androidx.compose.ui.semantics.stateDescription
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.ToggleRow
 import com.phonxiety.bridge.feature.lab.AudioUi
 import com.phonxiety.bridge.feature.lab.LabCallbacks
@@ -37,7 +37,7 @@ internal fun AudioCard(state: LabUiState, callbacks: LabCallbacks) {
     // usable while that option is on even with no call; only live playback waits for one.
     val live = reason == null
     val toneSetup = state.testCallTone
-    SectionCard(title = stringResource(R.string.lab_audio_title)) {
+    Section(title = stringResource(R.string.lab_audio_title)) {
         if (reason != null) {
             Text(
                 text = reason.asString(),

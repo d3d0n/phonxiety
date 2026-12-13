@@ -18,7 +18,7 @@ import com.phonxiety.bridge.data.updates.RollbackRecovery
 import com.phonxiety.bridge.data.updates.RollbackState
 import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 
 /**
  * The Rollback card: what the phone can go back to, any unfinished rollback from a previous boot,
@@ -49,7 +49,7 @@ internal fun RollbackSection(
         (plan == null || silentBlocker)
     if (nothingToOffer) return
 
-    SectionCard(title = stringResource(R.string.updates_rollback_title)) {
+    Section(title = stringResource(R.string.updates_rollback_title)) {
         // While the detached script owns the removal, the journal's module_staged step is expected.
         if (rollback !is RollbackState.Started) {
             shownRecovery?.let {

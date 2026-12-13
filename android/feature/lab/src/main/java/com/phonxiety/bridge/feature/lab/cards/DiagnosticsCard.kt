@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ErrorCard
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.lab.DiagnosticsUi
 import com.phonxiety.bridge.feature.lab.LabCallbacks
 import com.phonxiety.bridge.feature.lab.R
@@ -19,7 +19,7 @@ import com.phonxiety.bridge.feature.lab.R
 @Composable
 internal fun DiagnosticsCard(diagnostics: DiagnosticsUi, callbacks: LabCallbacks) {
     var expanded by rememberSaveable(diagnostics.payload) { mutableStateOf(false) }
-    SectionCard(
+    Section(
         title = stringResource(R.string.lab_diagnostics_title),
         subtitle = stringResource(R.string.lab_diagnostics_subtitle)
     ) {

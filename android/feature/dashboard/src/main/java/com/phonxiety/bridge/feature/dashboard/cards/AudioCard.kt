@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.data.bitrateKbps
 import com.phonxiety.bridge.designsystem.component.LevelMeter
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatTone
 import com.phonxiety.bridge.designsystem.component.StatusPill
@@ -30,7 +30,7 @@ internal fun AudioCard(audio: AudioState) {
         } else {
             null
         }
-    SectionCard(
+    Section(
         title = stringResource(R.string.dashboard_audio_title),
         status = codecPill
     ) {
@@ -40,7 +40,7 @@ internal fun AudioCard(audio: AudioState) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            return@SectionCard
+            return@Section
         }
         TileRow {
             StatTile(

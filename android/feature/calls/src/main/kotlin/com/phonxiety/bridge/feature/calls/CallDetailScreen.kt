@@ -66,7 +66,7 @@ import com.phonxiety.bridge.designsystem.component.EmptyState
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.LoadingState
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.designsystem.farEndLabel
@@ -358,7 +358,7 @@ private fun DetailHeader(state: CallDetailUiState, onBack: () -> Unit) {
 
 @Composable
 private fun LiveCard(callId: String, onOpenLive: (String) -> Unit) {
-    SectionCard(title = stringResource(R.string.call_detail_live_title)) {
+    Section(title = stringResource(R.string.call_detail_live_title)) {
         Text(
             text = stringResource(R.string.call_detail_live_body),
             style = MaterialTheme.typography.bodyMedium
@@ -417,7 +417,7 @@ private fun ResultCard(state: CallDetailUiState) {
     val fields = state.summaryFields
     // Resolved before the slot: a null slot adds no row and no gap, an empty one still would.
     val statusLabel = resultLabel(snapshot?.resultStatus)
-    SectionCard(
+    Section(
         title = stringResource(R.string.call_detail_result_title),
         subtitle = snapshot?.taskOutcome?.takeIf { it.isNotBlank() }?.let(::humanize),
         status = if (statusLabel != null) {
@@ -461,7 +461,7 @@ private fun ResultCard(state: CallDetailUiState) {
 @Composable
 private fun RequestCard(state: CallDetailUiState) {
     val request = state.snapshot?.request ?: return
-    SectionCard(title = stringResource(R.string.call_detail_brief_title)) {
+    Section(title = stringResource(R.string.call_detail_brief_title)) {
         request.text("destination")?.let {
             KeyValueRow(label = stringResource(R.string.call_detail_number), value = formatPhoneNumber(it), mono = true)
         }
@@ -492,7 +492,7 @@ private fun RequestCard(state: CallDetailUiState) {
 @Composable
 private fun TimingCard(state: CallDetailUiState) {
     val snapshot = state.snapshot ?: return
-    SectionCard(title = stringResource(R.string.call_detail_timing_title)) {
+    Section(title = stringResource(R.string.call_detail_timing_title)) {
         snapshot.createdAt?.let { KeyValueRow(label = stringResource(R.string.call_detail_requested), value = formatDate(it)) }
         snapshot.connectedAt?.let { KeyValueRow(label = stringResource(R.string.call_detail_connected), value = formatDate(it)) }
         snapshot.endedAt?.let { KeyValueRow(label = stringResource(R.string.call_detail_ended), value = formatDate(it)) }
@@ -516,7 +516,7 @@ private fun TimingCard(state: CallDetailUiState) {
 /** The evidence behind the words: the id, the raw codes and the per-call counters. */
 @Composable
 private fun DetailsCard(snapshot: CallSnapshot) {
-    SectionCard(title = stringResource(R.string.call_detail_details_title)) {
+    Section(title = stringResource(R.string.call_detail_details_title)) {
         KeyValueRow(label = stringResource(R.string.call_detail_call_id), value = snapshot.callId, mono = true)
         snapshot.state?.let { KeyValueRow(label = stringResource(R.string.call_detail_raw_state), value = it, mono = true) }
         snapshot.callOutcome?.let { KeyValueRow(label = stringResource(R.string.call_detail_raw_outcome), value = it, mono = true) }
@@ -537,7 +537,7 @@ private fun DetailsCard(snapshot: CallSnapshot) {
 
 @Composable
 private fun MarksCard(state: CallDetailUiState, onMark: (String) -> Unit) {
-    SectionCard(title = stringResource(R.string.call_detail_marks_title)) {
+    Section(title = stringResource(R.string.call_detail_marks_title)) {
         FlowRowChips {
             DETAIL_MARKS.forEach { kind ->
                 val selected = state.marks.any { it.mark == kind }
@@ -580,7 +580,7 @@ private fun RecordingCard(
 ) {
     if (!state.hasRecording) return
     val failure = state.audio.error
-    SectionCard(
+    Section(
         title = stringResource(R.string.call_detail_recording_title),
         subtitle = recordingSubtitle(state.audio)?.let { stringResource(it) }
     ) {
@@ -698,7 +698,7 @@ private val PLAY_BUTTON_WIDTH = 48.dp
 @Composable
 private fun TranscriptCard(state: CallDetailUiState, onLoadMore: () -> Unit) {
     val count = state.transcript.size
-    SectionCard(
+    Section(
         title = stringResource(R.string.call_detail_transcript_title),
         subtitle = when {
             count == 0 -> stringResource(R.string.call_detail_transcript_empty)
@@ -751,7 +751,7 @@ private fun ShareTranscriptButton(state: CallDetailUiState, onShareTranscript: (
 
 @Composable
 private fun DeleteCard(state: CallDetailUiState, onRequestDelete: () -> Unit) {
-    SectionCard(
+    Section(
         title = stringResource(R.string.call_detail_delete_title),
         subtitle = stringResource(R.string.call_detail_delete_subtitle)
     ) {

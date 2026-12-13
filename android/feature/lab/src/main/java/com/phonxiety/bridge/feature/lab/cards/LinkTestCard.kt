@@ -23,7 +23,7 @@ import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.STACK_AT_FONT_SCALE
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatTone
 import com.phonxiety.bridge.designsystem.component.StatusPill
@@ -50,7 +50,7 @@ internal fun LinkTestCard(link: LinkTestUi, callbacks: LabCallbacks) {
     val seconds = link.seconds.toInt()
     val durationName = stringResource(R.string.lab_link_duration)
     val durationState = stringResource(R.string.lab_link_duration_state, seconds)
-    SectionCard(
+    Section(
         title = stringResource(R.string.lab_link_title),
         subtitle = stringResource(R.string.lab_link_subtitle),
         status = {

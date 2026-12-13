@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.LocalPhonxietyType
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatTone
 import com.phonxiety.bridge.designsystem.formatDuration
@@ -27,7 +27,7 @@ import com.phonxiety.bridge.model.LinkState
 
 @Composable
 internal fun LinkCard(link: LinkState, nowEpochMs: Long, onRunLinkTest: () -> Unit) {
-    SectionCard(title = stringResource(R.string.dashboard_link_title)) {
+    Section(title = stringResource(R.string.dashboard_link_title)) {
         when (link) {
             is LinkState.Up -> {
                 TileRow {

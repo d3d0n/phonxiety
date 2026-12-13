@@ -50,7 +50,7 @@ import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.LevelMeter
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
@@ -227,7 +227,7 @@ private fun LevelCard(state: LiveCallUiState) {
     // own audio stream runs.
     val codec = state.audio.codec ?: state.audioCodec
     val streaming = state.audio.codec != null
-    SectionCard(title = stringResource(R.string.live_call_audio_title)) {
+    Section(title = stringResource(R.string.live_call_audio_title)) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -288,7 +288,7 @@ private fun InstructionCard(
     onInstructionChange: (String) -> Unit,
     onSendInstruction: () -> Unit
 ) {
-    SectionCard(
+    Section(
         title = stringResource(R.string.live_call_instruction_title),
         subtitle = stringResource(
             if (state.instruction.isBlank()) {
@@ -328,7 +328,7 @@ private fun InstructionCard(
 private fun ResultBlock(state: LiveCallUiState) {
     val fields = state.summaryFields.orEmpty()
     if (state.summary.isNullOrBlank() && fields.isEmpty()) return
-    SectionCard(title = stringResource(R.string.live_call_result_title)) {
+    Section(title = stringResource(R.string.live_call_result_title)) {
         if (state.summary.isNullOrBlank()) {
             Text(
                 text = stringResource(R.string.live_call_result_empty),
@@ -354,7 +354,7 @@ private fun ResultBlock(state: LiveCallUiState) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarksCard(state: LiveCallUiState, onMark: (String) -> Unit) {
-    SectionCard(title = stringResource(R.string.live_call_marks_title)) {
+    Section(title = stringResource(R.string.live_call_marks_title)) {
         // Three chips stop fitting one row long before 200 % text; they wrap instead of clipping,
         // and each keeps the 48 dp touch target the accessibility gate asks for.
         FlowRow(
@@ -392,7 +392,7 @@ private fun MarksCard(state: LiveCallUiState, onMark: (String) -> Unit) {
 private fun DtmfCard(onDtmf: (String) -> Unit, enabled: Boolean) {
     var open by rememberSaveable { mutableStateOf(false) }
     val keyStyle = LocalPhonxietyType.current.code(LocalTextStyle.current)
-    SectionCard(title = stringResource(R.string.live_call_keypad_title)) {
+    Section(title = stringResource(R.string.live_call_keypad_title)) {
         TextButton(onClick = { open = !open }) {
             Text(
                 stringResource(

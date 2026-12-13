@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
@@ -39,7 +39,7 @@ internal fun CallCard(call: CallState?, nowEpochMs: Long, onOpenLiveCall: (Strin
         } else {
             null
         }
-    SectionCard(
+    Section(
         title = stringResource(R.string.dashboard_call_title),
         status = status
     ) {

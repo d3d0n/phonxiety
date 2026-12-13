@@ -18,9 +18,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Captions keep the brand's shouted look on screen while accessibility reads the original casing.
- * The reference line renders the literal uppercase text, so an image match proves the caption's
- * own rendering is uppercase and not merely its string.
+ * Captions draw the text as given, in sentence case, and accessibility reads the same text. The
+ * reference line renders the literal text in the caption style, so an image match proves the
+ * caption does not change the casing on screen.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -30,13 +30,13 @@ class CaptionTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun theCaptionUppercasesForDisplayAndKeepsOriginalCaseForAccessibility() {
+    fun theCaptionDrawsAndAnnouncesTheTextAsGiven() {
         composeRule.setContent {
             PhonxietyTheme(darkTheme = true, dynamicColor = false) {
                 Column {
                     Caption(text = "Microphone", modifier = Modifier.testTag("caption"))
                     Text(
-                        text = "MICROPHONE",
+                        text = "Microphone",
                         style = PhonxietyType().caption,
                         modifier = Modifier.testTag("reference")
                     )
@@ -47,6 +47,6 @@ class CaptionTest {
         composeRule.onNodeWithTag("caption").assertTextEquals("Microphone")
         val rendered = composeRule.onNodeWithTag("caption").captureToImage().asAndroidBitmap()
         val reference = composeRule.onNodeWithTag("reference").captureToImage().asAndroidBitmap()
-        assertTrue("the caption draws uppercase letters", rendered.sameAs(reference))
+        assertTrue("the caption draws the text in its own casing", rendered.sameAs(reference))
     }
 }

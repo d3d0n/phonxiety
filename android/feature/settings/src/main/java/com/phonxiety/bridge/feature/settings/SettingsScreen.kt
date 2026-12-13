@@ -61,7 +61,7 @@ import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.ScreenScaffold
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.designsystem.component.ToggleRow
@@ -217,7 +217,7 @@ fun SettingsScreen(
 private fun ConnectionCard(phone: PhoneSettings, connection: ConnectionUi, callbacks: SettingsCallbacks) {
     val mode = ConnectionMode.of(phone.connectionMode)
     val relayMode = RelayModeSetting.of(phone.relayMode)
-    SectionCard(title = stringResource(R.string.settings_card_connection_title)) {
+    Section(title = stringResource(R.string.settings_card_connection_title)) {
         GroupLabel(stringResource(R.string.settings_connection_transport))
         ChipRow {
             ConnectionMode.entries.forEach { entry ->
@@ -316,7 +316,7 @@ private fun ConnectionCard(phone: PhoneSettings, connection: ConnectionUi, callb
 
 @Composable
 private fun AudioCard(phone: PhoneSettings, callbacks: SettingsCallbacks) {
-    SectionCard(
+    Section(
         title = stringResource(R.string.settings_card_audio_title),
         subtitle = stringResource(R.string.settings_card_audio_subtitle)
     ) {
@@ -428,7 +428,7 @@ private fun StepButton(symbol: String, label: String, enabled: Boolean, onClick:
 
 @Composable
 private fun DeviceCard(phone: PhoneSettings, callbacks: SettingsCallbacks) {
-    SectionCard(title = stringResource(R.string.settings_card_device_title)) {
+    Section(title = stringResource(R.string.settings_card_device_title)) {
         GroupLabel(stringResource(R.string.settings_device_log_level))
         ChipRow {
             PhoneSettings.LOG_LEVELS.forEach { level ->
@@ -450,7 +450,7 @@ private fun DeviceCard(phone: PhoneSettings, callbacks: SettingsCallbacks) {
 /** The two screens that have no tab of their own. */
 @Composable
 private fun MaintenanceCard(callbacks: SettingsCallbacks) {
-    SectionCard(title = stringResource(R.string.settings_card_maintenance_title)) {
+    Section(title = stringResource(R.string.settings_card_maintenance_title)) {
         InCardTextButton(
             label = stringResource(R.string.settings_maintenance_doctor),
             onClick = callbacks.onOpenDoctor
@@ -468,7 +468,7 @@ private fun DaemonCard(daemon: DaemonSettingsUi, callbacks: SettingsCallbacks) {
     // keyboard's Next walks the form as it is drawn and the last field closes the keyboard.
     val fields = rememberFocusChain(DAEMON_FORM_FIELDS)
     val focusManager = LocalFocusManager.current
-    SectionCard(
+    Section(
         title = stringResource(R.string.settings_card_daemon_title),
         subtitle = stringResource(R.string.settings_card_daemon_subtitle)
     ) {
@@ -609,7 +609,7 @@ private fun DaemonCard(daemon: DaemonSettingsUi, callbacks: SettingsCallbacks) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AutoTuneCard(autoTune: AutoTuneUi, callbacks: SettingsCallbacks) {
-    SectionCard(title = stringResource(R.string.settings_card_autotune_title)) {
+    Section(title = stringResource(R.string.settings_card_autotune_title)) {
         ToggleRow(
             title = stringResource(R.string.settings_autotune_toggle_title),
             detail = stringResource(R.string.settings_autotune_toggle_detail),

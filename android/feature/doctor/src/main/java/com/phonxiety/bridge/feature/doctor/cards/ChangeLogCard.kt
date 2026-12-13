@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.designsystem.component.LoadingState
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.doctor.DoctorChangeEntry
 import com.phonxiety.bridge.feature.doctor.DoctorLogEvent
 import com.phonxiety.bridge.feature.doctor.DoctorUiState
@@ -20,7 +20,7 @@ private const val CHANGE_LOG_ROWS = 6
 
 @Composable
 internal fun ChangeLogCard(state: DoctorUiState) {
-    SectionCard(title = stringResource(R.string.doctor_card_changes)) {
+    Section(title = stringResource(R.string.doctor_card_changes)) {
         when {
             state.checking -> LoadingState(stringResource(R.string.doctor_loading_report))
 

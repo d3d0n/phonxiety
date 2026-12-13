@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.LocalStatusColors
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.EmptyState
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.doctor.DoctorCallbacks
 import com.phonxiety.bridge.feature.doctor.DoctorPolicy
 import com.phonxiety.bridge.feature.doctor.DoctorUiState
@@ -31,7 +31,7 @@ import com.phonxiety.bridge.feature.doctor.R
 internal fun SelectedRowCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
     val row = state.row(state.selected)
     if (row == null) {
-        SectionCard(title = stringResource(R.string.doctor_card_summary)) {
+        Section(title = stringResource(R.string.doctor_card_summary)) {
             EmptyState(
                 title = stringResource(R.string.doctor_select_check_title),
                 message = stringResource(R.string.doctor_select_check_message)
@@ -41,7 +41,7 @@ internal fun SelectedRowCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
     }
     val risk = row.plan?.let { DoctorPolicy.effectiveRisk(it, state.callActive) }
     val checkName = row.title.asString()
-    SectionCard(
+    Section(
         title = checkName,
         status = { SeverityBadge(row.severity) }
     ) {

@@ -25,7 +25,7 @@ import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.designsystem.component.ToggleRow
@@ -57,7 +57,7 @@ internal const val TONE_SECONDS_MAX = 10
 internal fun TestCallCard(state: LabUiState, callbacks: LabCallbacks) {
     val call = state.testCall
     val focus = LocalFocusManager.current
-    SectionCard(
+    Section(
         title = stringResource(R.string.lab_test_title),
         subtitle = stringResource(R.string.lab_test_subtitle)
     ) {
@@ -182,7 +182,7 @@ private fun TestToneSecondsSlider(seconds: Int, enabled: Boolean, onSeconds: (In
 internal fun TestCallResultCard(result: TestCallResultUi, onOpenCall: (String) -> Unit) {
     // Resolved before the slot: a null slot adds no row and no gap, an empty one still would.
     val outcomeLabel = testOutcomeLabel(result.outcome)
-    SectionCard(
+    Section(
         title = stringResource(R.string.lab_test_result_title),
         status = if (outcomeLabel != null) {
             {

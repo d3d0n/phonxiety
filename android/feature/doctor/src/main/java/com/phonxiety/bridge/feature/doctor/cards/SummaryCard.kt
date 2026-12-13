@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.LoadingState
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.feature.doctor.DoctorCallbacks
@@ -25,7 +25,7 @@ import com.phonxiety.bridge.model.FailureKind
 
 @Composable
 internal fun SummaryCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
-    SectionCard(
+    Section(
         title = stringResource(R.string.doctor_card_summary),
         subtitle = summarySubtitle(state),
         status = overallPill(state)

@@ -39,8 +39,9 @@ class LevelMeterLayoutTest {
                     LevelMeter(
                         label = "Microphone",
                         levelDbfs = -18f,
-                        // A 320 dp screen has 288 dp of content beside its 16 dp padding.
-                        modifier = Modifier.width(288.dp)
+                        // Narrower than the label and the reading side by side at 200 %, and
+                        // wider than the reading alone.
+                        modifier = Modifier.width(220.dp)
                     )
                 }
             }

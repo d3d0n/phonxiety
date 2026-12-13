@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.phonxiety.bridge.designsystem.PhonxietyCutShape
 import com.phonxiety.bridge.designsystem.R
 
 /** Visual weight of an action. One primary action per screen; everything else steps down. */
@@ -36,7 +37,8 @@ enum class ActionEmphasis { PRIMARY, TONAL, OUTLINED, TEXT }
 /**
  * The one primary action of a screen, or a lower-emphasis action when [emphasis] says so. [busy]
  * swaps the label for a spinner and disables the button; [progress] (0..1) adds a determinate bar
- * under it for installs and link tests.
+ * under it for installs and link tests. The primary emphasis wears the brand cut
+ * ([PhonxietyCutShape]); the lower emphases take the theme's rounded medium shape.
  */
 @Composable
 fun PrimaryActionButton(
@@ -87,11 +89,13 @@ fun PrimaryActionButton(
         val scheme = MaterialTheme.colorScheme
         val disabledContainer = scheme.surfaceContainerHighest
         val disabledContent = scheme.onSurfaceVariant
+        val roundedShape = MaterialTheme.shapes.medium
         when (emphasis) {
             ActionEmphasis.PRIMARY -> Button(
                 onClick = onClick,
                 enabled = clickable,
                 modifier = buttonModifier.then(busyState),
+                shape = PhonxietyCutShape,
                 colors = if (busy) {
                     ButtonDefaults.buttonColors(
                         disabledContainerColor = scheme.secondaryContainer,
@@ -110,6 +114,7 @@ fun PrimaryActionButton(
                 onClick = onClick,
                 enabled = clickable,
                 modifier = buttonModifier.then(busyState),
+                shape = roundedShape,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     disabledContainerColor = disabledContainer,
                     disabledContentColor = disabledContent
@@ -121,6 +126,7 @@ fun PrimaryActionButton(
                 onClick = onClick,
                 enabled = clickable,
                 modifier = buttonModifier.then(busyState),
+                shape = roundedShape,
                 colors = ButtonDefaults.outlinedButtonColors(
                     disabledContentColor = disabledContent
                 ),
@@ -131,6 +137,7 @@ fun PrimaryActionButton(
                 onClick = onClick,
                 enabled = clickable,
                 modifier = buttonModifier.then(busyState),
+                shape = roundedShape,
                 colors = ButtonDefaults.textButtonColors(
                     disabledContentColor = disabledContent
                 ),

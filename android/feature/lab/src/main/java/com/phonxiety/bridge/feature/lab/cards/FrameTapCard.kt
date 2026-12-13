@@ -2,7 +2,7 @@ package com.phonxiety.bridge.feature.lab.cards
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.ToggleRow
 import com.phonxiety.bridge.feature.lab.LabCallbacks
 import com.phonxiety.bridge.feature.lab.R
@@ -14,7 +14,7 @@ import com.phonxiety.bridge.feature.lab.R
  */
 @Composable
 internal fun FrameTapCard(frameTap: Boolean, callbacks: LabCallbacks) {
-    SectionCard(
+    Section(
         title = stringResource(R.string.lab_frame_tap_title),
         subtitle = stringResource(R.string.lab_frame_tap_subtitle)
     ) {

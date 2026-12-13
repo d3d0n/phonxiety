@@ -32,7 +32,7 @@ import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.designsystem.privilegedTitle
@@ -43,7 +43,7 @@ internal fun CompatibilityCard(verdict: UpdateVerdict) {
     // A note belongs to the card that carries the fix: a blocked row's notes are shown here once,
     // and its own card does not repeat them.
     val problems = verdict.rows.filter { it.status == UpdateStatus.INCOMPATIBLE }.flatMap { it.notes }
-    SectionCard(
+    Section(
         title = stringResource(R.string.updates_compatibility_title),
         status = if (verdict.compatible) {
             null
@@ -121,7 +121,7 @@ internal fun RowCard(
     action: @Composable () -> Unit,
     extraRows: List<Pair<String, String>> = emptyList()
 ) {
-    SectionCard(
+    Section(
         title = row.target.title(),
         status = { StatusPill(row.status.label(), row.status.tone()) }
     ) {
@@ -328,7 +328,7 @@ internal fun InstallFailureCard(
 
 @Composable
 internal fun DaemonCard(row: UpdateRowState) {
-    SectionCard(
+    Section(
         title = stringResource(R.string.updates_target_daemon),
         status = { StatusPill(row.status.label(), row.status.tone()) }
     ) {

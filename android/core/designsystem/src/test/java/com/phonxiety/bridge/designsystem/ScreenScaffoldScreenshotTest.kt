@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.ScreenScaffold
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.testing.Screenshot
 import com.phonxiety.bridge.designsystem.testing.assertAccessible
 import org.junit.Rule
@@ -50,11 +50,11 @@ class ScreenScaffoldScreenshotTest {
             PhonxietyTheme(dynamicColor = false) {
                 ScreenScaffold(title = "Settings", onBack = {}) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SectionCard(title = "Bridge", subtitle = "The service that keeps the link open.") {
+                        Section(title = "Bridge", subtitle = "The service that keeps the link open.") {
                             KeyValueRow(label = "State", value = "Connected")
                             KeyValueRow(label = "Path", value = "Direct")
                         }
-                        SectionCard(title = "Audio") {
+                        Section(title = "Audio") {
                             KeyValueRow(label = "Codec", value = "Opus")
                         }
                     }
@@ -72,11 +72,11 @@ class ScreenScaffoldScreenshotTest {
             PhonxietyTheme(darkTheme = true, dynamicColor = false) {
                 ScreenScaffold(title = "Settings", onBack = {}) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SectionCard(title = "Bridge", subtitle = "The service that keeps the link open.") {
+                        Section(title = "Bridge", subtitle = "The service that keeps the link open.") {
                             KeyValueRow(label = "State", value = "Connected")
                             KeyValueRow(label = "Path", value = "Direct")
                         }
-                        SectionCard(title = "Audio") {
+                        Section(title = "Audio") {
                             KeyValueRow(label = "Codec", value = "Opus")
                         }
                     }
@@ -103,7 +103,7 @@ class ScreenScaffoldScreenshotTest {
                             .fillMaxSize()
                     ) {
                         ScreenScaffold(title = "Settings", onBack = {}) {
-                            SectionCard(title = "Bridge", subtitle = "The service that keeps the link open.") {
+                            Section(title = "Bridge", subtitle = "The service that keeps the link open.") {
                                 KeyValueRow(label = "State", value = "Connected")
                             }
                         }

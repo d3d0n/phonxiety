@@ -3,7 +3,7 @@ package com.phonxiety.bridge.feature.dashboard.cards
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatTone
 import com.phonxiety.bridge.feature.dashboard.R
@@ -11,7 +11,7 @@ import com.phonxiety.bridge.model.DeviceState
 
 @Composable
 internal fun DeviceCard(device: DeviceState, simOperator: String?) {
-    SectionCard(title = stringResource(R.string.dashboard_phone_title)) {
+    Section(title = stringResource(R.string.dashboard_phone_title)) {
         val thermal = device.thermal
         TileRow {
             StatTile(

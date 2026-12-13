@@ -59,7 +59,7 @@ class PhonxietyTypeTest {
     }
 
     @Test
-    fun headingsUseChakraPetchAndTextUsesJetBrainsMono() {
+    fun headingsUseChakraPetchAndTextUsesTheSystemSans() {
         val type = PhonxietyTypography
         listOf(
             type.displayLarge,
@@ -83,18 +83,19 @@ class PhonxietyTypeTest {
             type.labelMedium,
             type.labelSmall
         ).forEach { style ->
-            assertEquals(JetBrainsMonoFamily, style.fontFamily)
+            assertEquals(FontFamily.Default, style.fontFamily)
+            assertTrue("labels keep normal tracking", style.letterSpacing.value <= 0.1f)
         }
-        assertEquals(15.sp, type.bodyLarge.fontSize)
-        assertTrue(type.bodyLarge.lineHeight.value >= type.bodyLarge.fontSize.value * 1.6f)
+        assertEquals(16.sp, type.bodyLarge.fontSize)
+        assertEquals(24.sp, type.bodyLarge.lineHeight)
     }
 
     @Test
-    fun theCaptionIsTwelveSpWithWideTracking() {
+    fun theCaptionIsTheTwelveSpSansLabelWithNormalTracking() {
         val caption = PhonxietyType().caption
-        assertEquals(JetBrainsMonoFamily, caption.fontFamily)
+        assertEquals(FontFamily.Default, caption.fontFamily)
         assertEquals(12.sp, caption.fontSize)
-        assertTrue(caption.letterSpacing.value >= 2f)
+        assertEquals(0f, caption.letterSpacing.value)
     }
 
     @Test

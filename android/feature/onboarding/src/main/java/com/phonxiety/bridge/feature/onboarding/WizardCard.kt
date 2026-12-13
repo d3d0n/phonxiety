@@ -38,7 +38,7 @@ import com.phonxiety.bridge.designsystem.component.EmptyState
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.LoadingState
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.SetupStep
 import com.phonxiety.bridge.designsystem.component.SetupStepList
 import com.phonxiety.bridge.designsystem.component.SetupStepState
@@ -59,7 +59,7 @@ import kotlin.math.roundToInt
 internal fun WizardCard(state: OnboardingUiState, callbacks: OnboardingCallbacks) {
     val wizard = state.wizard
     val pill = wizard.pillLabel()
-    SectionCard(
+    Section(
         title = wizard.title(),
         subtitle = wizard.subtitle(),
         status = if (pill == null) {

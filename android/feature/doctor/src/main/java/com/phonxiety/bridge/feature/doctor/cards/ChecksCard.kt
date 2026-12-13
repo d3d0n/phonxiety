@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.LocalStatusColors
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.STACK_AT_FONT_SCALE
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.feature.doctor.DoctorCallbacks
@@ -51,7 +51,7 @@ internal fun CheckGroups(state: DoctorUiState, callbacks: DoctorCallbacks) {
     DoctorGroup.entries.forEach { group ->
         val rows = state.rowsOf(group)
         if (rows.isEmpty()) return@forEach
-        SectionCard(title = stringResource(group.titleRes)) {
+        Section(title = stringResource(group.titleRes)) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 rows.forEach { row -> CheckRow(row, state, callbacks) }
             }

@@ -26,16 +26,17 @@ import com.phonxiety.bridge.designsystem.LocalStatusColors
 import com.phonxiety.bridge.designsystem.R
 import com.phonxiety.bridge.designsystem.StatusColorPair
 
-/** Semantic tone of a [StatusPill]; the theme decides the actual colours. */
+/** Semantic tone of a [StatusLabel] or [StatusPill]; the theme decides the actual colours. */
 enum class StatusTone { POSITIVE, WARNING, NEGATIVE, NEUTRAL, ACCENT }
 
 /** The link path as the dashboard and the wizard label it. */
 enum class LinkPath { DIRECT, RELAY, OFFLINE, UNKNOWN }
 
 /**
- * Small labelled capsule for a state that must never be mistaken for another: link path, call
- * phase, permission verdict. [pulse] is for transitional states (`connecting`) only; it runs at
- * most three cycles and stops when the system animator scale is off.
+ * Small labelled capsule, reserved for a call in progress: the one state that must stand out from
+ * everything around it. Every other state is a [StatusLabel] in its row. [pulse] is for
+ * transitional states (`connecting`) only; it runs at most three cycles and stops when the system
+ * animator scale is off.
  *
  * The visible label is the whole accessible name: the tone is a colour, not something to announce.
  */

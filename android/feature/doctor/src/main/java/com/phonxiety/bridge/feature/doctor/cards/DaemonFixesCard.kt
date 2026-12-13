@@ -15,7 +15,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.component.LoadingState
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.feature.doctor.DoctorCallbacks
@@ -26,7 +26,7 @@ import com.phonxiety.bridge.feature.doctor.R
 
 @Composable
 internal fun DaemonFixesCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
-    SectionCard(title = stringResource(R.string.doctor_card_daemon_fixes)) {
+    Section(title = stringResource(R.string.doctor_card_daemon_fixes)) {
         when {
             state.checking -> LoadingState(stringResource(R.string.doctor_loading_report))
 

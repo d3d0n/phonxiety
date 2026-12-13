@@ -10,7 +10,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.designsystem.LocalPhonxietyType
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.feature.dashboard.R
@@ -32,7 +32,7 @@ internal fun PermissionCard(missing: List<String>, onOpenSetup: () -> Unit) {
         } else {
             null
         }
-    SectionCard(
+    Section(
         title = stringResource(R.string.dashboard_permissions_title),
         status = missingPill
     ) {

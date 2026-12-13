@@ -38,7 +38,7 @@ import com.phonxiety.bridge.designsystem.component.LinkPath
 import com.phonxiety.bridge.designsystem.component.LinkPathPill
 import com.phonxiety.bridge.designsystem.component.LoadingState
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.SetupStep
 import com.phonxiety.bridge.designsystem.component.SetupStepList
 import com.phonxiety.bridge.designsystem.component.SetupStepState
@@ -183,7 +183,7 @@ private fun PreviewBody(preview: Preview) {
         }
 
         Preview.CARDS -> {
-            SectionCard(
+            Section(
                 title = "Link",
                 subtitle = "A long subtitle stays at full width under a status pill that would otherwise squeeze it.",
                 status = { StatusPill("Direct", StatusTone.POSITIVE) }
@@ -227,7 +227,7 @@ private fun PreviewBody(preview: Preview) {
                     value = "Press one for reservations, two for the kitchen, and hold for the manager after six."
                 )
             }
-            SectionCard(title = "Audio", status = { StatusPill("Opus", StatusTone.ACCENT) }) {
+            Section(title = "Audio", status = { StatusPill("Opus", StatusTone.ACCENT) }) {
                 KeyValueRow(label = "Bitrate", value = "64 kbit/s", mono = true)
                 StatTile(
                     label = "Level",
@@ -241,7 +241,7 @@ private fun PreviewBody(preview: Preview) {
         }
 
         Preview.STACKING -> {
-            SectionCard(
+            Section(
                 title = "The phone's privileged permissions",
                 subtitle = "The grants the bridge needs to keep the link alive without a prompt.",
                 status = { StatusPill("Two missing", StatusTone.WARNING) }
@@ -338,7 +338,7 @@ private fun PreviewBody(preview: Preview) {
                     enabled = false
                 )
             }
-            SectionCard(title = "Numbers") {
+            Section(title = "Numbers") {
                 KeyValueRow(label = "Call timer", value = formatElapsedTime(3_725), mono = true)
                 KeyValueRow(label = "Uptime", value = formatDuration(7_500), mono = true)
                 KeyValueRow(label = "Missing value", value = "—", mono = true)
@@ -373,12 +373,12 @@ private fun PreviewBody(preview: Preview) {
         }
 
         Preview.MOTION -> {
-            SectionCard(title = "Live call", status = { StatusPill("Reconnecting", StatusTone.WARNING) }) {
+            Section(title = "Live call", status = { StatusPill("Reconnecting", StatusTone.WARNING) }) {
                 AnimatedStat(label = "State", value = "Reconnecting", mono = true)
                 AnimatedStat(label = "Duration", value = "04:12", mono = true, tabular = true)
                 AnimatedStat(label = "Requests in flight", value = "2", mono = true, tabular = true)
             }
-            SectionCard(title = "Daemon") {
+            Section(title = "Daemon") {
                 AnimatedStat(label = "Agent answer", value = "Table for two at 20:30")
             }
         }

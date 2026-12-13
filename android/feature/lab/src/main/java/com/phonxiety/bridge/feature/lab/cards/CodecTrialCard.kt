@@ -14,7 +14,7 @@ import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.feature.lab.CodecTrialRun
 import com.phonxiety.bridge.feature.lab.CodecTrialUi
@@ -28,7 +28,7 @@ import com.phonxiety.bridge.feature.lab.verdictLabel
 
 @Composable
 internal fun CodecTrialCard(trial: CodecTrialUi, callbacks: LabCallbacks) {
-    SectionCard(
+    Section(
         title = stringResource(R.string.lab_trial_title),
         subtitle = stringResource(R.string.lab_trial_subtitle)
     ) {

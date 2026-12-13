@@ -29,11 +29,17 @@ pairs: none is magenta, so status never competes with Signal.
 ## Type
 
 - **Chakra Petch SemiBold** — the name and every heading. Name tracking −1.6 %.
-- **JetBrains Mono Regular** — body text (15 sp, line height 1.65), captions (12 sp, tracking
-  2.5 sp, uppercase at the render site while accessibility reads the original casing) and code.
-- **JetBrains Mono Medium** — labels.
+- **The system sans** — body text and labels. Body 16 sp on a 24 sp line; labels Medium. Small
+  labels and captions are sentence case with normal tracking.
+- **JetBrains Mono** — numbers, identifiers, addresses, code and logs, never prose or labels.
 
-Both faces ship under the SIL Open Font License; the texts are in `docs/brand/fonts/`.
+Chakra Petch and JetBrains Mono ship under the SIL Open Font License; the texts are in
+`docs/brand/fonts/`.
+
+## Shape
+
+Containers, chips and fields have rounded corners. The cut corner, echoing the arrow's butt ends,
+is kept for the logo and the primary action button only.
 
 ## Logo
 

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,19 +38,20 @@ enum class StatTone { NEUTRAL, POSITIVE, WARNING, NEGATIVE }
 /**
  * The font scale at which a value leaves the title's side and drops under it. Beside a title at
  * this scale a pill or badge leaves a few characters per line, so Compose breaks the title
- * mid-word. A project heuristic, named once here: the same rule holds for every card and row in
- * the app.
+ * mid-word. A project heuristic, named once here: the same rule holds for every section and row
+ * in the app.
  */
 const val STACK_AT_FONT_SCALE = 1.5f
 
 /**
- * One dashboard card: a heading row that may carry a status pill, an optional subtitle at full
- * width so a long pill cannot squeeze it, and content that is usually a row of [StatTile]s. At
- * [STACK_AT_FONT_SCALE] and above the title and subtitle take the full width, the status drops
- * under them, and the status slot is still invoked exactly once.
+ * One flat section of a screen: a heading row that may carry a status, an optional subtitle at
+ * full width so a long status cannot squeeze it, then the content. No surface, border or
+ * background, and no horizontal padding: the screen pads its content and sections follow each
+ * other on the same background. At [STACK_AT_FONT_SCALE] and above the title and subtitle take
+ * the full width, the status drops under them, and the status slot is still invoked exactly once.
  */
 @Composable
-fun SectionCard(
+fun Section(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
@@ -59,54 +59,49 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val stacked = LocalDensity.current.fontScale >= STACK_AT_FONT_SCALE
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 0.dp
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (stacked) {
-                    CardTitle(title = title, modifier = Modifier.fillMaxWidth())
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(modifier = Modifier.weight(1f)) {
-                            CardTitle(title = title)
-                        }
-                        if (status != null) {
-                            Spacer(Modifier.width(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), content = status)
-                        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (stacked) {
+                SectionTitle(title = title, modifier = Modifier.fillMaxWidth())
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        SectionTitle(title = title)
+                    }
+                    if (status != null) {
+                        Spacer(Modifier.width(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), content = status)
                     }
                 }
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
-            if (stacked && status != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), content = status)
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            content()
         }
+        if (stacked && status != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), content = status)
+        }
+        content()
     }
 }
 
 @Composable
-private fun CardTitle(title: String, modifier: Modifier = Modifier) {
+private fun SectionTitle(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleSmall,
         modifier = modifier.semantics { heading() }
     )
 }

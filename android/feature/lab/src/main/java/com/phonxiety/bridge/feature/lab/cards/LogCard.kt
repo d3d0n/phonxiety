@@ -19,7 +19,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import com.phonxiety.bridge.PhoneSettings
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.lab.LabCallbacks
 import com.phonxiety.bridge.feature.lab.LogUi
 import com.phonxiety.bridge.feature.lab.R
@@ -34,7 +34,7 @@ private const val LOG_MAX_LINES = 500
 internal fun LogCard(logs: LogUi, callbacks: LabCallbacks) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    SectionCard(title = stringResource(R.string.lab_log_title)) {
+    Section(title = stringResource(R.string.lab_log_title)) {
         OutlinedTextField(
             value = logs.filter,
             onValueChange = callbacks.onLogFilter,

@@ -1,10 +1,12 @@
 package com.phonxiety.bridge.designsystem
 
 import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -18,7 +20,10 @@ internal val BrandHeadingFamily: FontFamily = FontFamily(
     Font(R.font.chakra_petch_semibold, FontWeight.SemiBold)
 )
 
-/** JetBrains Mono: body copy, captions and code. Medium carries the heavier labels. */
+/**
+ * JetBrains Mono: the data face, for numbers, identifiers, addresses, code and logs only. Prose
+ * and labels use the system sans; a screen reaches this face through [PhonxietyType.code].
+ */
 val JetBrainsMonoFamily: FontFamily = FontFamily(
     Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
     Font(R.font.jetbrains_mono_medium, FontWeight.Medium)
@@ -40,16 +45,13 @@ class PhonxietyType(
         fontFeatureSettings = if (tabular) tabularFigures else base.fontFeatureSettings
     )
 
-    /**
-     * The caption face: 12 sp with the brand's wide tracking. The text is uppercased where it is
-     * rendered, never stored that way, so a translated caption keeps its own casing rules.
-     */
+    /** The caption face: the sans label style at 12 sp, sentence case, with normal tracking. */
     val caption: TextStyle = TextStyle(
-        fontFamily = codeFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
-        lineHeight = 16.8.sp,
-        letterSpacing = 2.5.sp
+        lineHeight = 16.sp,
+        letterSpacing = 0.sp
     )
 }
 
@@ -57,29 +59,46 @@ class PhonxietyType(
 val LocalPhonxietyType = staticCompositionLocalOf { PhonxietyType() }
 
 /**
- * Cut corners echo the arrow's butt ends and the glyph cuts of the wordmark: a surface reads as a
- * plate cut from the same sheet as the mark, not as a rounded system card.
+ * Rounded corners for containers, chips and fields. The cut corner belongs to the logo and the
+ * primary action only, see [PhonxietyCutShape].
  */
 internal val PhonxietyShapes: Shapes = Shapes(
-    extraSmall = CutCornerShape(4.dp),
-    small = CutCornerShape(8.dp),
-    medium = CutCornerShape(12.dp),
-    large = CutCornerShape(18.dp),
-    extraLarge = CutCornerShape(26.dp)
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
+
+/**
+ * The brand cut, echoing the arrow's butt ends and the glyph cuts of the wordmark. Reserved for the
+ * primary action; every other surface takes the theme's rounded shapes.
+ */
+val PhonxietyCutShape: Shape = CutCornerShape(12.dp)
 
 /** The name's tracking, applied to display and headline roles. */
 private const val NAME_TRACKING = -0.016
 
+/** Label tracking in sp: close to none, so small labels read as text, not as a stamp. */
+private const val LABEL_TRACKING = 0.1
+
 /**
- * Branded type. Headings use Chakra Petch SemiBold with the name's −1.6 % tracking; body, labels
- * and code use JetBrains Mono. Sizes stay in sp throughout, so 200 % font scale still scales them.
+ * Branded type. Headings use Chakra Petch SemiBold with the name's −1.6 % tracking; body text and
+ * labels use the system sans with normal tracking. JetBrains Mono is not a role here: data takes it
+ * through [PhonxietyType.code]. Sizes stay in sp throughout, so 200 % font scale still scales them.
  */
 internal val PhonxietyTypography: Typography = Typography().let { base ->
     fun TextStyle.heading(tracking: Double): TextStyle = copy(
         fontFamily = BrandHeadingFamily,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = tracking.em
+    )
+    fun TextStyle.sans(weight: FontWeight, size: Int, line: Int, tracking: Double): TextStyle = copy(
+        fontFamily = FontFamily.Default,
+        fontWeight = weight,
+        fontSize = size.sp,
+        lineHeight = line.sp,
+        letterSpacing = tracking.sp
     )
     base.copy(
         displayLarge = base.displayLarge.heading(NAME_TRACKING),
@@ -91,38 +110,11 @@ internal val PhonxietyTypography: Typography = Typography().let { base ->
         titleLarge = base.titleLarge.heading(0.0),
         titleMedium = base.titleMedium.heading(0.0),
         titleSmall = base.titleSmall.heading(0.0),
-        bodyLarge = base.bodyLarge.copy(
-            fontFamily = JetBrainsMonoFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 15.sp,
-            lineHeight = 24.75.sp
-        ),
-        bodyMedium = base.bodyMedium.copy(
-            fontFamily = JetBrainsMonoFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 13.sp,
-            lineHeight = 21.45.sp
-        ),
-        bodySmall = base.bodySmall.copy(
-            fontFamily = JetBrainsMonoFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 12.sp,
-            lineHeight = 19.8.sp
-        ),
-        labelLarge = base.labelLarge.copy(
-            fontFamily = JetBrainsMonoFamily,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 0.2.sp
-        ),
-        labelMedium = base.labelMedium.copy(
-            fontFamily = JetBrainsMonoFamily,
-            letterSpacing = 0.4.sp
-        ),
-        labelSmall = base.labelSmall.copy(
-            fontFamily = JetBrainsMonoFamily,
-            fontSize = 12.sp,
-            lineHeight = 19.8.sp,
-            letterSpacing = 2.5.sp
-        )
+        bodyLarge = base.bodyLarge.sans(FontWeight.Normal, 16, 24, 0.0),
+        bodyMedium = base.bodyMedium.sans(FontWeight.Normal, 14, 20, 0.0),
+        bodySmall = base.bodySmall.sans(FontWeight.Normal, 12, 16, 0.0),
+        labelLarge = base.labelLarge.sans(FontWeight.Medium, 14, 20, LABEL_TRACKING),
+        labelMedium = base.labelMedium.sans(FontWeight.Medium, 12, 16, LABEL_TRACKING),
+        labelSmall = base.labelSmall.sans(FontWeight.Medium, 11, 16, LABEL_TRACKING)
     )
 }

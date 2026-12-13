@@ -11,7 +11,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.dashboard.R
 
 /**
@@ -27,7 +27,7 @@ internal fun PairingCard(
     onDismissUnpair: () -> Unit,
     onConfirmUnpair: () -> Unit
 ) {
-    SectionCard(title = stringResource(R.string.dashboard_pairing_title)) {
+    Section(title = stringResource(R.string.dashboard_pairing_title)) {
         Text(
             text = stringResource(R.string.dashboard_pairing_text),
             style = MaterialTheme.typography.bodyMedium,

@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.SectionCard
+import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.feature.lab.LabCallbacks
 import com.phonxiety.bridge.feature.lab.LocalLabClock
@@ -35,7 +35,7 @@ internal val PROBE_PATHS = listOf("iroh", "lan", "tailscale")
 
 @Composable
 internal fun ProbeCard(probe: ProbeUi, callbacks: LabCallbacks) {
-    SectionCard(title = stringResource(R.string.lab_probe_title)) {
+    Section(title = stringResource(R.string.lab_probe_title)) {
         Text(
             text = stringResource(R.string.lab_probe_paths),
             style = MaterialTheme.typography.labelMedium,
