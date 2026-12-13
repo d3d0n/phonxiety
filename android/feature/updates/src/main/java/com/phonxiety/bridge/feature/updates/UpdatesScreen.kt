@@ -97,11 +97,11 @@ fun UpdatesScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // The app bar holds only the title: a status pill there squeezes the title into a
-                // column of single letters once the font scale doubles. The pill appears only for
-                // the check itself — with a verdict, each row and the compatibility card already
-                // carry their status, and repeating "Incompatible" here would say it twice.
-                if (state.loading || state.check?.verdict == null) {
-                    HeaderStatus(state)
+                // column of single letters once the font scale doubles. A re-check keeps the last
+                // result on screen, so this pill is the only sign that it runs; the first check has
+                // its own loading text, and a failed check its error card.
+                if (state.loading && state.check != null) {
+                    StatusPill(stringResource(R.string.updates_status_checking), StatusTone.NEUTRAL, pulse = true)
                 }
                 if (state.callActive) {
                     Text(
@@ -191,20 +191,6 @@ fun UpdatesScreen(
                 onDismiss = onDismissRollback
             )
         }
-    }
-}
-
-/** The check's own state, shown only while there is no verdict to read the rows from. */
-@Composable
-private fun HeaderStatus(state: UpdatesUiState) {
-    when {
-        state.loading ->
-            StatusPill(stringResource(R.string.updates_status_checking), StatusTone.NEUTRAL, pulse = true)
-
-        state.check?.error != null ->
-            StatusPill(stringResource(R.string.updates_status_check_failed), StatusTone.NEGATIVE)
-
-        else -> StatusPill(stringResource(R.string.updates_status_unknown), StatusTone.NEUTRAL)
     }
 }
 

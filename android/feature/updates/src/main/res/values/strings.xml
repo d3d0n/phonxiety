@@ -14,7 +14,6 @@
 
     <!-- Status -->
     <string name="updates_status_checking">Checking</string>
-    <string name="updates_status_check_failed">Check failed</string>
     <string name="updates_status_incompatible">Incompatible</string>
     <string name="updates_status_update_available">Update available</string>
     <string name="updates_status_up_to_date">Up to date</string>
@@ -42,11 +41,8 @@
 
     <!-- Rows -->
     <string name="updates_target_app">App</string>
-    <string name="updates_target_app_subtitle">The APK on this phone</string>
     <string name="updates_target_module">Module</string>
-    <string name="updates_target_module_subtitle">The privileged module and its allowlist</string>
     <string name="updates_target_daemon">Daemon</string>
-    <string name="updates_target_daemon_subtitle">Runs on your computer; this phone cannot install it</string>
     <string name="updates_row_installed">Installed</string>
     <string name="updates_row_available">Available</string>
     <string name="updates_row_needs_at_least">Needs at least</string>
@@ -55,9 +51,7 @@
 
     <!-- Compatibility -->
     <string name="updates_compatibility_title">Compatibility</string>
-    <string name="updates_compatibility_subtitle">Protocol, app API and module schema</string>
     <string name="updates_compatibility_ok">This phone, the module and the daemon agree on every version this release needs.</string>
-    <string name="updates_compatibility_ok_pill">Compatible</string>
     <string name="updates_compatibility_bad_pill">Incompatible</string>
 
     <!-- Why a version does not fit; every one names the next step. -->
@@ -81,13 +75,12 @@
     <string name="updates_install_app">Install %1$s</string>
     <string name="updates_install_app_generic">Install the update</string>
     <string name="updates_install_again">Install again</string>
-    <string name="updates_install_app_support">The SHA-256 and the signing certificate are checked before the install. Android may also ask to scan the file or confirm with your screen lock; that is expected for an app installed from a file.</string>
+    <string name="updates_install_app_support">Android may ask to scan the file or confirm with your screen lock; that is expected for an app installed from a file.</string>
     <string name="updates_downloading">Downloading…</string>
     <string name="updates_downloading_percent">Downloading %1$s</string>
     <string name="updates_verifying">Checking the download…</string>
     <string name="updates_installing">Installing…</string>
     <string name="updates_installing_version">Installing %1$s…</string>
-    <string name="updates_awaiting_pill">Finish in the system dialog</string>
     <string name="updates_awaiting_text">The system installer is waiting for you.</string>
     <string name="updates_installed_done">Installed %1$s. The service restarts by itself.</string>
     <string name="updates_installed_done_unknown">The update is installed. The service restarts by itself.</string>
@@ -115,31 +108,24 @@
 
     <!-- Rollback -->
     <string name="updates_rollback_title">Rollback</string>
-    <string name="updates_rollback_subtitle_one_step">One step, then a reboot</string>
-    <string name="updates_rollback_subtitle_app_only">The previous app is kept on this phone</string>
-    <string name="updates_rollback_subtitle_unavailable">Not available on this phone</string>
-    <string name="updates_rollback_subtitle_reading">Reading this phone</string>
     <string name="updates_rollback_app_only_explanation">The APK replaced by the last update is kept in app files. Reinstalling it is a downgrade, which needs root.</string>
     <string name="updates_rollback_with_module_explanation">Android refuses an app-only downgrade: the system image carries module %1$s, newer than %2$s. The rollback is one step: reinstall module %2$s as root, remove the app update that shadows it, then reboot this phone.</string>
     <string name="updates_rollback_action_app">Reinstall the previous app</string>
     <string name="updates_rollback_action_module">Roll back to %1$s</string>
-    <string name="updates_rollback_support_module">One step that ends with a reboot. The phone asks before starting it.</string>
+    <string name="updates_rollback_support_module">One step that ends with a reboot.</string>
     <string name="updates_rollback_preparing">Writing the rollback files…</string>
     <string name="updates_rollback_staging">Staging the previous module…</string>
     <string name="updates_rollback_starting">Starting the removal…</string>
-    <string name="updates_rollback_started_pill">Rollback started</string>
     <string name="updates_rollback_started_text">Module %1$s is staged. The app update is removed in the background and the phone reboots once that is verified. If the phone does not reboot, open Updates again to see what the script recorded.</string>
     <string name="updates_rollback_started_previous">The previous module is staged. The app update is removed in the background and the phone reboots once that is verified. If the phone does not reboot, open Updates again to see what the script recorded.</string>
     <string name="updates_rollback_previous_app">the previous app</string>
     <string name="updates_rollback_previous_version">the previous version</string>
     <string name="updates_rollback_newer_module">a newer version</string>
     <string name="updates_rollback_reinstalling">Reinstalling the previous app…</string>
-    <string name="updates_rollback_done_pill">Rolled back</string>
     <string name="updates_rollback_done">The phone runs %1$s again.</string>
     <string name="updates_rollback_finish">Finish the rollback</string>
     <string name="updates_rollback_again">Roll back again</string>
     <string name="updates_reinstall_again">Reinstall again</string>
-    <string name="updates_rollback_unfinished_pill">Rollback unfinished</string>
     <string name="updates_rollback_pending_warning">Finishing it repeats the removal this rollback recorded, by the version it targets. A reboot before that can leave the older module next to the newer app.</string>
     <string name="updates_rollback_completed">The phone runs %1$s: the module and the selected app match the rollback target.</string>
     <string name="updates_pending_removal_not_started">The previous module is staged, but the app update was not removed: the script never recorded a result.</string>

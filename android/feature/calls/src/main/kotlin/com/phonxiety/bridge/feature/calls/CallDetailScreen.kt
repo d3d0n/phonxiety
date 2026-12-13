@@ -291,15 +291,19 @@ private fun DetailHeader(state: CallDetailUiState, onBack: () -> Unit) {
     val snapshot = state.snapshot
     val number = snapshot?.destination?.let(::formatPhoneNumber)
         ?: stringResource(R.string.call_detail_fallback_title)
+    val live = state.live
+    val outcome = outcomeLabel(snapshot?.callOutcome)
+    // A finished call's state is news only when it is not the plain "ended" and the pill (which
+    // falls back to the state when there is no outcome) is not already showing it.
+    val showState = live || (outcome != null && snapshot?.state?.lowercase() != "ended")
     val subtitle = listOfNotNull(
         snapshot?.farEnd?.takeIf { it.isNotBlank() }?.let { farEndLabel(it) },
-        stateLabel(snapshot?.state)
+        stateLabel(snapshot?.state).takeIf { showState }
     ).joinToString(" · ")
-    val live = state.live
     val pill = if (live) {
         stringResource(R.string.calls_live)
     } else {
-        outcomeLabel(snapshot?.callOutcome)
+        outcome
             ?: stateLabel(snapshot?.state)
             ?: stringResource(R.string.calls_status_unknown)
     }
@@ -417,12 +421,7 @@ private fun ResultCard(state: CallDetailUiState) {
         title = stringResource(R.string.call_detail_result_title),
         subtitle = snapshot?.taskOutcome?.takeIf { it.isNotBlank() }?.let(::humanize),
         status = if (statusLabel != null) {
-            {
-                StatusPill(
-                    label = statusLabel,
-                    tone = if (snapshot?.resultStatus == "ready") StatusTone.POSITIVE else StatusTone.NEUTRAL
-                )
-            }
+            { StatusPill(label = statusLabel, tone = StatusTone.NEUTRAL) }
         } else {
             null
         }
@@ -529,11 +528,6 @@ private fun DetailsCard(snapshot: CallSnapshot) {
                 text = stringResource(R.string.call_detail_counters_title),
                 style = MaterialTheme.typography.titleSmall
             )
-            Text(
-                text = stringResource(R.string.call_detail_counters_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
             counters.entries.forEach { (key, value) ->
                 KeyValueRow(label = humanize(key), value = value.render(), mono = true)
             }
@@ -543,15 +537,7 @@ private fun DetailsCard(snapshot: CallSnapshot) {
 
 @Composable
 private fun MarksCard(state: CallDetailUiState, onMark: (String) -> Unit) {
-    val count = state.marks.size
-    SectionCard(
-        title = stringResource(R.string.call_detail_marks_title),
-        subtitle = if (count == 0) {
-            stringResource(R.string.call_detail_marks_empty)
-        } else {
-            pluralStringResource(R.plurals.call_detail_marks_count, count, count)
-        }
-    ) {
+    SectionCard(title = stringResource(R.string.call_detail_marks_title)) {
         FlowRowChips {
             DETAIL_MARKS.forEach { kind ->
                 val selected = state.marks.any { it.mark == kind }
@@ -596,10 +582,7 @@ private fun RecordingCard(
     val failure = state.audio.error
     SectionCard(
         title = stringResource(R.string.call_detail_recording_title),
-        subtitle = stringResource(recordingSubtitle(state.audio)),
-        status = {
-            if (failure != null) StatusPill(stringResource(R.string.call_detail_failed_pill), StatusTone.NEGATIVE)
-        }
+        subtitle = recordingSubtitle(state.audio)?.let { stringResource(it) }
     ) {
         if (state.audio.downloading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())

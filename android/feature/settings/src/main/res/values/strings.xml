@@ -28,7 +28,6 @@
 
     <!-- Connection card -->
     <string name="settings_card_connection_title">Connection</string>
-    <string name="settings_card_connection_subtitle">Which transport reaches the daemon, and which relays the phone\'s iroh endpoint uses</string>
     <string name="settings_connection_transport">Transport</string>
     <string name="settings_connection_help">Automatic probes every known address and keeps the best one. A pinned mode uses only that transport, and the link never moves during a call.</string>
     <string name="settings_connection_relays">iroh relays</string>
@@ -58,7 +57,7 @@
 
     <!-- Audio card -->
     <string name="settings_card_audio_title">Audio</string>
-    <string name="settings_card_audio_subtitle">The phone sends this preference to the daemon. It takes effect on the next call.</string>
+    <string name="settings_card_audio_subtitle">A change takes effect on the next call.</string>
     <string name="settings_audio_codec">Codec</string>
     <string name="settings_codec_auto">Auto</string>
     <string name="settings_codec_opus">Opus</string>
@@ -77,7 +76,6 @@
 
     <!-- Device card -->
     <string name="settings_card_device_title">Device</string>
-    <string name="settings_card_device_subtitle">How much this phone records for the log viewer</string>
     <string name="settings_device_log_level">Log level</string>
     <string name="settings_loglevel_debug">Debug</string>
     <string name="settings_loglevel_info">Info</string>
@@ -87,16 +85,12 @@
 
     <!-- Maintenance card -->
     <string name="settings_card_maintenance_title">Maintenance</string>
-    <string name="settings_card_maintenance_subtitle">Check the setup and update the app</string>
     <string name="settings_maintenance_doctor">Doctor</string>
     <string name="settings_maintenance_updates">Updates</string>
 
     <!-- Daemon card -->
     <string name="settings_card_daemon_title">Daemon settings</string>
-    <string name="settings_card_daemon_subtitle">Read from the daemon. A save sends only the keys that changed.</string>
-    <string name="settings_daemon_status_saving">Saving</string>
-    <string name="settings_daemon_status_edited">Edited</string>
-    <string name="settings_daemon_status_loaded">Loaded</string>
+    <string name="settings_card_daemon_subtitle">A save sends only the keys that changed.</string>
     <string name="settings_daemon_error_title">The daemon did not answer</string>
     <string name="settings_daemon_error_message">Check that the daemon is running on the computer, then reload.</string>
     <string name="settings_daemon_save_error_title">The daemon did not save the changes</string>
@@ -126,11 +120,8 @@
 
     <!-- Auto-tune card -->
     <string name="settings_card_autotune_title">Auto-tune</string>
-    <string name="settings_card_autotune_subtitle">Measured changes only, each with its reason and a revert.</string>
-    <string name="settings_autotune_on">On</string>
-    <string name="settings_autotune_off">Off</string>
     <string name="settings_autotune_toggle_title">Auto-tune</string>
-    <string name="settings_autotune_toggle_detail">Off by default. Changes the codec, bitrate and Wi-Fi lock only when a measurement asks for it.</string>
+    <string name="settings_autotune_toggle_detail">Changes the codec, bitrate and Wi-Fi lock only when a measurement asks for it.</string>
     <string name="settings_autotune_evaluate">Evaluate now</string>
     <string name="settings_autotune_revert_all">Revert everything</string>
     <string name="settings_autotune_checked_at">Checked at %1$s</string>

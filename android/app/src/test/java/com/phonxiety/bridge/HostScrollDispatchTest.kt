@@ -11,7 +11,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
@@ -56,14 +56,14 @@ class HostScrollDispatchTest {
                 composeRule.onAllNodes(hasScrollAction()).onFirst()
                     .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 4_000f) }
                 composeRule.waitForIdle()
-                composeRule.onNodeWithText("Bridge control").assertIsNotDisplayed()
+                composeRule.onNodeWithContentDescription("phonxiety").assertIsNotDisplayed()
 
                 composeRule.onNode(hasText("Home") and hasClickAction()).performClick()
 
                 composeRule.waitUntil(SCROLL_BACK_MS) {
-                    runCatching { composeRule.onNodeWithText("Bridge control").assertIsDisplayed() }.isSuccess
+                    runCatching { composeRule.onNodeWithContentDescription("phonxiety").assertIsDisplayed() }.isSuccess
                 }
-                composeRule.onNodeWithText("Bridge control").assertIsDisplayed()
+                composeRule.onNodeWithContentDescription("phonxiety").assertIsDisplayed()
             }
         } finally {
             config.delete()

@@ -85,7 +85,6 @@ internal fun PairingSheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         SheetScaffold(
             title = stringResource(R.string.onboarding_pair_sheet_title),
-            subtitle = stringResource(R.string.onboarding_pair_sheet_body),
             contentPadding = PaddingValues(start = 20.dp, top = 0.dp, end = 20.dp, bottom = 28.dp),
             navigationBarInsets = WindowInsets(0)
         ) {

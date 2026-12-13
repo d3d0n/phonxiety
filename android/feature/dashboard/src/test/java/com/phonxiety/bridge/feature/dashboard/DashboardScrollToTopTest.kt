@@ -6,7 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
 import com.phonxiety.bridge.designsystem.LocalScrollToTop
 import com.phonxiety.bridge.designsystem.PhonxietyTheme
@@ -53,13 +53,13 @@ class DashboardScrollToTopTest {
         composeRule.onNode(hasScrollAction())
             .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 4_000f) }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Bridge control").assertIsNotDisplayed()
+        composeRule.onNodeWithContentDescription("phonxiety").assertIsNotDisplayed()
 
         composeRule.runOnIdle { registry.dispatch(DASHBOARD_SCROLL_TO_TOP_KEY) }
 
         composeRule.waitUntil(5_000) {
-            runCatching { composeRule.onNodeWithText("Bridge control").assertIsDisplayed() }.isSuccess
+            runCatching { composeRule.onNodeWithContentDescription("phonxiety").assertIsDisplayed() }.isSuccess
         }
-        composeRule.onNodeWithText("Bridge control").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("phonxiety").assertIsDisplayed()
     }
 }

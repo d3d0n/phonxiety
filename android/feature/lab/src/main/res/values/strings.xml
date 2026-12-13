@@ -11,7 +11,7 @@
 
     <!-- Link test -->
     <string name="lab_link_title">Link test</string>
-    <string name="lab_link_subtitle">Frames sized like a real call, both ways. The numbers are measured, not estimated.</string>
+    <string name="lab_link_subtitle">Frames sized like a real call, both ways.</string>
     <string name="lab_codec_auto">Auto</string>
     <string name="lab_codec_opus">Opus</string>
     <string name="lab_codec_pcm">PCM</string>
@@ -45,14 +45,12 @@
 
     <!-- Path probe -->
     <string name="lab_probe_title">Path probe</string>
-    <string name="lab_probe_subtitle">What this phone can reach. Each path is measured on its own.</string>
     <string name="lab_probe_paths">Paths</string>
     <string name="lab_path_iroh">iroh</string>
     <string name="lab_path_lan">LAN</string>
     <string name="lab_path_tailscale">Tailscale</string>
     <string name="lab_probe_run">Probe selected paths</string>
     <string name="lab_probe_running">Probing…</string>
-    <string name="lab_probe_connecting">Connecting to each path</string>
     <string name="lab_probe_failed">Path probe didn\'t finish</string>
     <string name="lab_probe_checked">Checked %1$s</string>
     <string name="lab_probe_reached">Reached</string>
@@ -82,7 +80,6 @@
 
     <!-- Loopback and tone -->
     <string name="lab_audio_title">Loopback and tone</string>
-    <string name="lab_audio_subtitle">Both run inside a call you own, so the audio path is the real one.</string>
     <string name="lab_audio_reason_none">This build of the app offers neither loopback nor a tone.</string>
     <string name="lab_audio_reason_no_call">Start a call first. Loopback and the tone run inside a call you own.</string>
     <string name="lab_audio_reason_not_active">The call has to be active before audio can loop back.</string>
@@ -129,7 +126,6 @@
 
     <!-- Test call result -->
     <string name="lab_test_result_title">Test call result</string>
-    <string name="lab_test_result_subtitle">The bridge\'s own record of the call it placed.</string>
     <string name="lab_test_result_duration">Duration</string>
     <string name="lab_test_result_codec">Codec</string>
     <string name="lab_test_result_waiting">Reading the call record…</string>
@@ -148,7 +144,7 @@
 
     <!-- Codec trial -->
     <string name="lab_trial_title">Codec trial</string>
-    <string name="lab_trial_subtitle">The same probe at Opus 16, 32 and 64&#160;kbit/s, then PCM. The best run is kept.</string>
+    <string name="lab_trial_subtitle">The same probe at Opus 16, 32 and 64&#160;kbit/s, then PCM.</string>
     <string name="lab_trial_run">Compare codecs</string>
     <string name="lab_trial_step_opus">Measuring Opus %1$s&#160;kbit/s</string>
     <string name="lab_trial_step_opus_plain">Measuring Opus</string>
@@ -172,7 +168,6 @@
 
     <!-- App log -->
     <string name="lab_log_title">App log</string>
-    <string name="lab_log_subtitle">The bridge\'s most recent log lines.</string>
     <string name="lab_log_filter">Filter</string>
     <string name="lab_log_copy">Copy log</string>
     <string name="lab_log_export">Export log</string>
@@ -193,5 +188,5 @@
     <string name="lab_frame_tap_title">Message sizes</string>
     <string name="lab_frame_tap_subtitle">Records the size and kind of every message the bridge sends and receives. Message contents are never written.</string>
     <string name="lab_frame_tap_toggle">Record message sizes</string>
-    <string name="lab_frame_tap_detail">Off by default. A change applies to links that are already running.</string>
+    <string name="lab_frame_tap_detail">A change applies to links that are already running.</string>
 </resources>

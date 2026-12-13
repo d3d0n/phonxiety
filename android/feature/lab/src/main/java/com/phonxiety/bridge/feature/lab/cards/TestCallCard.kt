@@ -184,7 +184,6 @@ internal fun TestCallResultCard(result: TestCallResultUi, onOpenCall: (String) -
     val outcomeLabel = testOutcomeLabel(result.outcome)
     SectionCard(
         title = stringResource(R.string.lab_test_result_title),
-        subtitle = stringResource(R.string.lab_test_result_subtitle),
         status = if (outcomeLabel != null) {
             {
                 StatusPill(

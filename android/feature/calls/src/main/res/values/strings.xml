@@ -66,8 +66,6 @@
     <string name="call_detail_result_title">Result</string>
     <string name="call_detail_summary_pending">The summary appears when the call ends.</string>
     <string name="call_detail_summary_absent">No summary was produced.</string>
-    <string name="call_detail_result_ready">Summary ready</string>
-    <string name="call_detail_result_pending">Summary pending</string>
     <string name="call_detail_result_failed">Summary failed</string>
 
     <string name="call_detail_brief_title">The brief</string>
@@ -96,20 +94,13 @@
     <string name="call_detail_raw_outcome">Outcome code</string>
     <string name="call_detail_raw_result">Result code</string>
     <string name="call_detail_counters_title">Counters</string>
-    <string name="call_detail_counters_subtitle">Reported by the phone during the call</string>
 
     <string name="call_detail_marks_title">Marks</string>
-    <string name="call_detail_marks_empty">Nothing marked</string>
-    <plurals name="call_detail_marks_count">
-        <item quantity="one">%1$d marked</item>
-        <item quantity="other">%1$d marked</item>
-    </plurals>
     <string name="call_detail_mark_agreed">Agreed</string>
     <string name="call_detail_mark_refused">Refused</string>
     <string name="call_detail_mark_follow_up">Follow-up</string>
 
     <string name="call_detail_recording_title">Recording</string>
-    <string name="call_detail_recording_subtitle_remote">Download the recording to play or share it.</string>
     <string name="call_detail_recording_subtitle_saved">Saved on this phone.</string>
     <string name="call_detail_recording_downloading">Downloading from the bridge…</string>
     <string name="call_detail_recording_download">Download the recording</string>
@@ -118,7 +109,6 @@
     <string name="call_detail_recording_position">Recording position</string>
     <string name="call_detail_recording_position_state">%1$s of %2$s</string>
     <string name="call_detail_share_audio">Share the audio</string>
-    <string name="call_detail_failed_pill">Failed</string>
 
     <string name="call_detail_transcript_title">Transcript</string>
     <string name="call_detail_transcript_empty">No turns were recorded</string>

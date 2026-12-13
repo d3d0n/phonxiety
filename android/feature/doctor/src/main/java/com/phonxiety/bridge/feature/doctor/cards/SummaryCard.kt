@@ -2,6 +2,7 @@ package com.phonxiety.bridge.feature.doctor.cards
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,7 +28,7 @@ internal fun SummaryCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
     SectionCard(
         title = stringResource(R.string.doctor_card_summary),
         subtitle = summarySubtitle(state),
-        status = { OverallPill(state) }
+        status = overallPill(state)
     ) {
         when {
             state.checking -> LoadingState(stringResource(R.string.doctor_summary_reading))
@@ -42,11 +43,13 @@ internal fun SummaryCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
             )
 
             else -> {
-                Text(
-                    text = summaryLine(state),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                summaryLine(state)?.let { line ->
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -70,46 +73,37 @@ internal fun SummaryCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
     }
 }
 
-@Composable
-internal fun OverallPill(state: DoctorUiState) {
-    when {
-        state.checking -> StatusPill(
-            label = stringResource(R.string.doctor_status_reading),
-            tone = StatusTone.NEUTRAL,
-            pulse = true
-        )
+/**
+ * Only what no sentence on the card already says: the spinner, the error card, the "Not checked
+ * yet" caption and the summary line carry the rest.
+ */
+private fun overallPill(state: DoctorUiState): (@Composable RowScope.() -> Unit)? = when {
+    state.checking || state.readError != null -> null
 
-        state.readError != null -> StatusPill(
-            label = stringResource(R.string.doctor_status_read_failed),
-            tone = StatusTone.NEGATIVE
-        )
+    state.rows.isEmpty() || state.overall == DoctorSeverity.UNKNOWN -> null
 
-        state.rows.isEmpty() || state.overall == DoctorSeverity.UNKNOWN -> StatusPill(
-            label = stringResource(R.string.doctor_status_inconclusive),
-            tone = StatusTone.NEUTRAL
-        )
+    state.overall == DoctorSeverity.OK -> null
 
-        state.overall == DoctorSeverity.OK -> StatusPill(
-            label = stringResource(R.string.doctor_status_all_pass),
-            tone = StatusTone.POSITIVE
-        )
+    // Outside a call the summary line opens with this count word for word.
+    !state.callActive -> null
 
-        else -> StatusPill(
-            label = pluralStringResource(
-                R.plurals.doctor_status_needs_fix,
-                state.failing.size,
-                state.failing.size
-            ),
-            tone = if (state.overall == DoctorSeverity.FAIL) StatusTone.NEGATIVE else StatusTone.WARNING
-        )
+    else -> {
+        {
+            StatusPill(
+                label = pluralStringResource(
+                    R.plurals.doctor_status_needs_fix,
+                    state.failing.size,
+                    state.failing.size
+                ),
+                tone = if (state.overall == DoctorSeverity.FAIL) StatusTone.NEGATIVE else StatusTone.WARNING
+            )
+        }
     }
 }
 
 @Composable
-private fun summarySubtitle(state: DoctorUiState): String = when {
-    state.checking -> stringResource(R.string.doctor_status_reading)
-
-    state.readError != null -> stringResource(R.string.doctor_status_read_failed)
+private fun summarySubtitle(state: DoctorUiState): String? = when {
+    state.checking || state.readError != null -> null
 
     state.rows.isEmpty() -> stringResource(R.string.doctor_status_not_checked)
 
@@ -128,9 +122,8 @@ private fun summarySubtitle(state: DoctorUiState): String = when {
 }
 
 @Composable
-private fun summaryLine(state: DoctorUiState): String = when {
-    state.failing.isEmpty() && state.overall == DoctorSeverity.OK ->
-        stringResource(R.string.doctor_summary_line_all_pass)
+private fun summaryLine(state: DoctorUiState): String? = when {
+    state.failing.isEmpty() && state.overall == DoctorSeverity.OK -> null
 
     state.overall == DoctorSeverity.UNKNOWN -> stringResource(R.string.doctor_summary_line_unknown)
 

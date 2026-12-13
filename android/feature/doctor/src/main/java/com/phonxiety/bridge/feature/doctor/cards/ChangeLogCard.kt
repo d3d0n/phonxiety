@@ -20,10 +20,7 @@ private const val CHANGE_LOG_ROWS = 6
 
 @Composable
 internal fun ChangeLogCard(state: DoctorUiState) {
-    SectionCard(
-        title = stringResource(R.string.doctor_card_changes),
-        subtitle = stringResource(R.string.doctor_changes_subtitle)
-    ) {
+    SectionCard(title = stringResource(R.string.doctor_card_changes)) {
         when {
             state.checking -> LoadingState(stringResource(R.string.doctor_loading_report))
 

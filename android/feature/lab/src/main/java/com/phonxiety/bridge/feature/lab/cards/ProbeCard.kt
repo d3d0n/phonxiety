@@ -35,10 +35,7 @@ internal val PROBE_PATHS = listOf("iroh", "lan", "tailscale")
 
 @Composable
 internal fun ProbeCard(probe: ProbeUi, callbacks: LabCallbacks) {
-    SectionCard(
-        title = stringResource(R.string.lab_probe_title),
-        subtitle = stringResource(R.string.lab_probe_subtitle)
-    ) {
+    SectionCard(title = stringResource(R.string.lab_probe_title)) {
         Text(
             text = stringResource(R.string.lab_probe_paths),
             style = MaterialTheme.typography.labelMedium,
@@ -61,13 +58,6 @@ internal fun ProbeCard(probe: ProbeUi, callbacks: LabCallbacks) {
             enabled = !probe.running && probe.selected.isNotEmpty(),
             busy = probe.running
         )
-        if (probe.running) {
-            Text(
-                text = stringResource(R.string.lab_probe_connecting),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
         probe.error?.let { failure ->
             ErrorCard(
                 title = stringResource(R.string.lab_probe_failed),

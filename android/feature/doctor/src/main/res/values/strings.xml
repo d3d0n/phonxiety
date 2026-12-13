@@ -3,14 +3,10 @@
     <!-- Screen and summary -->
     <string name="doctor_title">Doctor</string>
     <string name="doctor_card_summary">Self-check</string>
-    <string name="doctor_status_all_pass">All checks pass</string>
     <plurals name="doctor_status_needs_fix">
         <item quantity="one">%1$d check needs a fix</item>
         <item quantity="other">%1$d checks need a fix</item>
     </plurals>
-    <string name="doctor_status_inconclusive">Inconclusive</string>
-    <string name="doctor_status_reading">Reading…</string>
-    <string name="doctor_status_read_failed">The read failed</string>
     <string name="doctor_status_not_checked">Not checked yet</string>
     <plurals name="doctor_summary_passed">
         <item quantity="one">%1$d of %2$d checks passes</item>
@@ -20,7 +16,6 @@
         <item quantity="one">%1$d check passes</item>
         <item quantity="other">%1$d checks pass</item>
     </plurals>
-    <string name="doctor_summary_line_all_pass">Every check passes. Doctor keeps the evidence behind each one.</string>
     <string name="doctor_summary_line_unknown">Doctor could not read enough to judge. Check again after granting root access.</string>
     <string name="doctor_summary_line_call">A call is running. Fixes that would drop it stay blocked until the call ends.</string>
     <plurals name="doctor_summary_line_needs_fix">
@@ -92,13 +87,11 @@
     <string name="doctor_evidence_module_staged">Version %1$s installed; waiting for the reboot that applies it.</string>
     <string name="doctor_evidence_module_staged_no_version">Installed; waiting for the reboot that applies it.</string>
     <string name="doctor_evidence_module_enabled">Version %1$s installed.</string>
-    <string name="doctor_evidence_module_enabled_no_version">Installed.</string>
     <string name="doctor_evidence_module_disabled">Version %1$s installed, disabled.</string>
     <string name="doctor_evidence_module_disabled_no_version">Installed, disabled.</string>
     <string name="doctor_evidence_module_remove_pending">Installed, but the remove flag is set.</string>
     <string name="doctor_evidence_module_unknown">The module state could not be read.</string>
 
-    <string name="doctor_evidence_enabled_flag_absent">The disable flag is absent.</string>
     <string name="doctor_evidence_enabled_staged">The overlay applies on the next boot.</string>
     <string name="doctor_evidence_enabled_disabled">The disable flag is set; the overlay is not mounted.</string>
     <string name="doctor_evidence_enabled_absent">The module is not installed.</string>
@@ -112,16 +105,13 @@
     <string name="doctor_evidence_overlay_metamodule">The module\'s overlay is not mounted. The root manager needs a metamodule to mount system/.</string>
     <string name="doctor_evidence_privileged_granted">Granted by the module\'s allowlist.</string>
     <string name="doctor_evidence_privileged_missing">Not granted; the module\'s allowlist does not cover it.</string>
-    <string name="doctor_evidence_granted">Granted.</string>
     <string name="doctor_evidence_not_granted">Not granted.</string>
     <string name="doctor_evidence_local_network_missing">Not granted; Android 17 reports the missing grant as a timeout, not as a denial.</string>
     <string name="doctor_evidence_notifications_permission">The notification permission is not granted.</string>
     <string name="doctor_evidence_notifications_switched_off">The permission is granted, but notifications are switched off.</string>
-    <string name="doctor_evidence_notifications_allowed">Notifications are allowed.</string>
     <string name="doctor_evidence_battery_allowed">Allowed to run in the background.</string>
     <string name="doctor_evidence_battery_missing">Not allowed; a locked phone can miss the heartbeat.</string>
     <string name="doctor_evidence_battery_unknown">The power manager did not answer.</string>
-    <string name="doctor_evidence_pairing_stored">A pairing is stored.</string>
     <string name="doctor_evidence_pairing_missing">No pairing is stored.</string>
 
     <!-- Evidence: crash, link, daemon -->
@@ -152,7 +142,6 @@
         <item quantity="one">%1$d check</item>
         <item quantity="other">%1$d checks</item>
     </plurals>
-    <string name="doctor_evidence_daemon_status_clear">All clear</string>
     <string name="doctor_evidence_daemon_status_warnings">Warnings</string>
     <string name="doctor_evidence_daemon_status_failures">Failures</string>
     <string name="doctor_evidence_daemon_status_unknown">The daemon did not say how it is</string>
@@ -222,17 +211,13 @@
 
     <!-- Risk classes -->
     <string name="doctor_risk_automatic">Runs without confirmation</string>
-    <string name="doctor_risk_confirm">Asks first</string>
-    <string name="doctor_risk_never">Blocked in a call</string>
 
     <!-- Daemon fixes -->
     <string name="doctor_card_daemon_fixes">Daemon fixes</string>
-    <string name="doctor_daemon_fixes_subtitle">Reported by the daemon. Each one says what it restarts.</string>
     <string name="doctor_daemon_fixes_none">The daemon offered no fixes.</string>
 
     <!-- Change log -->
     <string name="doctor_card_changes">What Doctor changed</string>
-    <string name="doctor_changes_subtitle">Fixes it ran without asking are recorded here.</string>
     <string name="doctor_changes_none">Doctor has not changed anything yet.</string>
     <string name="doctor_change_line">%1$s  %2$s</string>
 

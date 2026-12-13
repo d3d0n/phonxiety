@@ -1,6 +1,7 @@
 package com.phonxiety.bridge.feature.dashboard.cards
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,15 +17,9 @@ import com.phonxiety.bridge.feature.dashboard.R
 
 @Composable
 internal fun PermissionCard(missing: List<String>, onOpenSetup: () -> Unit) {
-    SectionCard(
-        title = stringResource(R.string.dashboard_permissions_title),
-        status = {
-            if (missing.isEmpty()) {
-                StatusPill(
-                    label = stringResource(R.string.dashboard_permissions_all_granted),
-                    tone = StatusTone.POSITIVE
-                )
-            } else {
+    val missingPill: (@Composable RowScope.() -> Unit)? =
+        if (missing.isNotEmpty()) {
+            {
                 StatusPill(
                     label = pluralStringResource(
                         R.plurals.dashboard_permissions_missing,
@@ -34,7 +29,12 @@ internal fun PermissionCard(missing: List<String>, onOpenSetup: () -> Unit) {
                     tone = StatusTone.NEGATIVE
                 )
             }
+        } else {
+            null
         }
+    SectionCard(
+        title = stringResource(R.string.dashboard_permissions_title),
+        status = missingPill
     ) {
         if (missing.isEmpty()) {
             Text(

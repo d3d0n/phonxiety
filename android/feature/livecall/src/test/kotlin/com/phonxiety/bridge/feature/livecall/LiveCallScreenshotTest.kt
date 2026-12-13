@@ -331,7 +331,6 @@ class LiveCallScreenshotTest {
         )
         composeRule.onNodeWithText("Preparing").assertExists()
         composeRule.onNodeWithText("Waiting for the first turn").assertExists()
-        composeRule.onNodeWithText("Agent listening").assertDoesNotExist()
     }
 
     /** The first words are on screen while they are spoken: a turn in progress, not a wait. */
@@ -445,7 +444,6 @@ class LiveCallScreenshotTest {
         setScreen(state = LiveCallSamples.live.copy(reconnecting = true))
         composeRule.onNodeWithText("Reconnecting").assertExists()
         composeRule.onNodeWithText("Live").assertDoesNotExist()
-        composeRule.onNodeWithText("Agent listening").assertDoesNotExist()
     }
 
     @Test

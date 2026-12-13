@@ -58,15 +58,14 @@ import kotlin.math.roundToInt
 @Composable
 internal fun WizardCard(state: OnboardingUiState, callbacks: OnboardingCallbacks) {
     val wizard = state.wizard
+    val pill = wizard.pillLabel()
     SectionCard(
         title = wizard.title(),
         subtitle = wizard.subtitle(),
-        status = {
-            StatusPill(
-                label = wizard.pillLabel(),
-                tone = wizard.pillTone(),
-                pulse = wizard.isTransitional()
-            )
+        status = if (pill == null) {
+            null
+        } else {
+            { StatusPill(label = pill, tone = wizard.pillTone()) }
         }
     ) {
         when (wizard) {
@@ -189,11 +188,6 @@ internal fun WizardCard(state: OnboardingUiState, callbacks: OnboardingCallbacks
                     text = stringResource(R.string.onboarding_pair_command),
                     style = LocalPhonxietyType.current.code(MaterialTheme.typography.bodyMedium)
                 )
-                Text(
-                    text = stringResource(R.string.onboarding_pair_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 if (state.pairingError != null) {
                     ErrorCard(
                         kind = FailureKind.REFUSED,
@@ -219,7 +213,6 @@ internal fun WizardCard(state: OnboardingUiState, callbacks: OnboardingCallbacks
 
             WizardState.Ready -> EmptyState(
                 title = stringResource(R.string.onboarding_ready_title),
-                message = stringResource(R.string.onboarding_ready_body),
                 icon = Icons.Filled.Check
             )
 
@@ -346,11 +339,6 @@ private fun MetamoduleProgress(phase: SetupInstallPhase?) {
             )
         }
     }
-    Text(
-        text = stringResource(R.string.onboarding_metamodule_checked),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 private fun downloaded(phase: SetupInstallPhase?): Boolean = phase is SetupInstallPhase.Downloading && phase.bytes > 0 && phase.total != null &&

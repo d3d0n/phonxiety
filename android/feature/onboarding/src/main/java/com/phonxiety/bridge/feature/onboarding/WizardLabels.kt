@@ -2,7 +2,6 @@ package com.phonxiety.bridge.feature.onboarding
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.designsystem.component.SetupStep
 import com.phonxiety.bridge.designsystem.component.SetupStepState
@@ -118,12 +117,12 @@ internal fun WizardState.title(): String = stringResource(
     }
 )
 
+/** The detected root manager and version; ReadyToInstall shows it in its "Root manager" row instead. */
 @Composable
 internal fun WizardState.subtitle(): String? {
     val provider = when (this) {
         is WizardState.RootDenied -> this.provider
         is WizardState.ProviderPrep -> this.provider
-        is WizardState.ReadyToInstall -> this.provider
         is WizardState.RebootPending -> this.provider
         is WizardState.NeedsPairing -> this.provider
         is WizardState.Doctor -> this.provider
@@ -132,67 +131,19 @@ internal fun WizardState.subtitle(): String? {
     return provider?.providerLabel()
 }
 
+/** The verdict of the checks after the reboot; the card's title already says every other state. */
 @Composable
-internal fun WizardState.pillLabel(): String = when (this) {
-    WizardState.Checking -> stringResource(R.string.onboarding_pill_checking)
-
-    is WizardState.NoRoot -> stringResource(R.string.onboarding_pill_no_root)
-
-    is WizardState.RootDenied -> stringResource(R.string.onboarding_pill_root_denied)
-
-    is WizardState.ProviderPrep -> stringResource(R.string.onboarding_pill_provider_prep)
-
-    is WizardState.ReadyToInstall -> stringResource(R.string.onboarding_pill_ready)
-
-    is WizardState.Installing -> stringResource(R.string.onboarding_pill_installing)
-
-    is WizardState.InstallFailed -> stringResource(R.string.onboarding_pill_failed)
-
-    is WizardState.RebootPending -> stringResource(R.string.onboarding_pill_reboot_needed)
-
-    is WizardState.Verify -> {
-        val verified = report
-        when {
-            verified == null -> stringResource(R.string.onboarding_pill_checking)
-            verified.passed -> stringResource(R.string.onboarding_pill_verified)
-            else -> stringResource(R.string.onboarding_pill_failed)
-        }
-    }
-
-    is WizardState.NeedsRuntime -> pluralStringResource(
-        R.plurals.onboarding_pill_permissions,
-        missing.size,
-        missing.size
+internal fun WizardState.pillLabel(): String? {
+    val report = (this as? WizardState.Verify)?.report ?: return null
+    return stringResource(
+        if (report.passed) R.string.onboarding_pill_verified else R.string.onboarding_pill_failed
     )
-
-    is WizardState.NeedsPairing -> stringResource(R.string.onboarding_pill_not_paired)
-
-    is WizardState.FirstLinkTest -> stringResource(R.string.onboarding_pill_testing)
-
-    WizardState.Ready -> stringResource(R.string.onboarding_pill_ready)
-
-    is WizardState.Doctor -> stringResource(R.string.onboarding_pill_doctor)
-
-    is WizardState.Indeterminate -> stringResource(R.string.onboarding_pill_unknown)
-
-    is WizardState.Conflict -> stringResource(R.string.onboarding_pill_conflict)
 }
 
-internal fun WizardState.pillTone(): StatusTone = when (this) {
-    is WizardState.ReadyToInstall -> StatusTone.POSITIVE
-
-    is WizardState.Verify -> if (report?.passed == true) StatusTone.POSITIVE else StatusTone.WARNING
-
-    WizardState.Ready -> StatusTone.POSITIVE
-
-    is WizardState.InstallFailed, is WizardState.NoRoot, is WizardState.RootDenied, is WizardState.Doctor,
-    is WizardState.Conflict -> StatusTone.NEGATIVE
-
-    is WizardState.Indeterminate -> StatusTone.NEUTRAL
-
-    is WizardState.NeedsRuntime -> StatusTone.WARNING
-
-    else -> StatusTone.ACCENT
+internal fun WizardState.pillTone(): StatusTone = if ((this as? WizardState.Verify)?.report?.passed == true) {
+    StatusTone.POSITIVE
+} else {
+    StatusTone.WARNING
 }
 
 /** A state where the screen is already showing what is happening and offers no action. */

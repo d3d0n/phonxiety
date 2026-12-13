@@ -1,7 +1,6 @@
 package com.phonxiety.bridge.feature.dashboard.cards
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.LocalPhonxietyType
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
-import com.phonxiety.bridge.designsystem.component.LinkPathPill
 import com.phonxiety.bridge.designsystem.component.SectionCard
 import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatTone
@@ -28,23 +26,8 @@ import com.phonxiety.bridge.model.LinkKind
 import com.phonxiety.bridge.model.LinkState
 
 @Composable
-internal fun LinkCard(
-    link: LinkState,
-    nowEpochMs: Long,
-    onRunLinkTest: () -> Unit,
-    showPath: Boolean
-) {
-    val pathPill: (@Composable RowScope.() -> Unit)? =
-        if (showPath && link is LinkState.Up) {
-            { LinkPathPill(link.path.toDesignPath()) }
-        } else {
-            null
-        }
-    SectionCard(
-        title = stringResource(R.string.dashboard_link_title),
-        subtitle = stringResource(R.string.dashboard_link_subtitle),
-        status = pathPill
-    ) {
+internal fun LinkCard(link: LinkState, nowEpochMs: Long, onRunLinkTest: () -> Unit) {
+    SectionCard(title = stringResource(R.string.dashboard_link_title)) {
         when (link) {
             is LinkState.Up -> {
                 TileRow {

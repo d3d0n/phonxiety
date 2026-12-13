@@ -42,8 +42,6 @@ import com.phonxiety.bridge.model.AudioState
 import com.phonxiety.bridge.model.BridgeState
 import com.phonxiety.bridge.model.CallPhase
 import com.phonxiety.bridge.model.LinkError
-import com.phonxiety.bridge.model.LinkState
-import com.phonxiety.bridge.model.PathKind
 import java.util.Locale
 import java.util.TimeZone
 import org.junit.After
@@ -298,14 +296,6 @@ class DashboardScreenshotTest {
     }
 
     @Test
-    fun anUnmeasuredPathReadsUnknown() {
-        setScreen(bridge = DashboardSamples.direct.copy(link = UNKNOWN_PATH))
-        composeRule.onNodeWithText("Unknown").assertExists()
-        composeRule.onNodeWithText("Relay").assertDoesNotExist()
-        composeRule.onNodeWithText("Direct").assertDoesNotExist()
-    }
-
-    @Test
     fun playbackDropsAreMillisecondsOfTheCurrentStream() {
         setScreen(bridge = DashboardSamples.relayInCall)
         // 43 200 samples at 48 kHz is 900 ms of discarded playback audio.
@@ -324,17 +314,9 @@ class DashboardScreenshotTest {
     }
 
     @Test
-    fun theLinkCardKeepsTheMeasuredPathWhileTheHeaderShowsThePhase() {
+    fun aCallInProgressShowsItsPhaseInTheHeader() {
         setScreen(bridge = DashboardSamples.relayInCall)
-        // The header wears the phase, so the path is this card's, once.
         composeRule.onNodeWithText("Live").assertExists()
-        composeRule.onAllNodesWithText("Relay").assertCountEquals(1)
-    }
-
-    @Test
-    fun anIdleDashboardNamesThePathOnceInTheHeader() {
-        setScreen()
-        composeRule.onAllNodesWithText("Direct").assertCountEquals(1)
     }
 
     @Test
@@ -422,14 +404,9 @@ class DashboardScreenshotTest {
         assertEquals(2_500L, seen)
     }
 
-    /**
-     * The header's status is the design system's animated label, not a `Text` that is swapped out:
-     * one frame into a path change both the old and the new label are on screen while the swap
-     * runs, and the old one is gone when the motion ends. A plain text node would never show both.
-     */
     @Test
     fun theHeaderStatusLabelChangesInPlace() {
-        val bridge = mutableStateOf(DashboardSamples.direct)
+        val bridge = mutableStateOf(DashboardSamples.dialing)
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             CompositionLocalProvider(LocalMotionEnabled provides true) {
@@ -449,19 +426,20 @@ class DashboardScreenshotTest {
             }
         }
         composeRule.mainClock.advanceTimeByFrame()
-        composeRule.onNodeWithText("Direct").assertExists()
+        // While dialing, the header pill and the Call card's timing tile both read "Dialing".
+        composeRule.onAllNodesWithText("Dialing").assertCountEquals(2)
+        composeRule.onAllNodesWithText("Live").assertCountEquals(0)
 
-        bridge.value = DashboardSamples.direct.copy(
-            link = (DashboardSamples.direct.link as LinkState.Up).copy(path = PathKind.RELAY)
-        )
+        bridge.value = DashboardSamples.relayInCall
         shadowOf(Looper.getMainLooper()).idle()
         composeRule.mainClock.advanceTimeBy(40)
-        composeRule.onAllNodesWithText("Direct").assertCountEquals(1)
-        composeRule.onAllNodesWithText("Relay").assertCountEquals(1)
+        // The tile has moved on to the duration; the one "Dialing" left is the header's old label.
+        composeRule.onAllNodesWithText("Dialing").assertCountEquals(1)
+        composeRule.onAllNodesWithText("Live").assertCountEquals(1)
 
         composeRule.mainClock.advanceTimeBy(1_000)
-        composeRule.onNodeWithText("Direct").assertDoesNotExist()
-        composeRule.onAllNodesWithText("Relay").assertCountEquals(1)
+        composeRule.onNodeWithText("Dialing").assertDoesNotExist()
+        composeRule.onAllNodesWithText("Live").assertCountEquals(1)
     }
 
     private fun openUnpairDialog() {
@@ -473,10 +451,5 @@ class DashboardScreenshotTest {
 
     private companion object {
         const val SCREEN_TAG = "dashboard_capture"
-
-        val UNKNOWN_PATH = (DashboardSamples.direct.link as LinkState.Up).copy(
-            path = PathKind.UNKNOWN,
-            rttMs = null
-        )
     }
 }

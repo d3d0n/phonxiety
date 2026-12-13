@@ -20,15 +20,6 @@ internal fun UpdateTarget.title(): String = stringResource(
 )
 
 @Composable
-internal fun UpdateTarget.subtitle(): String = stringResource(
-    when (this) {
-        UpdateTarget.APP -> R.string.updates_target_app_subtitle
-        UpdateTarget.MODULE -> R.string.updates_target_module_subtitle
-        UpdateTarget.DAEMON -> R.string.updates_target_daemon_subtitle
-    }
-)
-
-@Composable
 internal fun UpdateStatus.label(): String = stringResource(
     when (this) {
         UpdateStatus.UP_TO_DATE -> R.string.updates_status_up_to_date

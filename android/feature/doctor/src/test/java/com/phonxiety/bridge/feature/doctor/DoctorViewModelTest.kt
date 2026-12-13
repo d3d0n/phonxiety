@@ -423,7 +423,7 @@ class DoctorViewModelTest {
 
         val after = viewModel.state.value.row(DoctorEvaluator.ID_PAIRING)
         assertEquals(DoctorSeverity.OK, after?.severity)
-        assertEquals("A pairing is stored.", after?.summaryText())
+        assertEquals("", after?.summaryText())
     }
 
     private fun TestScope.viewModel(

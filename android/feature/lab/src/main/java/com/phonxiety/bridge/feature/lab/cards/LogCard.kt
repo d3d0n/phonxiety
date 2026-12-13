@@ -34,10 +34,7 @@ private const val LOG_MAX_LINES = 500
 internal fun LogCard(logs: LogUi, callbacks: LabCallbacks) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    SectionCard(
-        title = stringResource(R.string.lab_log_title),
-        subtitle = stringResource(R.string.lab_log_subtitle)
-    ) {
+    SectionCard(title = stringResource(R.string.lab_log_title)) {
         OutlinedTextField(
             value = logs.filter,
             onValueChange = callbacks.onLogFilter,

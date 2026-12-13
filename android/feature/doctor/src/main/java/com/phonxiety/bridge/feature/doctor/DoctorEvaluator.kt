@@ -160,18 +160,15 @@ object DoctorEvaluator {
                     kind = DoctorItemKind.RUNTIME_PERMISSION,
                     title = permission.doctorTitle(),
                     severity = if (missing) DoctorSeverity.FAIL else DoctorSeverity.OK,
-                    summary = listOf(
-                        UiText.Res(
-                            when {
-                                !missing -> R.string.doctor_evidence_granted
+                    // A tick on a granted permission says it all; only a missing grant gets words.
+                    summary = when {
+                        !missing -> emptyList()
 
-                                permission == RuntimePermission.ACCESS_LOCAL_NETWORK ->
-                                    R.string.doctor_evidence_local_network_missing
+                        permission == RuntimePermission.ACCESS_LOCAL_NETWORK ->
+                            listOf(UiText.Res(R.string.doctor_evidence_local_network_missing))
 
-                                else -> R.string.doctor_evidence_not_granted
-                            }
-                        )
-                    ),
+                        else -> listOf(UiText.Res(R.string.doctor_evidence_not_granted))
+                    },
                     subject = permission.androidName,
                     plan = DoctorPolicy.planFor(DoctorItemKind.RUNTIME_PERMISSION, context)
                 )
@@ -187,15 +184,11 @@ object DoctorEvaluator {
             } else {
                 DoctorSeverity.OK
             },
-            summary = listOf(
-                UiText.Res(
-                    when {
-                        notificationsMissing -> R.string.doctor_evidence_notifications_permission
-                        !snapshot.notificationsEnabled -> R.string.doctor_evidence_notifications_switched_off
-                        else -> R.string.doctor_evidence_notifications_allowed
-                    }
-                )
-            ),
+            summary = when {
+                notificationsMissing -> listOf(UiText.Res(R.string.doctor_evidence_notifications_permission))
+                !snapshot.notificationsEnabled -> listOf(UiText.Res(R.string.doctor_evidence_notifications_switched_off))
+                else -> emptyList()
+            },
             subject = when {
                 notificationsMissing -> RuntimePermission.POST_NOTIFICATIONS.androidName
                 !snapshot.notificationsEnabled -> SUBJECT_NOTIFICATION_SETTINGS
@@ -230,11 +223,7 @@ object DoctorEvaluator {
             kind = DoctorItemKind.PAIRING,
             title = UiText.Res(R.string.doctor_row_pairing),
             severity = if (paired) DoctorSeverity.OK else DoctorSeverity.FAIL,
-            summary = listOf(
-                UiText.Res(
-                    if (paired) R.string.doctor_evidence_pairing_stored else R.string.doctor_evidence_pairing_missing
-                )
-            ),
+            summary = if (paired) emptyList() else listOf(UiText.Res(R.string.doctor_evidence_pairing_missing)),
             plan = DoctorPolicy.planFor(DoctorItemKind.PAIRING, context)
         )
 
@@ -285,37 +274,31 @@ object DoctorEvaluator {
                 is ModuleState.Staged -> DoctorSeverity.WARN
                 else -> DoctorSeverity.OK
             },
-            summary = listOf(
-                UiText.Res(
-                    when (module) {
-                        null -> R.string.doctor_evidence_module_not_asked
+            summary = listOfNotNull(
+                when (module) {
+                    null -> R.string.doctor_evidence_module_not_asked
 
-                        ModuleState.Unknown -> R.string.doctor_evidence_module_unreadable
+                    ModuleState.Unknown -> R.string.doctor_evidence_module_unreadable
 
-                        ModuleState.Absent -> R.string.doctor_evidence_module_absent
+                    ModuleState.Absent -> R.string.doctor_evidence_module_absent
 
-                        is ModuleState.Staged -> if (version == null) {
-                            R.string.doctor_evidence_module_staged_no_version
-                        } else {
-                            R.string.doctor_evidence_module_staged
-                        }
+                    is ModuleState.Staged -> if (version == null) {
+                        R.string.doctor_evidence_module_staged_no_version
+                    } else {
+                        R.string.doctor_evidence_module_staged
+                    }
 
-                        is ModuleState.Enabled -> if (version == null) {
-                            R.string.doctor_evidence_module_enabled_no_version
-                        } else {
-                            R.string.doctor_evidence_module_enabled
-                        }
+                    // Without a version the line would only repeat the ticked title.
+                    is ModuleState.Enabled -> if (version == null) null else R.string.doctor_evidence_module_enabled
 
-                        is ModuleState.Disabled -> if (version == null) {
-                            R.string.doctor_evidence_module_disabled_no_version
-                        } else {
-                            R.string.doctor_evidence_module_disabled
-                        }
+                    is ModuleState.Disabled -> if (version == null) {
+                        R.string.doctor_evidence_module_disabled_no_version
+                    } else {
+                        R.string.doctor_evidence_module_disabled
+                    }
 
-                        ModuleState.RemovePending -> R.string.doctor_evidence_module_remove_pending
-                    },
-                    listOfNotNull(version)
-                )
+                    ModuleState.RemovePending -> R.string.doctor_evidence_module_remove_pending
+                }?.let { UiText.Res(it, listOfNotNull(version)) }
             ),
             plan = DoctorPolicy.planFor(DoctorItemKind.MODULE_PRESENT, context)
         )
@@ -333,17 +316,15 @@ object DoctorEvaluator {
                 is ModuleState.Disabled, ModuleState.Absent, ModuleState.RemovePending -> DoctorSeverity.FAIL
                 else -> DoctorSeverity.UNKNOWN
             },
-            summary = listOf(
-                UiText.Res(
-                    when (module) {
-                        null, ModuleState.Unknown -> R.string.doctor_evidence_module_unknown
-                        is ModuleState.Enabled -> R.string.doctor_evidence_enabled_flag_absent
-                        is ModuleState.Staged -> R.string.doctor_evidence_enabled_staged
-                        is ModuleState.Disabled -> R.string.doctor_evidence_enabled_disabled
-                        ModuleState.Absent -> R.string.doctor_evidence_enabled_absent
-                        ModuleState.RemovePending -> R.string.doctor_evidence_enabled_remove_pending
-                    }
-                )
+            summary = listOfNotNull(
+                when (module) {
+                    null, ModuleState.Unknown -> R.string.doctor_evidence_module_unknown
+                    is ModuleState.Enabled -> null
+                    is ModuleState.Staged -> R.string.doctor_evidence_enabled_staged
+                    is ModuleState.Disabled -> R.string.doctor_evidence_enabled_disabled
+                    ModuleState.Absent -> R.string.doctor_evidence_enabled_absent
+                    ModuleState.RemovePending -> R.string.doctor_evidence_enabled_remove_pending
+                }?.let(UiText::Res)
             ),
             plan = DoctorPolicy.planFor(DoctorItemKind.MODULE_ENABLED, context)
         )
@@ -442,18 +423,17 @@ object DoctorEvaluator {
                     else -> DoctorSeverity.UNKNOWN
                 },
                 summary = buildList {
-                    add(
-                        when (status) {
-                            "ok" -> UiText.Res(R.string.doctor_evidence_daemon_status_clear)
+                    when (status) {
+                        // The tick already says all clear.
+                        "ok" -> Unit
 
-                            "warn" -> UiText.Res(R.string.doctor_evidence_daemon_status_warnings)
+                        "warn" -> add(UiText.Res(R.string.doctor_evidence_daemon_status_warnings))
 
-                            "fail" -> UiText.Res(R.string.doctor_evidence_daemon_status_failures)
+                        "fail" -> add(UiText.Res(R.string.doctor_evidence_daemon_status_failures))
 
-                            // A status this build does not know is the daemon's word, not ours.
-                            else -> UiText.Res(R.string.doctor_evidence_daemon_status_unknown)
-                        }
-                    )
+                        // A status this build does not know is the daemon's word, not ours.
+                        else -> add(UiText.Res(R.string.doctor_evidence_daemon_status_unknown))
+                    }
                     add(UiText.Plural(R.plurals.doctor_evidence_daemon_checks, daemon.report.checks.size))
                 },
                 details = listOfNotNull(

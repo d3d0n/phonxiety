@@ -133,7 +133,7 @@ fun DashboardScreen(
                     .padding(horizontal = 16.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                DashboardHeader(state.bridge, state.paired)
+                DashboardHeader(state.bridge)
                 state.bridge.lastError?.let { error ->
                     ErrorCard(
                         title = stringResource(R.string.dashboard_link_error_title),
@@ -155,14 +155,7 @@ fun DashboardScreen(
                     )
                 } else {
                     CallCard(state.bridge.call, now, onOpenLiveCall)
-                    LinkCard(
-                        link = state.bridge.link,
-                        nowEpochMs = now,
-                        onRunLinkTest = onRunLinkTest,
-                        // The header wears the phase while a call runs, so this card carries the
-                        // measured path instead; the two never show the same pill twice.
-                        showPath = state.bridge.call.isLive()
-                    )
+                    LinkCard(state.bridge.link, now, onRunLinkTest)
                     AudioCard(state.bridge.audio)
                     DeviceCard(state.bridge.device, state.simOperator)
                     PermissionCard(state.bridge.device.missingPermissions, onOpenSetup)

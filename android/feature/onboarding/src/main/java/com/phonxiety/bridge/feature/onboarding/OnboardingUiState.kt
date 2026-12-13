@@ -10,8 +10,8 @@ data class OnboardingUiState(
     val pairingError: String? = null,
     /**
      * A stored pairing the repository can actually read. The paste sheet closes and clears only on
-     * this proof, never on the wizard merely leaving "Not paired": a resume probe passes through
-     * "Checking" while it re-reads the device, and the typed link has to survive that.
+     * this proof, never on the wizard merely leaving the pairing step: a resume probe passes
+     * back through checking while it re-reads the device, and the typed link has to survive that.
      */
     val pairingConfirmed: Boolean = false,
     /**

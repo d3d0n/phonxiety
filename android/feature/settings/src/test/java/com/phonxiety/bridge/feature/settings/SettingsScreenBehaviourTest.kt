@@ -137,7 +137,7 @@ class SettingsScreenBehaviourTest {
                 }
             }
         }
-        val top = composeRule.onNodeWithText(CONNECTION_CARD_SUBTITLE)
+        val top = composeRule.onNodeWithText(TRANSPORT_GROUP_LABEL)
         composeRule.onNodeWithText("Revert everything").performScrollTo()
         composeRule.waitForIdle()
         top.assertIsNotDisplayed()
@@ -264,7 +264,6 @@ class SettingsScreenBehaviourTest {
     private fun field(label: String) = composeRule.onNode(hasSetTextAction() and hasText(label))
 
     private companion object {
-        const val CONNECTION_CARD_SUBTITLE =
-            "Which transport reaches the daemon, and which relays the phone's iroh endpoint uses"
+        const val TRANSPORT_GROUP_LABEL = "Transport"
     }
 }

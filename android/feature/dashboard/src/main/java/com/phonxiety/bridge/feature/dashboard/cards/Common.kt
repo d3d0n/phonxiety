@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.phonxiety.bridge.designsystem.component.LinkPath
 import com.phonxiety.bridge.model.CallPhase
 import com.phonxiety.bridge.model.CallState
-import com.phonxiety.bridge.model.PathKind
 import java.util.concurrent.TimeUnit
 
 /** Unit symbols are not translated; the designsystem joins them to the value with a no-break space. */
@@ -39,10 +37,3 @@ internal fun CallState?.isLive(): Boolean = this != null && phase != CallPhase.E
 internal fun CallState?.takeIfLive(): CallState? = takeIf { it.isLive() }
 
 internal fun secondsBetween(fromEpochMs: Long, toEpochMs: Long): Long = TimeUnit.MILLISECONDS.toSeconds((toEpochMs - fromEpochMs).coerceAtLeast(0))
-
-/** The link path as the pill names it; an unmeasured path stays "Unknown". */
-internal fun PathKind.toDesignPath(): LinkPath = when (this) {
-    PathKind.DIRECT -> LinkPath.DIRECT
-    PathKind.RELAY -> LinkPath.RELAY
-    PathKind.UNKNOWN -> LinkPath.UNKNOWN
-}

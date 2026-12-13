@@ -94,7 +94,7 @@ class OnboardingScreenshotTest(private val case: MatrixCase) {
             // The phone-height viewport as a person sees it, then the same screen at its own content
             // height: only there is every line whole, so only there does the gate run.
             composeRule.onNodeWithTag(SCREEN_TAG).captureRoboImage("$name.png")
-            composeRule.captureWholeScreen(SCREEN_TAG, FOOTER, { pageHeightDp = it }, "${name}_content.png")
+            composeRule.captureWholeScreen(SCREEN_TAG, { pageHeightDp = it }, "${name}_content.png")
         } else {
             composeRule.onNodeWithTag(SCREEN_TAG).assertAccessible()
             composeRule.pinAnimationFrame()
@@ -142,9 +142,6 @@ class OnboardingScreenshotTest(private val case: MatrixCase) {
 
         /** The screen's main state, and the one that carries the dark theme. */
         private const val OVERVIEW_STATE = "ready_to_install"
-
-        /** The page's last line; the whole-content capture measures the page by it. */
-        private const val FOOTER = "No cloud, no analytics"
 
         private const val PHONE_DP = 891
         private const val FULL_PAGE_DP = 2600

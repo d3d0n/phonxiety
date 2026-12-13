@@ -397,7 +397,7 @@ class DoctorEvaluatorTest {
             )
         )
         val daemon = TestData.row(rows, DoctorEvaluator.ID_DAEMON)
-        assertEquals("All clear · 3 checks", daemon.summaryText())
+        assertEquals("3 checks", daemon.summaryText())
         val process = TestData.row(rows, "${DoctorEvaluator.ID_DAEMON_CHECK}:daemon")
         // No plain sentence is known for the daemon's own words, so the row keeps title and state.
         assertEquals(listOf("Daemon process"), listOf(process.titleText()))

@@ -217,16 +217,7 @@ fun SettingsScreen(
 private fun ConnectionCard(phone: PhoneSettings, connection: ConnectionUi, callbacks: SettingsCallbacks) {
     val mode = ConnectionMode.of(phone.connectionMode)
     val relayMode = RelayModeSetting.of(phone.relayMode)
-    SectionCard(
-        title = stringResource(R.string.settings_card_connection_title),
-        subtitle = stringResource(R.string.settings_card_connection_subtitle),
-        status = {
-            StatusPill(
-                label = stringResource(mode.labelRes()),
-                tone = if (mode == ConnectionMode.AUTO) StatusTone.NEUTRAL else StatusTone.POSITIVE
-            )
-        }
-    ) {
+    SectionCard(title = stringResource(R.string.settings_card_connection_title)) {
         GroupLabel(stringResource(R.string.settings_connection_transport))
         ChipRow {
             ConnectionMode.entries.forEach { entry ->
@@ -437,10 +428,7 @@ private fun StepButton(symbol: String, label: String, enabled: Boolean, onClick:
 
 @Composable
 private fun DeviceCard(phone: PhoneSettings, callbacks: SettingsCallbacks) {
-    SectionCard(
-        title = stringResource(R.string.settings_card_device_title),
-        subtitle = stringResource(R.string.settings_card_device_subtitle)
-    ) {
+    SectionCard(title = stringResource(R.string.settings_card_device_title)) {
         GroupLabel(stringResource(R.string.settings_device_log_level))
         ChipRow {
             PhoneSettings.LOG_LEVELS.forEach { level ->
@@ -462,10 +450,7 @@ private fun DeviceCard(phone: PhoneSettings, callbacks: SettingsCallbacks) {
 /** The two screens that have no tab of their own. */
 @Composable
 private fun MaintenanceCard(callbacks: SettingsCallbacks) {
-    SectionCard(
-        title = stringResource(R.string.settings_card_maintenance_title),
-        subtitle = stringResource(R.string.settings_card_maintenance_subtitle)
-    ) {
+    SectionCard(title = stringResource(R.string.settings_card_maintenance_title)) {
         InCardTextButton(
             label = stringResource(R.string.settings_maintenance_doctor),
             onClick = callbacks.onOpenDoctor
@@ -485,26 +470,7 @@ private fun DaemonCard(daemon: DaemonSettingsUi, callbacks: SettingsCallbacks) {
     val focusManager = LocalFocusManager.current
     SectionCard(
         title = stringResource(R.string.settings_card_daemon_title),
-        subtitle = stringResource(R.string.settings_card_daemon_subtitle),
-        status = {
-            when {
-                daemon.saving -> StatusPill(
-                    label = stringResource(R.string.settings_daemon_status_saving),
-                    tone = StatusTone.WARNING,
-                    pulse = true
-                )
-
-                daemon.dirty -> StatusPill(
-                    label = stringResource(R.string.settings_daemon_status_edited),
-                    tone = StatusTone.WARNING
-                )
-
-                else -> StatusPill(
-                    label = stringResource(R.string.settings_daemon_status_loaded),
-                    tone = StatusTone.NEUTRAL
-                )
-            }
-        }
+        subtitle = stringResource(R.string.settings_card_daemon_subtitle)
     ) {
         daemon.error?.let {
             // A refused save keeps the edits; reloading would replace them, so the action repeats
@@ -643,18 +609,7 @@ private fun DaemonCard(daemon: DaemonSettingsUi, callbacks: SettingsCallbacks) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AutoTuneCard(autoTune: AutoTuneUi, callbacks: SettingsCallbacks) {
-    SectionCard(
-        title = stringResource(R.string.settings_card_autotune_title),
-        subtitle = stringResource(R.string.settings_card_autotune_subtitle),
-        status = {
-            StatusPill(
-                label = stringResource(
-                    if (autoTune.enabled) R.string.settings_autotune_on else R.string.settings_autotune_off
-                ),
-                tone = if (autoTune.enabled) StatusTone.POSITIVE else StatusTone.NEUTRAL
-            )
-        }
-    ) {
+    SectionCard(title = stringResource(R.string.settings_card_autotune_title)) {
         ToggleRow(
             title = stringResource(R.string.settings_autotune_toggle_title),
             detail = stringResource(R.string.settings_autotune_toggle_detail),

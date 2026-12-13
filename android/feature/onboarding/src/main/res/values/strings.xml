@@ -5,7 +5,7 @@
 
     <string name="onboarding_title">Set up Phonxiety</string>
     <string name="onboarding_intro">Grant root once, reboot when asked, then pair with your computer.</string>
-    <string name="onboarding_privacy_footer">No cloud, no analytics. Call audio goes between this phone and your computer.</string>
+    <string name="onboarding_privacy_footer">Call audio goes between this phone and your computer.</string>
 
     <!-- The six-step plan, collapsed to one line by default. -->
     <string name="onboarding_steps_summary">Step %1$d of %2$d · %3$s</string>
@@ -48,24 +48,8 @@
     <string name="onboarding_card_conflict">Two root managers</string>
 
     <!-- Status pills. Every pill reads as a state, never as an action. -->
-    <string name="onboarding_pill_checking">Checking</string>
-    <string name="onboarding_pill_no_root">No root</string>
-    <string name="onboarding_pill_root_denied">Not granted</string>
-    <string name="onboarding_pill_provider_prep">Needs metamodule</string>
-    <string name="onboarding_pill_ready">Ready</string>
-    <string name="onboarding_pill_installing">Installing</string>
     <string name="onboarding_pill_failed">Failed</string>
-    <string name="onboarding_pill_reboot_needed">Reboot needed</string>
     <string name="onboarding_pill_verified">Verified</string>
-    <string name="onboarding_pill_not_paired">Not paired</string>
-    <string name="onboarding_pill_testing">Testing</string>
-    <string name="onboarding_pill_doctor">Needs repair</string>
-    <string name="onboarding_pill_unknown">Unknown</string>
-    <string name="onboarding_pill_conflict">Conflict</string>
-    <plurals name="onboarding_pill_permissions">
-        <item quantity="one">%1$d permission to grant</item>
-        <item quantity="other">%1$d permissions to grant</item>
-    </plurals>
 
     <!-- Checking. -->
     <string name="onboarding_checking_body">Reading root access, the module and the permissions.</string>
@@ -110,7 +94,6 @@
     <string name="onboarding_downloading_metamodule">Downloading meta-overlayfs</string>
     <string name="onboarding_installing_metamodule">Installing the metamodule</string>
     <string name="onboarding_download_size">%1$s of %2$s</string>
-    <string name="onboarding_metamodule_checked">The archive is checked against a pinned SHA-256 before it is installed.</string>
 
     <!-- Install failure. -->
     <string name="onboarding_failed_install">Phonxiety was not installed</string>
@@ -136,7 +119,7 @@
 
     <!-- Verify. -->
     <string name="onboarding_verify_body">Checking the module, the overlay and the privileged grants.</string>
-    <string name="onboarding_verify_failed_note">The failed checks are listed first. The Doctor walks through each fix.</string>
+    <string name="onboarding_verify_failed_note">The Doctor walks through each fix.</string>
     <string name="onboarding_check_passed">Passed</string>
     <string name="onboarding_check_failed">Failed</string>
     <string name="onboarding_check_not_checked">Not checked</string>
@@ -154,7 +137,7 @@
     <string name="onboarding_check_privileged_grants">Privileged grants</string>
 
     <!-- Runtime permissions. -->
-    <string name="onboarding_runtime_body">Each permission has one job. If you skip one, the dashboard keeps showing it.</string>
+    <string name="onboarding_runtime_body">If you skip one, the dashboard keeps showing it.</string>
     <string name="onboarding_runtime_note">Background use keeps the link alive while the screen is off.</string>
     <string name="onboarding_permission_microphone">Microphone</string>
     <string name="onboarding_permission_calls">Phone calls</string>
@@ -172,9 +155,7 @@
     <!-- Pairing. -->
     <string name="onboarding_pair_body">On your computer, run this command. It prints a QR code; scan it with this phone.</string>
     <string name="onboarding_pair_command">phonxiety pair</string>
-    <string name="onboarding_pair_note">The code carries the address, certificate and token, so you do not type them.</string>
     <string name="onboarding_pair_sheet_title">Pair with your computer</string>
-    <string name="onboarding_pair_sheet_body">Scan the QR code your computer prints, or paste the pairing link it gives you.</string>
     <string name="onboarding_pair_scan">Scan QR code</string>
     <string name="onboarding_pair_camera">Use this phone\'s camera</string>
     <string name="onboarding_pair_field_label">Pairing link</string>
@@ -195,7 +176,6 @@
 
     <!-- Ready. -->
     <string name="onboarding_ready_title">The bridge is running</string>
-    <string name="onboarding_ready_body">The dashboard shows the link and your call history.</string>
 
     <!-- Doctor. -->
     <string name="onboarding_doctor_verify_failed">A check after the reboot failed</string>

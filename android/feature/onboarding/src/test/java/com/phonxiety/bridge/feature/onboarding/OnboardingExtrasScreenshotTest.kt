@@ -110,7 +110,6 @@ class OnboardingExtrasScreenshotTest {
         // The expanded plan runs past a phone's height; the gate needs every line whole.
         composeRule.captureWholeScreen(
             SCREEN_TAG,
-            FOOTER,
             { pageHeightDp = it },
             "src/test/screenshots/wizard_steps_expanded_411_light_content.png"
         )
@@ -133,7 +132,6 @@ class OnboardingExtrasScreenshotTest {
         // sees and what the second image records.
         composeRule.captureWholeScreen(
             SCREEN_TAG,
-            FOOTER,
             { pageHeightDp = it },
             "src/test/screenshots/wizard_steps_expanded_320_font200_light_content.png"
         )
@@ -150,7 +148,6 @@ class OnboardingExtrasScreenshotTest {
             .captureRoboImage("src/test/screenshots/wizard_lower_411_light.png")
         composeRule.captureWholeScreen(
             SCREEN_TAG,
-            FOOTER,
             { pageHeightDp = it },
             "src/test/screenshots/wizard_lower_411_light_content.png"
         )
@@ -202,7 +199,6 @@ class OnboardingExtrasScreenshotTest {
 
     private companion object {
         const val SCREEN_TAG = "onboarding_screen"
-        const val FOOTER = "No cloud, no analytics"
         const val PHONE_DP = 891
     }
 }

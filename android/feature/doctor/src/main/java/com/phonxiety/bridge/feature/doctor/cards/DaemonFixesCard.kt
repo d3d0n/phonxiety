@@ -26,10 +26,7 @@ import com.phonxiety.bridge.feature.doctor.R
 
 @Composable
 internal fun DaemonFixesCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
-    SectionCard(
-        title = stringResource(R.string.doctor_card_daemon_fixes),
-        subtitle = stringResource(R.string.doctor_daemon_fixes_subtitle)
-    ) {
+    SectionCard(title = stringResource(R.string.doctor_card_daemon_fixes)) {
         when {
             state.checking -> LoadingState(stringResource(R.string.doctor_loading_report))
 
@@ -51,7 +48,13 @@ internal fun DaemonFixesCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.weight(1f)
                         )
-                        ClassPill(risk)
+                        // The only warning that a tap runs this fix at once, with no dialog.
+                        if (risk == FixClass.AUTOMATIC) {
+                            StatusPill(
+                                label = stringResource(R.string.doctor_risk_automatic),
+                                tone = StatusTone.NEUTRAL
+                            )
+                        }
                     }
                     Text(
                         text = offer.fix,
@@ -79,17 +82,4 @@ internal fun DaemonFixesCard(state: DoctorUiState, callbacks: DoctorCallbacks) {
             }
         }
     }
-}
-
-@Composable
-internal fun ClassPill(risk: FixClass) {
-    val (label, tone) = when (risk) {
-        FixClass.AUTOMATIC -> R.string.doctor_risk_automatic to StatusTone.NEUTRAL
-
-        // Asking first is how a careful fix behaves, not a warning: the tone says so.
-        FixClass.CONFIRM -> R.string.doctor_risk_confirm to StatusTone.NEUTRAL
-
-        FixClass.NEVER -> R.string.doctor_risk_never to StatusTone.NEGATIVE
-    }
-    StatusPill(label = stringResource(label), tone = tone)
 }

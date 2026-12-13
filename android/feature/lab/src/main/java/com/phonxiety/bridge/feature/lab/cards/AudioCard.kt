@@ -37,10 +37,7 @@ internal fun AudioCard(state: LabUiState, callbacks: LabCallbacks) {
     // usable while that option is on even with no call; only live playback waits for one.
     val live = reason == null
     val toneSetup = state.testCallTone
-    SectionCard(
-        title = stringResource(R.string.lab_audio_title),
-        subtitle = stringResource(R.string.lab_audio_subtitle)
-    ) {
+    SectionCard(title = stringResource(R.string.lab_audio_title)) {
         if (reason != null) {
             Text(
                 text = reason.asString(),

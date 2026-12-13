@@ -66,8 +66,8 @@ fun OnboardingScreen(
         onPairingSheetVisibleChange(visible)
     }
 
-    // Only a confirmed pairing closes and clears the sheet that produced it. Leaving "Not paired"
-    // is not proof: a resume probe shows "Checking" for a moment and then settles back, and the
+    // Only a confirmed pairing closes and clears the sheet that produced it. Leaving the pairing step
+    // is not proof: a resume probe checks the phone for a moment and then settles back, and the
     // link someone pasted must still be there when they return from another app.
     LaunchedEffect(state.pairingConfirmed) {
         if (state.pairingConfirmed && sheetVisible) {
@@ -93,7 +93,7 @@ fun OnboardingScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     SetupHeader()
-                    // A rejection is inline next to the field at "Not paired". A deep link that
+                    // A rejection is inline next to the field at the pairing step. A deep link that
                     // arrives while the wizard is at another step has no such place, so the note
                     // stays here in the person's words instead of the feedback being dropped.
                     state.pairingError?.takeIf { state.wizard !is WizardState.NeedsPairing }?.let { error ->

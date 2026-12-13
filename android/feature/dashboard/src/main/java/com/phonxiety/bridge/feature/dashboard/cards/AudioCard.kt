@@ -1,5 +1,6 @@
 package com.phonxiety.bridge.feature.dashboard.cards
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,18 +24,15 @@ internal const val AUDIO_SAMPLES_PER_MILLISECOND = 48L
 @Composable
 internal fun AudioCard(audio: AudioState) {
     val codec = audio.codec
+    val codecPill: (@Composable RowScope.() -> Unit)? =
+        if (codec != null) {
+            { StatusPill(label = humanizeToken(codec), tone = StatusTone.ACCENT) }
+        } else {
+            null
+        }
     SectionCard(
         title = stringResource(R.string.dashboard_audio_title),
-        status = {
-            if (codec == null) {
-                StatusPill(
-                    label = stringResource(R.string.dashboard_no_stream),
-                    tone = StatusTone.NEUTRAL
-                )
-            } else {
-                StatusPill(label = humanizeToken(codec), tone = StatusTone.ACCENT)
-            }
-        }
+        status = codecPill
     ) {
         if (codec == null) {
             Text(

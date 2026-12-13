@@ -59,7 +59,6 @@
     <string name="live_call_jump_to_end">Jump to the end</string>
     <string name="live_call_jump_to_latest">Jump to latest</string>
     <string name="live_call_agent_paused">Agent paused</string>
-    <string name="live_call_agent_listening">Agent listening</string>
 
     <string name="live_call_role_agent">Agent</string>
     <string name="live_call_role_far_end">Far end</string>
@@ -91,14 +90,8 @@
     <string name="live_call_result_empty">The agent has not produced a summary yet.</string>
 
     <string name="live_call_marks_title">Marks</string>
-    <string name="live_call_marks_empty">Nothing marked yet</string>
-    <plurals name="live_call_marks_count">
-        <item quantity="one">%1$d marked</item>
-        <item quantity="other">%1$d marked</item>
-    </plurals>
 
     <string name="live_call_keypad_title">Keypad</string>
-    <string name="live_call_keypad_subtitle">Digits go to the far end\'s menu through the daemon.</string>
     <string name="live_call_keypad_show">Show keypad</string>
     <string name="live_call_keypad_hide">Hide keypad</string>
 

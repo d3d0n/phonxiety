@@ -67,7 +67,8 @@ class OnboardingViewModel internal constructor(
 
     /**
      * A stored pairing the repository can read. This is the proof the paste sheet closes on: the
-     * wizard's own "Checking" is only a probe and says nothing about whether a link was accepted.
+     * wizard leaving the pairing step to re-check the phone is only a probe and says nothing about
+     * whether a link was accepted.
      */
     val pairingConfirmed: StateFlow<Boolean> = pairingRepository.paired
 

@@ -3,7 +3,6 @@ package com.phonxiety.bridge.feature.dashboard
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
-import com.phonxiety.bridge.designsystem.component.LinkPath
 import com.phonxiety.bridge.designsystem.formatDuration
 import com.phonxiety.bridge.feature.dashboard.cards.NetworkKind
 import com.phonxiety.bridge.feature.dashboard.cards.ThermalState
@@ -15,7 +14,6 @@ import com.phonxiety.bridge.feature.dashboard.cards.networkKind
 import com.phonxiety.bridge.feature.dashboard.cards.playbackDropMillis
 import com.phonxiety.bridge.feature.dashboard.cards.secondsBetween
 import com.phonxiety.bridge.feature.dashboard.cards.thermalState
-import com.phonxiety.bridge.feature.dashboard.cards.toDesignPath
 import com.phonxiety.bridge.model.BridgeState
 import com.phonxiety.bridge.model.CallPhase
 import com.phonxiety.bridge.model.CallState
@@ -183,14 +181,6 @@ class DashboardViewModelTest {
         // A missing start is a dash; the formatters are only ever asked about a known start.
         assertEquals(74L, secondsBetween(1_000, 75_000))
         assertEquals(0L, secondsBetween(75_000, 1_000))
-    }
-
-    @Test
-    fun pathMappingNeverClaimsAMeasuredPath() {
-        assertEquals(LinkPath.DIRECT, PathKind.DIRECT.toDesignPath())
-        assertEquals(LinkPath.RELAY, PathKind.RELAY.toDesignPath())
-        // No route was selected, so nothing was measured: the pill reads "Unknown".
-        assertEquals(LinkPath.UNKNOWN, PathKind.UNKNOWN.toDesignPath())
     }
 
     @Test

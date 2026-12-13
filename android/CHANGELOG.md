@@ -9,6 +9,11 @@
 
 - The Actions card is gone from Home. Doctor and Updates open from Settings, under Maintenance. The link test is in the test lab.
 
+## Less on every screen
+
+- Status pills that repeated the text beside them are gone: Idle, No stream, All granted, Loaded, Checking and the like. A pill now means a state worth noticing: a call in progress, a failure, a warning, a test verdict.
+- Captions that only restated a title or a button are gone from Home, Calls, the live call, the test lab, Doctor, Updates, Settings and setup.
+
 # Phonxiety bridge 0.5.1
 
 ## Reliability

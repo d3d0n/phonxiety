@@ -251,7 +251,8 @@ class UpdatesScreenBehaviourTest {
     fun aCompletedRollbackOffersNothingToReinstall() {
         render(UpdatesSamples.rollbackCompleted())
 
-        composeRule.onNodeWithText("Rolled back").assertIsDisplayed()
+        composeRule.onNodeWithText("The phone runs 0.3.0: the module and the selected app match the rollback target.")
+            .assertIsDisplayed()
         composeRule.onNodeWithText("Reinstall the previous app").assertDoesNotExist()
     }
 
@@ -289,8 +290,7 @@ class UpdatesScreenBehaviourTest {
     fun theSystemDialogWaitIsAStatusNotADeadButton() {
         render(UpdatesSamples.awaitingConfirmation())
 
-        composeRule.onNodeWithText("Finish in the system dialog").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("The system installer is waiting for you.").assertIsDisplayed()
+        composeRule.onNodeWithText("The system installer is waiting for you.").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Confirm in the system dialog").assertDoesNotExist()
     }
 
@@ -305,10 +305,9 @@ class UpdatesScreenBehaviourTest {
     }
 
     @Test
-    fun aFailedCheckIsCalledAFailedCheck() {
+    fun aFailedCheckShowsItsErrorCard() {
         render(UpdatesSamples.checkFailed())
 
-        composeRule.onNodeWithText("Check failed").assertIsDisplayed()
         composeRule.onNodeWithText("The daemon did not answer").assertIsDisplayed()
     }
 

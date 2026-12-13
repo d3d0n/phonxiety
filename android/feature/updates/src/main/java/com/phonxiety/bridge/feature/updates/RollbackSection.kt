@@ -19,8 +19,6 @@ import com.phonxiety.bridge.data.updates.RollbackState
 import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.SectionCard
-import com.phonxiety.bridge.designsystem.component.StatusPill
-import com.phonxiety.bridge.designsystem.component.StatusTone
 
 /**
  * The Rollback card: what the phone can go back to, any unfinished rollback from a previous boot,
@@ -51,11 +49,7 @@ internal fun RollbackSection(
         (plan == null || silentBlocker)
     if (nothingToOffer) return
 
-    SectionCard(
-        title = stringResource(R.string.updates_rollback_title),
-        // A recorded rollback speaks for itself; a plan subtitle would describe a different plan.
-        subtitle = rollbackSubtitle(plan).takeIf { shownRecovery == null }
-    ) {
+    SectionCard(title = stringResource(R.string.updates_rollback_title)) {
         // While the detached script owns the removal, the journal's module_staged step is expected.
         if (rollback !is RollbackState.Started) {
             shownRecovery?.let {
@@ -143,16 +137,13 @@ private fun ActionState(
             busy = true
         )
 
-        appInstall is AppInstallState.Installed -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatusPill(stringResource(R.string.updates_rollback_done_pill), StatusTone.POSITIVE)
-            Text(
-                text = stringResource(
-                    R.string.updates_rollback_done,
-                    appInstall.versionName ?: stringResource(R.string.updates_rollback_previous_app)
-                ),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        appInstall is AppInstallState.Installed -> Text(
+            text = stringResource(
+                R.string.updates_rollback_done,
+                appInstall.versionName ?: stringResource(R.string.updates_rollback_previous_app)
+            ),
+            style = MaterialTheme.typography.bodyMedium
+        )
 
         else -> when (rollback) {
             RollbackState.Idle -> when (plan) {
@@ -200,7 +191,6 @@ private fun ActionState(
             )
 
             is RollbackState.Started -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusPill(stringResource(R.string.updates_rollback_started_pill), StatusTone.WARNING)
                 Text(
                     text = rollback.versionName?.let {
                         stringResource(R.string.updates_rollback_started_text, it)
@@ -233,19 +223,15 @@ private fun RecoveryBlock(
     onDismiss: () -> Unit
 ) {
     when (recovery) {
-        is RollbackRecovery.Completed -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatusPill(stringResource(R.string.updates_rollback_done_pill), StatusTone.POSITIVE)
-            Text(
-                text = stringResource(
-                    R.string.updates_rollback_completed,
-                    recovery.versionName ?: stringResource(R.string.updates_rollback_previous_version)
-                ),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        is RollbackRecovery.Completed -> Text(
+            text = stringResource(
+                R.string.updates_rollback_completed,
+                recovery.versionName ?: stringResource(R.string.updates_rollback_previous_version)
+            ),
+            style = MaterialTheme.typography.bodyMedium
+        )
 
         is RollbackRecovery.Pending -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatusPill(stringResource(R.string.updates_rollback_unfinished_pill), StatusTone.WARNING)
             Text(text = recovery.sentence(), style = MaterialTheme.typography.bodyMedium)
             recovery.detail?.takeIf { it.isNotBlank() }?.let { CommandLine(it) }
             Text(
@@ -360,14 +346,6 @@ internal fun ConfirmRollbackDialog(
 
         is RollbackPlan.Unavailable -> Unit
     }
-}
-
-@Composable
-private fun rollbackSubtitle(plan: RollbackPlan?): String = when (plan) {
-    is RollbackPlan.WithPreviousModule -> stringResource(R.string.updates_rollback_subtitle_one_step)
-    is RollbackPlan.AppOnly -> stringResource(R.string.updates_rollback_subtitle_app_only)
-    is RollbackPlan.Unavailable -> stringResource(R.string.updates_rollback_subtitle_unavailable)
-    null -> stringResource(R.string.updates_rollback_subtitle_reading)
 }
 
 @Composable

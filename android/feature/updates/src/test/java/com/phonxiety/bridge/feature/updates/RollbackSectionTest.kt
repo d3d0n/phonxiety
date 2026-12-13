@@ -82,7 +82,7 @@ class RollbackSectionTest {
     fun `a visible pending recovery hides the fresh plan as well`() {
         render(pendingWithAppOnlyPlan(dismissed = false))
 
-        composeRule.onNodeWithText("Rollback unfinished").assertIsDisplayed()
+        composeRule.onNodeWithText("The previous module is staged, but removing the app update failed.").assertIsDisplayed()
         composeRule.onNodeWithText("Reinstall the previous app").assertDoesNotExist()
         composeRule.onNodeWithText("The APK replaced by the last update is kept in app files.", substring = true)
             .assertDoesNotExist()

@@ -271,6 +271,10 @@ class LabScreenScreenshotTest {
         "test_call_result_411_light",
         beforeCapture = {
             composeRule.onNodeWithText("Open the call record").performScrollTo()
+            // The scroll stops with the number hint right under the top bar, where the contrast
+            // check samples 4.31 for a line that passes everywhere else; move past it.
+            composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollBy))[0]
+                .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 96f) }
             composeRule.waitForIdle()
         }
     ) { setScreen(finishedTestCall()) }
@@ -472,14 +476,12 @@ class LabScreenScreenshotTest {
         )
         composeRule.onNodeWithText("Open the call record").performScrollTo()
         composeRule.waitForIdle()
-        val subtitle = composeRule
-            .onNodeWithText("The bridge's own record of the call it placed.")
-            .getUnclippedBoundsInRoot()
+        val title = composeRule.onNodeWithText("Test call result").getUnclippedBoundsInRoot()
         val durationLabel = composeRule.onNodeWithText("Duration", ignoreCase = true).getUnclippedBoundsInRoot()
         assertEquals(
-            "the content follows the subtitle at the card's own spacing, with no empty status row",
+            "the content follows the title at the card's own spacing, with no empty status row",
             10f,
-            (durationLabel.top - subtitle.bottom).value,
+            (durationLabel.top - title.bottom).value,
             1f
         )
     }

@@ -28,27 +28,17 @@ import java.util.Date
 internal fun CallCard(call: CallState?, nowEpochMs: Long, onOpenLiveCall: (String) -> Unit) {
     val context = LocalContext.current
     // While a call is live the header pill already names its phase; the card does not repeat it.
-    val status: (@Composable RowScope.() -> Unit)? = when {
-        call == null -> {
-            {
-                StatusPill(
-                    label = stringResource(R.string.dashboard_call_idle),
-                    tone = StatusTone.NEUTRAL
-                )
-            }
-        }
-
-        !call.isLive() -> {
+    val status: (@Composable RowScope.() -> Unit)? =
+        if (call != null && !call.isLive()) {
             {
                 StatusPill(
                     label = phaseLabel(call.phase),
                     tone = phaseTone(call.phase)
                 )
             }
+        } else {
+            null
         }
-
-        else -> null
-    }
     SectionCard(
         title = stringResource(R.string.dashboard_call_title),
         status = status

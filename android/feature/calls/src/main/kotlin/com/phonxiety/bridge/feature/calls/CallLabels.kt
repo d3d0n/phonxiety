@@ -54,12 +54,13 @@ internal fun stateLabel(state: String?): String? = when (state?.lowercase()) {
     else -> humanize(state)
 }
 
-/** What the brief's answers are: "ready" alone says nothing, "Summary ready" does. */
+/**
+ * The summary's status, only when it is news: a ready summary is on the card itself and a pending
+ * one says when it comes, so neither gets a pill.
+ */
 @Composable
 internal fun resultLabel(status: String?): String? = when (status?.lowercase()) {
-    null -> null
-    "ready" -> stringResource(R.string.call_detail_result_ready)
-    "pending" -> stringResource(R.string.call_detail_result_pending)
+    null, "ready", "pending" -> null
     "failed" -> stringResource(R.string.call_detail_result_failed)
     else -> humanize(status)
 }
@@ -75,15 +76,15 @@ internal fun causeLabel(cause: String?): String = when (cause?.uppercase()) {
 }
 
 /**
- * The recording card's subtitle follows the download: it offers the download while only the bridge
- * has the file, reports the transfer while it runs, and claims the file on this phone only once one
- * is here.
+ * The recording card's subtitle follows the download: it reports the transfer while it runs and
+ * claims the file on this phone only once one is here. While only the bridge has the file, the
+ * download button speaks for itself.
  */
 @StringRes
-internal fun recordingSubtitle(audio: CallAudioUiState): Int = when {
+internal fun recordingSubtitle(audio: CallAudioUiState): Int? = when {
     audio.filePath != null -> R.string.call_detail_recording_subtitle_saved
     audio.downloading -> R.string.call_detail_recording_downloading
-    else -> R.string.call_detail_recording_subtitle_remote
+    else -> null
 }
 
 /** A mark's kind in words; the stored key stays "follow-up". */

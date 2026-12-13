@@ -256,7 +256,6 @@ class CallDetailScreenshotTest {
             width = 320.dp
         )
         scrollToNode("Table for two on Thursday")
-        composeRule.onAllNodesWithText("Summary ready").assertCountEquals(0)
         val subtitle = composeRule.onNodeWithText("Complete").getUnclippedBoundsInRoot()
         val summary = composeRule.onNodeWithText("Table for two on Thursday").getUnclippedBoundsInRoot()
         assertEquals(
@@ -326,7 +325,7 @@ class CallDetailScreenshotTest {
         composeRule.onAllNodesWithText(formatPhoneNumber("+998901234567"), substring = true)
             .assertCountEquals(2)
         composeRule.onNodeWithText("··", substring = true).assertDoesNotExist()
-        composeRule.onNodeWithText("Bella Napoli · Ended").assertExists()
+        composeRule.onNodeWithText("Bella Napoli").assertExists()
     }
 
     @Test
@@ -398,8 +397,8 @@ class CallDetailScreenshotTest {
             )
         )
         // One mapping for the far end: the header reads "Person", never the daemon's key.
-        composeRule.onNodeWithText("Person · Ended").assertExists()
-        composeRule.onNodeWithText("person · Ended").assertDoesNotExist()
+        composeRule.onNodeWithText("Person").assertExists()
+        composeRule.onNodeWithText("person").assertDoesNotExist()
     }
 
     /**
@@ -410,7 +409,7 @@ class CallDetailScreenshotTest {
     private fun captureRecording(
         name: String,
         state: CallDetailUiState,
-        subtitle: String,
+        anchor: String,
         dark: Boolean = false,
         fontScale: Float = 1f,
         width: Dp = 411.dp
@@ -418,20 +417,20 @@ class CallDetailScreenshotTest {
         name,
         beforeCapture = {
             scrollToNode("Recording")
-            composeRule.onNodeWithText(subtitle).performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText(anchor).performScrollTo().assertIsDisplayed()
         }
     ) { setScreen(state, dark = dark, fontScale = fontScale, width = width) }
 
     @Test
     @Category(Screenshot::class)
-    fun theRecordingCardOffersTheDownloadWhileTheFileIsOnTheBridge() = captureRecording("recording_remote_411_light", remoteRecording(), REMOTE_SUBTITLE)
+    fun theRecordingCardOffersTheDownloadWhileTheFileIsOnTheBridge() = captureRecording("recording_remote_411_light", remoteRecording(), DOWNLOAD_BUTTON)
 
     @Test
     @Category(Screenshot::class)
     fun theRemoteRecordingAtTwoHundredPercentInLight() = captureRecording(
         "recording_remote_320_font200_light",
         remoteRecording(),
-        REMOTE_SUBTITLE,
+        DOWNLOAD_BUTTON,
         fontScale = 2f,
         width = 320.dp
     )
@@ -468,7 +467,6 @@ class CallDetailScreenshotTest {
     fun theRecordingSubtitleFollowsTheDownload() {
         setScreen(finished().copy(audio = CallAudioUiState()))
         scrollToNode("Recording")
-        composeRule.onNodeWithText("Download the recording to play or share it.").assertExists()
         composeRule.onNodeWithText("Saved on this phone.").assertDoesNotExist()
         composeRule.onNodeWithText("Download the recording").assertExists()
     }
@@ -479,7 +477,6 @@ class CallDetailScreenshotTest {
         scrollToNode("Recording")
         composeRule.onNodeWithText("Downloading from the bridge…").assertExists()
         composeRule.onNodeWithText("Saved on this phone.").assertDoesNotExist()
-        composeRule.onNodeWithText("Download the recording to play or share it.").assertDoesNotExist()
     }
 
     @Test
@@ -487,7 +484,6 @@ class CallDetailScreenshotTest {
         setScreen(finished().copy(audio = CallAudioUiState(filePath = "/tmp/call-1.m4a", prepared = true)))
         scrollToNode("Recording")
         composeRule.onNodeWithText("Saved on this phone.").assertExists()
-        composeRule.onNodeWithText("Download the recording to play or share it.").assertDoesNotExist()
         composeRule.onNodeWithText("Download the recording").assertDoesNotExist()
     }
 
@@ -613,7 +609,7 @@ class CallDetailScreenshotTest {
 
         const val LONG_RESULT_ANSWER =
             "Press one for reservations, two for the kitchen, and hold for the manager after six."
-        const val REMOTE_SUBTITLE = "Download the recording to play or share it."
+        const val DOWNLOAD_BUTTON = "Download the recording"
         const val DOWNLOADING_SUBTITLE = "Downloading from the bridge…"
         const val SAVED_SUBTITLE = "Saved on this phone."
     }

@@ -45,13 +45,10 @@ internal fun CompatibilityCard(verdict: UpdateVerdict) {
     val problems = verdict.rows.filter { it.status == UpdateStatus.INCOMPATIBLE }.flatMap { it.notes }
     SectionCard(
         title = stringResource(R.string.updates_compatibility_title),
-        subtitle = stringResource(R.string.updates_compatibility_subtitle),
-        status = {
-            if (verdict.compatible) {
-                StatusPill(stringResource(R.string.updates_compatibility_ok_pill), StatusTone.POSITIVE)
-            } else {
-                StatusPill(stringResource(R.string.updates_compatibility_bad_pill), StatusTone.NEGATIVE)
-            }
+        status = if (verdict.compatible) {
+            null
+        } else {
+            { StatusPill(stringResource(R.string.updates_compatibility_bad_pill), StatusTone.NEGATIVE) }
         }
     ) {
         if (problems.isEmpty()) {
@@ -126,7 +123,6 @@ internal fun RowCard(
 ) {
     SectionCard(
         title = row.target.title(),
-        subtitle = row.target.subtitle(),
         status = { StatusPill(row.status.label(), row.status.tone()) }
     ) {
         KeyValueRow(
@@ -207,13 +203,10 @@ internal fun AppAction(
             busy = true
         )
 
-        AppInstallState.AwaitingConfirmation -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatusPill(stringResource(R.string.updates_awaiting_pill), StatusTone.ACCENT, pulse = true)
-            Text(
-                text = stringResource(R.string.updates_awaiting_text),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        AppInstallState.AwaitingConfirmation -> Text(
+            text = stringResource(R.string.updates_awaiting_text),
+            style = MaterialTheme.typography.bodyMedium
+        )
 
         is AppInstallState.Installed -> Text(
             text = install.versionName?.let {
@@ -337,7 +330,6 @@ internal fun InstallFailureCard(
 internal fun DaemonCard(row: UpdateRowState) {
     SectionCard(
         title = stringResource(R.string.updates_target_daemon),
-        subtitle = stringResource(R.string.updates_target_daemon_subtitle),
         status = { StatusPill(row.status.label(), row.status.tone()) }
     ) {
         KeyValueRow(

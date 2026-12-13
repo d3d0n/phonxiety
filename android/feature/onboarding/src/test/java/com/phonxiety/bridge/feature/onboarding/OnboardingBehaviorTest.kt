@@ -323,7 +323,7 @@ class OnboardingBehaviorTest {
         host()
         val apatch = OnboardingSamples.apatch.copy(version = "e8e4651 (11282)")
         show(OnboardingUiState(wizard = WizardState.ReadyToInstall(apatch)))
-        // The subtitle and the provider row both name it; the hash must be gone from both.
+        // The provider row names it; the hash must be gone.
         composeRule.onAllNodesWithText("APatch 11282").onFirst().assertExists()
         composeRule.onNodeWithText("e8e4651", substring = true).assertDoesNotExist()
     }

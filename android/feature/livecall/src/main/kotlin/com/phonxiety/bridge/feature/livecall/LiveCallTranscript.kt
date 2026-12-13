@@ -99,18 +99,13 @@ private fun TranscriptHeading(state: LiveCallUiState) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        // Listening is a claim about an established call: while the link is down, or before the
-        // phone has connected, the screen says nothing about it.
-        if (state.phase == "active" && !state.reconnecting) {
+        // A paused agent is a claim about an established call: while the link is down, or before
+        // the phone has connected, the screen says nothing about it. Listening is the normal state
+        // and needs no pill.
+        if (state.phase == "active" && !state.reconnecting && state.muted) {
             StatusPill(
-                label = stringResource(
-                    if (state.muted) {
-                        R.string.live_call_agent_paused
-                    } else {
-                        R.string.live_call_agent_listening
-                    }
-                ),
-                tone = if (state.muted) StatusTone.WARNING else StatusTone.POSITIVE
+                label = stringResource(R.string.live_call_agent_paused),
+                tone = StatusTone.WARNING
             )
         }
     }

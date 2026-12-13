@@ -37,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -329,10 +328,7 @@ private fun InstructionCard(
 private fun ResultBlock(state: LiveCallUiState) {
     val fields = state.summaryFields.orEmpty()
     if (state.summary.isNullOrBlank() && fields.isEmpty()) return
-    SectionCard(
-        title = stringResource(R.string.live_call_result_title),
-        subtitle = state.resultStatus?.takeIf { it.isNotBlank() }?.let(::humanizeToken)
-    ) {
+    SectionCard(title = stringResource(R.string.live_call_result_title)) {
         if (state.summary.isNullOrBlank()) {
             Text(
                 text = stringResource(R.string.live_call_result_empty),
@@ -358,14 +354,7 @@ private fun ResultBlock(state: LiveCallUiState) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarksCard(state: LiveCallUiState, onMark: (String) -> Unit) {
-    SectionCard(
-        title = stringResource(R.string.live_call_marks_title),
-        subtitle = if (state.marks.isEmpty()) {
-            stringResource(R.string.live_call_marks_empty)
-        } else {
-            pluralStringResource(R.plurals.live_call_marks_count, state.marks.size, state.marks.size)
-        }
-    ) {
+    SectionCard(title = stringResource(R.string.live_call_marks_title)) {
         // Three chips stop fitting one row long before 200 % text; they wrap instead of clipping,
         // and each keeps the 48 dp touch target the accessibility gate asks for.
         FlowRow(
@@ -403,10 +392,7 @@ private fun MarksCard(state: LiveCallUiState, onMark: (String) -> Unit) {
 private fun DtmfCard(onDtmf: (String) -> Unit, enabled: Boolean) {
     var open by rememberSaveable { mutableStateOf(false) }
     val keyStyle = LocalPhonxietyType.current.code(LocalTextStyle.current)
-    SectionCard(
-        title = stringResource(R.string.live_call_keypad_title),
-        subtitle = stringResource(R.string.live_call_keypad_subtitle)
-    ) {
+    SectionCard(title = stringResource(R.string.live_call_keypad_title)) {
         TextButton(onClick = { open = !open }) {
             Text(
                 stringResource(
