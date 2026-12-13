@@ -113,50 +113,50 @@ class SettingsViewModelTest {
                 snapshot(
                     DaemonSettingsValues(
                         codexVoice = "sol",
-                        ringTimeout = 60,
-                        defaultResultFields = listOf("heard"),
+                        opusBitrate = 32_000,
+                        languageHint = "uz",
                         irohRelays = listOf("https://relay.example")
                     )
                 )
             )
         }
         api.putSettingsHandler = { body ->
-            val merged = DaemonSettingsValues(ringTimeout = body["ring_timeout_s"]?.toString()?.toInt() ?: 60)
+            val merged = DaemonSettingsValues(opusBitrate = body["opus_bitrate"]?.toString()?.toInt() ?: 32_000)
             ApiOutcome.Ok(200, ok(merged, body.keys.toList()))
         }
         val vm = viewModel()
         withTimeout(5_000) { vm.state.first { !it.daemon.loading } }
         assertEquals("sol", vm.state.value.daemon.form.codexVoice)
-        assertEquals("heard", vm.state.value.daemon.form.defaultResultFields)
+        assertEquals("uz", vm.state.value.daemon.form.languageHint)
         assertFalse(vm.state.value.daemon.dirty)
 
-        vm.updateForm { it.copy(ringTimeout = "45") }
+        vm.updateForm { it.copy(opusBitrate = "24000") }
         assertTrue(vm.state.value.daemon.dirty)
         vm.saveDaemonSettings()
-        withTimeout(5_000) { vm.state.first { it.daemon.values.ringTimeout == 45 } }
-        assertEquals(setOf("ring_timeout_s"), api.putSettingsBodies.last().keys)
-        assertEquals(45, vm.state.value.daemon.values.ringTimeout)
+        withTimeout(5_000) { vm.state.first { it.daemon.values.opusBitrate == 24_000 } }
+        assertEquals(setOf("opus_bitrate"), api.putSettingsBodies.last().keys)
+        assertEquals(24_000, vm.state.value.daemon.values.opusBitrate)
         assertEquals(emptyList<String>(), vm.state.value.daemon.restartRequiredFields)
     }
 
     @Test
     fun `a save the daemon refuses keeps the edits and is not a read failure`() = runBlocking<Unit> {
         api.putSettingsHandler = {
-            ApiOutcome.Failure(400, "invalid_argument", "ring_timeout_s must be between 5 and 180")
+            ApiOutcome.Failure(400, "invalid_argument", "opus_bitrate must be between 6000 and 128000")
         }
         val vm = viewModel()
         withTimeout(5_000) { vm.state.first { !it.daemon.loading } }
 
-        vm.updateForm { it.copy(ringTimeout = "1") }
+        vm.updateForm { it.copy(opusBitrate = "1000") }
         vm.saveDaemonSettings()
         withTimeout(5_000) { vm.state.first { !it.daemon.saving && it.daemon.error != null } }
 
         val daemon = vm.state.value.daemon
         assertTrue("a refused save is reported as a save", daemon.errorOnSave)
-        assertEquals("the edit stays in the form", "1", daemon.form.ringTimeout)
+        assertEquals("the edit stays in the form", "1000", daemon.form.opusBitrate)
         assertTrue("the edit is still pending", daemon.dirty)
         val details = requireNotNull(daemon.error).asString(context.resources)
-        assertTrue("the daemon's reason stays available", details.contains("between 5 and 180"))
+        assertTrue("the daemon's reason stays available", details.contains("between 6000 and 128000"))
     }
 
     @Test
@@ -164,9 +164,9 @@ class SettingsViewModelTest {
         val vm = viewModel()
         withTimeout(5_000) { vm.state.first { !it.daemon.loading } }
 
-        vm.updateForm { it.copy(ringTimeout = "soon") }
+        vm.updateForm { it.copy(opusBitrate = "soon") }
         assertTrue("the edit is visible to the user", vm.state.value.daemon.dirty)
-        assertTrue("the field blocks the save", DaemonNumericField.RING_TIMEOUT in vm.state.value.daemon.invalidFields)
+        assertTrue("the field blocks the save", DaemonNumericField.OPUS_BITRATE in vm.state.value.daemon.invalidFields)
         assertEquals(null, vm.state.value.daemon.form.toValuesOrNull())
 
         vm.saveDaemonSettings()
@@ -176,7 +176,7 @@ class SettingsViewModelTest {
         val message = requireNotNull(vm.state.value.message).asString(context.resources)
         assertTrue(message.contains("Not saved"))
         assertFalse(message.contains("Saved."))
-        assertEquals("60", vm.state.value.daemon.values.ringTimeout.toString())
+        assertEquals("32000", vm.state.value.daemon.values.opusBitrate.toString())
     }
 
     @Test

@@ -40,8 +40,6 @@
         "audio_page_bytes": 196608,
         "transcript_page": 200,
         "events_wait_s": 25,
-        "max_duration_s": 3600,
-        "ring_timeout_s": 180,
         "test_call_max_duration_s": 60
       },
       "mark_kinds": [

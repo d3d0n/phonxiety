@@ -96,7 +96,7 @@ class SettingsScreenBehaviourTest {
     @Test
     fun anInvalidNumberBlocksBothSaveActionsAndSaysWhy() {
         val state = state().let {
-            it.copy(daemon = it.daemon.copy(form = it.daemon.form.copy(ringTimeout = "soon")))
+            it.copy(daemon = it.daemon.copy(form = it.daemon.form.copy(opusBitrate = "soon")))
         }
         composeRule.setContent {
             PhonxietyTheme(dynamicColor = false) {
@@ -119,7 +119,7 @@ class SettingsScreenBehaviourTest {
         assertEquals(false, clean.daemon.dirty)
         assertEquals(true, clean.daemon.valid)
 
-        val invalid = clean.copy(daemon = clean.daemon.copy(form = clean.daemon.form.copy(ringTimeout = "soon")))
+        val invalid = clean.copy(daemon = clean.daemon.copy(form = clean.daemon.form.copy(opusBitrate = "soon")))
         assertEquals(true, invalid.daemon.dirty)
         assertEquals(false, invalid.daemon.valid)
         assertEquals(null, invalid.daemon.form.toValuesOrNull())
@@ -156,7 +156,7 @@ class SettingsScreenBehaviourTest {
                 }
             }
         }
-        field("Ring timeout").performScrollTo()
+        field("Opus bitrate").performScrollTo()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ImeAction, ImeAction.Next))
         field("Gemini model").performScrollTo()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ImeAction, ImeAction.Done))
@@ -193,7 +193,7 @@ class SettingsScreenBehaviourTest {
         val edited = state().let {
             it.copy(
                 daemon = it.daemon.copy(
-                    form = it.daemon.form.copy(ringTimeout = "47"),
+                    form = it.daemon.form.copy(opusBitrate = "24000"),
                     error = UiText.Literal("the daemon is unreachable"),
                     errorKind = FailureKind.TRANSPORT,
                     errorOnSave = true
@@ -218,7 +218,7 @@ class SettingsScreenBehaviourTest {
 
         assertEquals("a failed save is retried as a save", 1, saves)
         assertEquals("a failed save does not throw the edits away", 0, reloads)
-        composeRule.onNodeWithText("47").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("24000").performScrollTo().assertIsDisplayed()
     }
 
     @Test

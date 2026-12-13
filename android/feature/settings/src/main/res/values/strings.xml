@@ -109,15 +109,9 @@
     <string name="settings_daemon_group_connection">Connection</string>
     <string name="settings_daemon_group_audio">Daemon audio default</string>
     <string name="settings_daemon_group_audio_hint">Used when the phone says Auto</string>
-    <string name="settings_daemon_group_calls">Calls</string>
     <string name="settings_daemon_group_voice">Voice</string>
     <string name="settings_daemon_relays">Daemon relay URLs, one per line</string>
     <string name="settings_daemon_opus_bitrate">Opus bitrate</string>
-    <string name="settings_daemon_ring_timeout">Ring timeout</string>
-    <string name="settings_daemon_max_call_length">Max call length</string>
-    <string name="settings_daemon_result_fields">Default result fields</string>
-    <string name="settings_daemon_result_fields_support">Comma separated</string>
-    <string name="settings_daemon_constraints">Default constraints</string>
     <string name="settings_daemon_language_hint">Language hint</string>
     <string name="settings_daemon_language_hint_support">For example en or ru-RU</string>
     <string name="settings_daemon_codex_voice">Codex voice</string>
@@ -125,7 +119,6 @@
     <string name="settings_daemon_gemini_voice">Gemini voice</string>
     <string name="settings_daemon_gemini_model">Gemini model</string>
     <string name="settings_daemon_units_bits">Bits per second</string>
-    <string name="settings_daemon_units_seconds">Seconds</string>
     <string name="settings_daemon_backend_codex">Codex</string>
     <string name="settings_daemon_backend_gemini">Gemini</string>
     <string name="settings_daemon_backend_deepgram">Deepgram</string>

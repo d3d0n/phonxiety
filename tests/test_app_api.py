@@ -606,60 +606,46 @@ class SettingsTests(_ApiCase):
         self.assertEqual(reloaded.audio_codec, "opus")
         self.assertEqual(reloaded.opus_bitrate, 32000)
 
-    async def test_call_and_voice_keys_are_readable_validated_and_persisted(self) -> None:
+    async def test_voice_keys_are_readable_validated_and_persisted(self) -> None:
         status, body = await self.call("GET", "/app/v1/settings")
         self.assertEqual(status, 200)
-        for key in (
-            "ring_timeout_s", "max_duration_s", "default_result_fields", "default_constraints",
-            "language_hint", "codex_task_model", "gemini_model", "gemini_voice", "iroh_relays",
-        ):
+        for key in ("language_hint", "codex_task_model", "gemini_model", "gemini_voice", "iroh_relays"):
             self.assertIn(key, body["values"])
-        self.assertEqual(body["choices"]["ring_timeout_s"], {"min": 5, "max": 180})
 
         status, body = await self.call("PUT", "/app/v1/settings", body={"values": {
-            "ring_timeout_s": 45,
-            "max_duration_s": 600,
-            "default_result_fields": ["heard", "price"],
-            "default_constraints": "Keep it under a minute.",
             "language_hint": "ru-RU",
             "gemini_model": "gemini-2.5-flash",
             "gemini_voice": "Kore",
         }})
         self.assertEqual(status, 200)
-        self.assertEqual(body["values"]["ring_timeout_s"], 45)
-        self.assertEqual(body["values"]["default_result_fields"], ["heard", "price"])
+        self.assertEqual(body["values"]["language_hint"], "ru-RU")
         self.assertTrue(body["restart_required"])
         self.assertEqual(sorted(body["restart_required_fields"]), ["gemini_model", "gemini_voice", "language_hint"])
 
-        # A live-only change applies to the next call without a restart.
-        status, body = await self.call("PUT", "/app/v1/settings", body={"values": {"max_duration_s": 300}})
+        # Saving an unchanged value stores it but reports nothing changed.
+        status, body = await self.call("PUT", "/app/v1/settings", body={"values": {"language_hint": "ru-RU"}})
         self.assertEqual(status, 200)
+        self.assertEqual(body["changed"], [])
         self.assertFalse(body["restart_required"])
 
         stored = json.loads((self.state / "settings.json").read_text())["values"]
-        self.assertEqual(stored["max_duration_s"], 300)
-        self.assertEqual(stored["default_result_fields"], ["heard", "price"])
+        self.assertEqual(stored["language_hint"], "ru-RU")
         with mock.patch.dict(os.environ, {"PHONXIETY_STATE_DIR": str(self.state)}):
             reloaded = Settings.from_env()
         self.assertEqual(
-            (reloaded.ring_timeout_s, reloaded.max_duration_s, reloaded.language_hint),
-            (45, 300, "ru-RU"),
+            (reloaded.language_hint, reloaded.gemini_model, reloaded.gemini_voice),
+            ("ru-RU", "gemini-2.5-flash", "Kore"),
         )
-        self.assertEqual(reloaded.default_result_fields, ("heard", "price"))
-        self.assertEqual(reloaded.default_constraints, "Keep it under a minute.")
-        self.assertEqual((reloaded.gemini_model, reloaded.gemini_voice), ("gemini-2.5-flash", "Kore"))
 
     async def test_bad_control_values_are_refused_with_a_reason(self) -> None:
         for values in (
-            {"ring_timeout_s": 1},
-            {"ring_timeout_s": "soon"},
-            {"max_duration_s": 5000},
-            {"default_result_fields": ["x" * 65]},
-            {"default_result_fields": [f"field{index}" for index in range(17)]},
-            {"default_constraints": "x" * 2001},
+            {"opus_bitrate": 1},
+            {"opus_bitrate": "loud"},
+            {"iroh_relays": 5},
             {"language_hint": "not a language"},
             {"codex_task_model": "bad model!"},
             {"gemini_voice": "bad voice!"},
+            {"ring_timeout_s": 45},
         ):
             status, body = await self.call("PUT", "/app/v1/settings", body={"values": values})
             self.assertEqual(status, 400, values)

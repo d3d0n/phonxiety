@@ -70,8 +70,6 @@ data class ApiLimits(
     @SerialName("audio_page_bytes") val audioPageBytes: Int? = null,
     @SerialName("transcript_page") val transcriptPage: Int? = null,
     @SerialName("events_wait_s") val eventsWaitSeconds: Int? = null,
-    @SerialName("max_duration_s") val maxDurationSeconds: Int? = null,
-    @SerialName("ring_timeout_s") val ringTimeoutSeconds: Int? = null,
     @SerialName("test_call_max_duration_s") val testCallMaxDurationSeconds: Int? = null
 )
 

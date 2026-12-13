@@ -149,7 +149,7 @@ enum class SettingsState(val slug: String) {
     },
     INVALID_NUMBER("invalid_number") {
         override fun build(): SettingsUiState = previewSettingsState().let { state ->
-            state.copy(daemon = state.daemon.copy(form = state.daemon.form.copy(ringTimeout = "soon")))
+            state.copy(daemon = state.daemon.copy(form = state.daemon.form.copy(opusBitrate = "soon")))
         }
     };
 

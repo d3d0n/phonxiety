@@ -16,10 +16,6 @@
         "codex_task_model": "",
         "gemini_model": "",
         "language_hint": "",
-        "ring_timeout_s": 60,
-        "max_duration_s": 900,
-        "default_result_fields": [],
-        "default_constraints": "",
         "iroh_relays": []
       },
       "restart_required_fields": [
@@ -46,21 +42,6 @@
         "opus_bitrate": {
           "min": 6000,
           "max": 128000
-        },
-        "ring_timeout_s": {
-          "min": 5,
-          "max": 180
-        },
-        "max_duration_s": {
-          "min": 10,
-          "max": 3600
-        },
-        "default_result_fields": {
-          "max_items": 16,
-          "max_chars": 64
-        },
-        "default_constraints": {
-          "max_chars": 2000
         }
       }
     }

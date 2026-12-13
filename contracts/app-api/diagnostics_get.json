@@ -22,9 +22,6 @@
         "gemini_model": "",
         "gemini_voice": "",
         "language_hint": "",
-        "ring_timeout_s": 60,
-        "max_duration_s": 900,
-        "default_result_fields": [],
         "iroh_relays": []
       },
       "phone": {

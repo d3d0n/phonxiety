@@ -479,7 +479,7 @@ private fun MaintenanceCard(callbacks: SettingsCallbacks) {
 
 @Composable
 private fun DaemonCard(daemon: DaemonSettingsUi, callbacks: SettingsCallbacks) {
-    // The daemon form is eleven fields deep. The chain is declared once, in reading order, so the
+    // The daemon form is seven fields deep. The chain is declared once, in reading order, so the
     // keyboard's Next walks the form as it is drawn and the last field closes the keyboard.
     val fields = rememberFocusChain(DAEMON_FORM_FIELDS)
     val focusManager = LocalFocusManager.current
@@ -587,43 +587,13 @@ private fun DaemonCard(daemon: DaemonSettingsUi, callbacks: SettingsCallbacks) {
             focus = fields[1]
         ) { value -> callbacks.onForm { it.copy(opusBitrate = value) } }
 
-        GroupLabel(stringResource(R.string.settings_daemon_group_calls))
-        FormField(
-            label = stringResource(R.string.settings_daemon_ring_timeout),
-            value = daemon.form.ringTimeout,
-            numeric = true,
-            hint = stringResource(R.string.settings_daemon_units_seconds),
-            isError = DaemonNumericField.RING_TIMEOUT in daemon.invalidFields,
-            focus = fields[2]
-        ) { value -> callbacks.onForm { it.copy(ringTimeout = value) } }
-        FormField(
-            label = stringResource(R.string.settings_daemon_max_call_length),
-            value = daemon.form.maxDuration,
-            numeric = true,
-            hint = stringResource(R.string.settings_daemon_units_seconds),
-            isError = DaemonNumericField.MAX_DURATION in daemon.invalidFields,
-            focus = fields[3]
-        ) { value -> callbacks.onForm { it.copy(maxDuration = value) } }
-        FormField(
-            label = stringResource(R.string.settings_daemon_result_fields),
-            value = daemon.form.defaultResultFields,
-            hint = stringResource(R.string.settings_daemon_result_fields_support),
-            focus = fields[4]
-        ) { value -> callbacks.onForm { it.copy(defaultResultFields = value) } }
-        FormField(
-            label = stringResource(R.string.settings_daemon_constraints),
-            value = daemon.form.defaultConstraints,
-            singleLine = false,
-            focus = fields[5]
-        ) { value -> callbacks.onForm { it.copy(defaultConstraints = value) } }
+        GroupLabel(stringResource(R.string.settings_daemon_group_voice))
         FormField(
             label = stringResource(R.string.settings_daemon_language_hint),
             value = daemon.form.languageHint,
             hint = stringResource(R.string.settings_daemon_language_hint_support),
-            focus = fields[6]
+            focus = fields[2]
         ) { value -> callbacks.onForm { it.copy(languageHint = value) } }
-
-        GroupLabel(stringResource(R.string.settings_daemon_group_voice))
         ChipRow {
             listOf(
                 "codex" to R.string.settings_daemon_backend_codex,
@@ -640,24 +610,24 @@ private fun DaemonCard(daemon: DaemonSettingsUi, callbacks: SettingsCallbacks) {
         FormField(
             label = stringResource(R.string.settings_daemon_codex_voice),
             value = daemon.form.codexVoice,
-            focus = fields[7]
+            focus = fields[3]
         ) { value -> callbacks.onForm { it.copy(codexVoice = value) } }
         FormField(
             label = stringResource(R.string.settings_daemon_codex_model),
             value = daemon.form.codexTaskModel,
-            focus = fields[8]
+            focus = fields[4]
         ) { value -> callbacks.onForm { it.copy(codexTaskModel = value) } }
         FormField(
             label = stringResource(R.string.settings_daemon_gemini_voice),
             value = daemon.form.geminiVoice,
-            focus = fields[9]
+            focus = fields[5]
         ) { value -> callbacks.onForm { it.copy(geminiVoice = value) } }
         FormField(
             label = stringResource(R.string.settings_daemon_gemini_model),
             value = daemon.form.geminiModel,
             imeAction = ImeAction.Done,
             onDone = { focusManager.clearFocus() },
-            focus = fields[10]
+            focus = fields[6]
         ) { value -> callbacks.onForm { it.copy(geminiModel = value) } }
 
         InCardTextButton(
@@ -865,9 +835,6 @@ internal fun previewSettingsState(): SettingsUiState = SettingsUiState(
         values = DaemonSettingsValues(irohRelays = listOf("https://relay.example")),
         form = DaemonForm(
             codexVoice = "sol",
-            ringTimeout = "45",
-            maxDuration = "600",
-            defaultResultFields = "heard, price",
             languageHint = "ru-RU",
             irohRelays = "https://relay.example"
         ),

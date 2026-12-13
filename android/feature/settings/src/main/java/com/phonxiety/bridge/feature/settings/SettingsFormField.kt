@@ -19,7 +19,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 
 /** The daemon form's text fields, in reading order; see `DaemonCard`. */
-internal const val DAEMON_FORM_FIELDS = 11
+internal const val DAEMON_FORM_FIELDS = 7
 
 /** One field's place in a form's focus chain. */
 internal class FieldLink {

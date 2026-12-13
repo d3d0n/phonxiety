@@ -27,10 +27,6 @@ data class DaemonSettingsValues(
     @SerialName("codex_task_model") val codexTaskModel: String = "",
     @SerialName("gemini_model") val geminiModel: String = "",
     @SerialName("language_hint") val languageHint: String = "",
-    @SerialName("ring_timeout_s") val ringTimeout: Int = 60,
-    @SerialName("max_duration_s") val maxDuration: Int = 900,
-    @SerialName("default_result_fields") val defaultResultFields: List<String> = emptyList(),
-    @SerialName("default_constraints") val defaultConstraints: String = "",
     @SerialName("iroh_relays") val irohRelays: List<String> = emptyList()
 )
 
@@ -44,10 +40,6 @@ data class DaemonForm(
     val codexTaskModel: String = "",
     val geminiModel: String = "",
     val languageHint: String = "",
-    val ringTimeout: String = "60",
-    val maxDuration: String = "900",
-    val defaultResultFields: String = "",
-    val defaultConstraints: String = "",
     val irohRelays: String = ""
 )
 
@@ -60,21 +52,15 @@ fun DaemonSettingsValues.toForm(): DaemonForm = DaemonForm(
     codexTaskModel = codexTaskModel,
     geminiModel = geminiModel,
     languageHint = languageHint,
-    ringTimeout = ringTimeout.toString(),
-    maxDuration = maxDuration.toString(),
-    defaultResultFields = defaultResultFields.joinToString(", "),
-    defaultConstraints = defaultConstraints,
     irohRelays = irohRelays.joinToString("\n")
 )
 
 /** The numeric fields the form edits; a half-typed or blank one blocks the save. */
-enum class DaemonNumericField { OPUS_BITRATE, RING_TIMEOUT, MAX_DURATION }
+enum class DaemonNumericField { OPUS_BITRATE }
 
 /** Fields whose text is not a whole positive number yet. Never silently replaced by the old value. */
 fun DaemonForm.invalidNumericFields(): Set<DaemonNumericField> = buildSet {
     if (!opusBitrate.isWholePositiveNumber()) add(DaemonNumericField.OPUS_BITRATE)
-    if (!ringTimeout.isWholePositiveNumber()) add(DaemonNumericField.RING_TIMEOUT)
-    if (!maxDuration.isWholePositiveNumber()) add(DaemonNumericField.MAX_DURATION)
 }
 
 private fun String.isWholePositiveNumber(): Boolean = trim().toIntOrNull()?.let { it > 0 } == true
@@ -91,10 +77,6 @@ fun DaemonForm.toValuesOrNull(): DaemonSettingsValues? {
         codexTaskModel = codexTaskModel.trim(),
         geminiModel = geminiModel.trim(),
         languageHint = languageHint.trim(),
-        ringTimeout = requireNotNull(ringTimeout.trim().toIntOrNull()),
-        maxDuration = requireNotNull(maxDuration.trim().toIntOrNull()),
-        defaultResultFields = defaultResultFields.split(",").map { it.trim() }.filter { it.isNotEmpty() },
-        defaultConstraints = defaultConstraints.trim(),
         irohRelays = irohRelays.lines().map { it.trim() }.filter { it.isNotEmpty() }
     )
 }

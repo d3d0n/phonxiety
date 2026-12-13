@@ -49,12 +49,7 @@ from .models import CallLimits, CallRequest, TERMINAL_STATES, TestAudioOptions
 from .net.framing import frame
 from .net.tailnet import addresses_for, path_kind, tailscale_addresses, tailscale_binary
 from .settings import (
-    MAX_CONSTRAINTS_CHARS,
-    MAX_DURATION_RANGE,
-    MAX_RESULT_FIELD_CHARS,
-    MAX_RESULT_FIELDS,
     RESTART_SETTINGS,
-    RING_TIMEOUT_RANGE,
     SETTINGS_SCHEMA_VERSION,
     VOICE_BACKENDS,
     Settings,
@@ -280,10 +275,6 @@ class AppApi:
             "codex_task_model": settings.codex_task_model or "",
             "gemini_model": settings.gemini_model or "",
             "language_hint": settings.language_hint,
-            "ring_timeout_s": settings.ring_timeout_s,
-            "max_duration_s": settings.max_duration_s,
-            "default_result_fields": list(settings.default_result_fields),
-            "default_constraints": settings.default_constraints,
             "iroh_relays": list(settings.iroh_relays),
         }
 
@@ -533,8 +524,6 @@ class AppApi:
                 "audio_page_bytes": MAX_AUDIO_PAGE,
                 "transcript_page": MAX_TRANSCRIPT_PAGE,
                 "events_wait_s": 25,
-                "max_duration_s": 3600,
-                "ring_timeout_s": 180,
                 "test_call_max_duration_s": 60,
             },
             "mark_kinds": list(MARK_KINDS),
@@ -1267,10 +1256,6 @@ class AppApi:
                 "audio_codec": list(CODECS),
                 "voice_backend": list(VOICE_BACKENDS),
                 "opus_bitrate": {"min": MIN_OPUS_BITRATE, "max": MAX_OPUS_BITRATE},
-                "ring_timeout_s": {"min": RING_TIMEOUT_RANGE[0], "max": RING_TIMEOUT_RANGE[1]},
-                "max_duration_s": {"min": MAX_DURATION_RANGE[0], "max": MAX_DURATION_RANGE[1]},
-                "default_result_fields": {"max_items": MAX_RESULT_FIELDS, "max_chars": MAX_RESULT_FIELD_CHARS},
-                "default_constraints": {"max_chars": MAX_CONSTRAINTS_CHARS},
             },
         }
 
@@ -1473,9 +1458,6 @@ class AppApi:
                 "gemini_model": self.values["gemini_model"],
                 "gemini_voice": self.values["gemini_voice"],
                 "language_hint": self.values["language_hint"],
-                "ring_timeout_s": self.values["ring_timeout_s"],
-                "max_duration_s": self.values["max_duration_s"],
-                "default_result_fields": self.values["default_result_fields"],
                 "iroh_relays": [_relay_host(url) for url in self.values.get("iroh_relays") or []],
             },
             "phone": device.status() if hasattr(device, "status") else {},
