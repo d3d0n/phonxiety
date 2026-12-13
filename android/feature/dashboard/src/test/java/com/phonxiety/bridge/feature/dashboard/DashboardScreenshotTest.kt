@@ -277,9 +277,10 @@ class DashboardScreenshotTest {
     @Test
     fun theTransportIsSpelledTheSameWayEverywhere() {
         setScreen()
-        // The project and the library style it lowercase, like a stylized proper noun.
-        composeRule.onNodeWithText("iroh").assertExists()
-        composeRule.onNodeWithText("Iroh").assertDoesNotExist()
+        // The project and the library style it lowercase, like a stylized proper noun. The
+        // transport is a fact of the status header's second line.
+        composeRule.onNode(hasText("iroh", substring = true)).assertExists()
+        composeRule.onNode(hasText("Iroh", substring = true)).assertDoesNotExist()
     }
 
     @Test
@@ -307,14 +308,14 @@ class DashboardScreenshotTest {
 
     @Test
     fun bitrateIsConvertedToKilobits() {
-        // The engine publishes bits per second; the tile reads 32 kbit/s, never 32000 kHz.
+        // The engine publishes bits per second; the row reads 32 kbit/s, never 32000 kHz.
         setScreen(bridge = DashboardSamples.direct)
         composeRule.onNodeWithText("32\u00A0kbit/s").assertExists()
         composeRule.onNodeWithText("32000", substring = true).assertDoesNotExist()
     }
 
     @Test
-    fun aCallInProgressShowsItsPhaseInTheHeader() {
+    fun aCallInProgressShowsItsPhaseOnTheCall() {
         setScreen(bridge = DashboardSamples.relayInCall)
         composeRule.onNodeWithText("Live").assertExists()
     }
@@ -322,24 +323,26 @@ class DashboardScreenshotTest {
     @Test
     fun noAudioStreamShowsNoFabricatedZeros() {
         setScreen(bridge = DashboardSamples.direct.copy(audio = AudioState()))
-        composeRule.onNodeWithText("No audio stream. It starts with a call.").assertExists()
+        // With no stream there is nothing to measure, so the Audio section is not drawn at all.
+        composeRule.onNodeWithText("Audio").assertDoesNotExist()
+        composeRule.onNodeWithText("Bitrate").assertDoesNotExist()
         composeRule.onNodeWithText("Playback drops").assertDoesNotExist()
     }
 
     @Test
     fun theCallCardCountsFromTheConnectNotTheRing() {
         setScreen(bridge = DashboardSamples.relayInCall)
-        // 74 s of ring is not the call: the tile is the 40 s since the answer, like the system chip.
+        // 74 s of ring is not the call: the row is the 40 s since the answer, like the system chip.
         composeRule.onNodeWithText("Duration", ignoreCase = true).assertExists()
         composeRule.onNodeWithText("00:40").assertExists()
-        // 74 s would read as 01:14, so the ring is never shown as this tile's duration.
+        // 74 s would read as 01:14, so the ring is never shown as this row's duration.
         composeRule.onNodeWithText("01:14").assertDoesNotExist()
     }
 
     @Test
     fun theRingIsDialingAndNotADuration() {
         setScreen(bridge = DashboardSamples.dialing)
-        // The header pill and the tile both name the phase; neither calls the ring a duration.
+        // The pill and the timing row both name the phase; neither calls the ring a duration.
         composeRule.onAllNodesWithText("Dialing", ignoreCase = true).assertCountEquals(2)
         composeRule.onNodeWithText("00:09").assertExists()
         composeRule.onNodeWithText("Duration", ignoreCase = true).assertDoesNotExist()
@@ -353,13 +356,14 @@ class DashboardScreenshotTest {
             phase = CallPhase.ENDED,
             endedAtEpochMs = DashboardSamples.now - 10_000
         )
-        // Five minutes later the tile still reads the 30 s the conversation lasted.
+        // Five minutes later the row still reads the 30 s the conversation lasted.
         setScreen(
             bridge = DashboardSamples.relayInCall.copy(call = ended),
             nowEpochMs = DashboardSamples.now + 5 * 60_000
         )
         composeRule.onNodeWithText("Ended").assertExists()
-        composeRule.onNodeWithText("Duration", ignoreCase = true).assertExists()
+        // An ended call is a plain row for review: it no longer offers to open the live call.
+        composeRule.onNodeWithText("Open live call").assertDoesNotExist()
         composeRule.onNodeWithText("00:30").assertExists()
         composeRule.onNodeWithText("05:30").assertDoesNotExist()
     }
@@ -405,7 +409,7 @@ class DashboardScreenshotTest {
     }
 
     @Test
-    fun theHeaderStatusLabelChangesInPlace() {
+    fun theCallPhaseLabelChangesInPlace() {
         val bridge = mutableStateOf(DashboardSamples.dialing)
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
@@ -426,14 +430,14 @@ class DashboardScreenshotTest {
             }
         }
         composeRule.mainClock.advanceTimeByFrame()
-        // While dialing, the header pill and the Call card's timing tile both read "Dialing".
+        // While dialing, the call's phase pill and its timing row both read "Dialing".
         composeRule.onAllNodesWithText("Dialing").assertCountEquals(2)
         composeRule.onAllNodesWithText("Live").assertCountEquals(0)
 
         bridge.value = DashboardSamples.relayInCall
         shadowOf(Looper.getMainLooper()).idle()
         composeRule.mainClock.advanceTimeBy(40)
-        // The tile has moved on to the duration; the one "Dialing" left is the header's old label.
+        // The row has moved on to the duration; the one "Dialing" left is the pill's old label.
         composeRule.onAllNodesWithText("Dialing").assertCountEquals(1)
         composeRule.onAllNodesWithText("Live").assertCountEquals(1)
 

@@ -2,9 +2,11 @@ package com.phonxiety.bridge.feature.updates
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.phonxiety.bridge.data.updates.CompatibilityNote
 import com.phonxiety.bridge.data.updates.InstallFailure
 import com.phonxiety.bridge.data.updates.ModuleInstallFailure
 import com.phonxiety.bridge.data.updates.RollbackFailure
+import com.phonxiety.bridge.data.updates.UpdateRowState
 import com.phonxiety.bridge.data.updates.UpdateStatus
 import com.phonxiety.bridge.data.updates.UpdateTarget
 import com.phonxiety.bridge.designsystem.component.StatusTone
@@ -19,21 +21,79 @@ internal fun UpdateTarget.title(): String = stringResource(
     }
 )
 
+/** The one word at a component row's end. Only [UP_TO_DATE] is the normal state. */
+internal enum class RowCondition { UP_TO_DATE, UPDATE_AVAILABLE, NOT_INSTALLED, DISABLED, INCOMPATIBLE, REBOOT_NEEDED, UNKNOWN }
+
+/**
+ * What a row needs most: an incompatibility outranks a pending reboot, which outranks a missing or
+ * disabled module, which outranks a plain update. [moduleDisabled] and [rebootPending] only ever
+ * apply to the module row.
+ */
+internal fun rowCondition(
+    row: UpdateRowState,
+    moduleDisabled: Boolean = false,
+    rebootPending: Boolean = false
+): RowCondition = when {
+    row.status == UpdateStatus.INCOMPATIBLE -> RowCondition.INCOMPATIBLE
+    rebootPending -> RowCondition.REBOOT_NEEDED
+    CompatibilityNote.ModuleNotInstalled in row.notes -> RowCondition.NOT_INSTALLED
+    moduleDisabled -> RowCondition.DISABLED
+    row.status == UpdateStatus.UPDATE_AVAILABLE -> RowCondition.UPDATE_AVAILABLE
+    row.status == UpdateStatus.UNKNOWN -> RowCondition.UNKNOWN
+    else -> RowCondition.UP_TO_DATE
+}
+
 @Composable
-internal fun UpdateStatus.label(): String = stringResource(
+internal fun RowCondition.label(): String = stringResource(
     when (this) {
-        UpdateStatus.UP_TO_DATE -> R.string.updates_status_up_to_date
-        UpdateStatus.UPDATE_AVAILABLE -> R.string.updates_status_update_available
-        UpdateStatus.INCOMPATIBLE -> R.string.updates_status_incompatible
-        UpdateStatus.UNKNOWN -> R.string.updates_status_unknown
+        RowCondition.UP_TO_DATE -> R.string.updates_status_up_to_date
+        RowCondition.UPDATE_AVAILABLE -> R.string.updates_status_update_available
+        RowCondition.NOT_INSTALLED -> R.string.updates_status_not_installed
+        RowCondition.DISABLED -> R.string.updates_module_disabled
+        RowCondition.INCOMPATIBLE -> R.string.updates_status_incompatible
+        RowCondition.REBOOT_NEEDED -> R.string.updates_status_reboot_needed
+        RowCondition.UNKNOWN -> R.string.updates_status_unknown
     }
 )
 
-internal fun UpdateStatus.tone(): StatusTone = when (this) {
-    UpdateStatus.UP_TO_DATE -> StatusTone.POSITIVE
-    UpdateStatus.UPDATE_AVAILABLE -> StatusTone.WARNING
-    UpdateStatus.INCOMPATIBLE -> StatusTone.NEGATIVE
-    UpdateStatus.UNKNOWN -> StatusTone.NEUTRAL
+/** The tone of a state that needs attention; null for the normal state, which is quiet text. */
+internal fun RowCondition.tone(): StatusTone? = when (this) {
+    RowCondition.UP_TO_DATE -> null
+
+    RowCondition.UPDATE_AVAILABLE, RowCondition.NOT_INSTALLED, RowCondition.DISABLED, RowCondition.REBOOT_NEEDED ->
+        StatusTone.WARNING
+
+    RowCondition.INCOMPATIBLE -> StatusTone.NEGATIVE
+
+    RowCondition.UNKNOWN -> StatusTone.NEUTRAL
+}
+
+/**
+ * A component's versions as one line: the installed version alone when nothing changes, the change
+ * as "0.3.0 → 0.4.0" when one is offered or refused, and for the daemon the minimum this release
+ * needs, because the phone never installs it.
+ */
+@Composable
+internal fun UpdateRowState.versionLine(): String {
+    val installed = installedVersion
+    val available = availableVersion
+    return when {
+        target == UpdateTarget.DAEMON -> when {
+            available == null -> installed ?: stringResource(R.string.updates_none)
+            installed == null -> stringResource(R.string.updates_version_daemon_unknown, available)
+            else -> stringResource(R.string.updates_version_daemon, installed, available)
+        }
+
+        installed == null -> available?.let { stringResource(R.string.updates_version_available, it) }
+            ?: stringResource(R.string.updates_none)
+
+        available == null || available == installed -> installed
+
+        status == UpdateStatus.UPDATE_AVAILABLE || status == UpdateStatus.INCOMPATIBLE ->
+            stringResource(R.string.updates_version_change, installed, available)
+
+        else -> stringResource(R.string.updates_version_installed_latest, installed, available)
+    }
 }
 
 @Composable

@@ -3,7 +3,9 @@ package com.phonxiety.bridge.feature.calls
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import com.phonxiety.bridge.designsystem.LocalStatusColors
 import com.phonxiety.bridge.designsystem.UiText
 import com.phonxiety.bridge.model.FailureKind
 
@@ -36,7 +38,21 @@ internal fun outcomeLabel(outcome: String?): String? = when (outcome?.lowercase(
     "disconnected" -> stringResource(R.string.calls_outcome_disconnected)
     "cancelled", "canceled" -> stringResource(R.string.calls_outcome_canceled)
     "failed" -> stringResource(R.string.calls_outcome_failed)
+    "not_started" -> stringResource(R.string.calls_outcome_not_started)
     else -> humanize(outcome)
+}
+
+/**
+ * The colour of an outcome word, only when the call failed to reach anyone: a ring that went
+ * unanswered is a warning, a call that broke or never started is an error. A normal outcome stays
+ * in the text colour around it, so this returns null. The key may be the outcome or, when there is
+ * none, the call's state.
+ */
+@Composable
+internal fun failureColor(outcome: String?): Color? = when (outcome?.lowercase()) {
+    "no_answer", "busy", "declined" -> LocalStatusColors.current.warning.content
+    "disconnected", "cancelled", "canceled", "failed", "not_started" -> LocalStatusColors.current.negative.content
+    else -> null
 }
 
 /** The call phase in words; "active" is the live phase and reads "In progress". */
@@ -76,15 +92,15 @@ internal fun causeLabel(cause: String?): String = when (cause?.uppercase()) {
 }
 
 /**
- * The recording card's subtitle follows the download: it reports the transfer while it runs and
- * claims the file on this phone only once one is here. While only the bridge has the file, the
- * download button speaks for itself.
+ * The recording player's caption follows the download: it says the play button fetches the file
+ * while only the bridge has it, reports the transfer while it runs, and claims the file on this
+ * phone only once one is here.
  */
 @StringRes
-internal fun recordingSubtitle(audio: CallAudioUiState): Int? = when {
+internal fun recordingSubtitle(audio: CallAudioUiState): Int = when {
     audio.filePath != null -> R.string.call_detail_recording_subtitle_saved
     audio.downloading -> R.string.call_detail_recording_downloading
-    else -> null
+    else -> R.string.call_detail_recording_remote
 }
 
 /** A mark's kind in words; the stored key stays "follow-up". */

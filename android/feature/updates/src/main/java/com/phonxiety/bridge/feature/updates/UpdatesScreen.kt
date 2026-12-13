@@ -3,18 +3,23 @@ package com.phonxiety.bridge.feature.updates
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,8 +32,6 @@ import com.phonxiety.bridge.designsystem.component.EmptyState
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.LoadingState
 import com.phonxiety.bridge.designsystem.component.ScreenScaffold
-import com.phonxiety.bridge.designsystem.component.StatusPill
-import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.model.FailureKind
 
 /** The Updates entry point; the app host only supplies navigation. */
@@ -59,10 +62,12 @@ fun UpdatesRoute(
 }
 
 /**
- * App, Module and Daemon rows: installed against available, the compatibility verdict and exactly
- * one action per row. The daemon is not installed from the phone, so its row explains what to run
- * on the computer instead of pretending to have a button. While a call runs, every action that
- * would end it is disabled and says why; the view model refuses the same actions again.
+ * The pending install, if this phone can run one now, as the screen's one block with its one
+ * filled button; App, Module and Daemon otherwise as one quiet row each, their versions and their
+ * state; compatibility only when something cannot take the release. The daemon is not installed
+ * from the phone, so its row explains what to run on the computer instead of pretending to have a
+ * button. While a call runs, every action that would end it is disabled and says why; the view
+ * model refuses the same actions again.
  *
  * An install replaces the running app or reboots the phone, so tapping its action asks first: the
  * pending target lives in the view model's state, not in this screen, and survives a recreation.
@@ -96,12 +101,12 @@ fun UpdatesScreen(
                     .padding(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // The app bar holds only the title: a status pill there squeezes the title into a
-                // column of single letters once the font scale doubles. A re-check keeps the last
-                // result on screen, so this pill is the only sign that it runs; the first check has
-                // its own loading text, and a failed check its error card.
+                // The app bar holds only the title: a status there squeezes the title into a column
+                // of single letters once the font scale doubles. A re-check keeps the last result on
+                // screen, so this line is the only sign that it runs; the first check has its own
+                // loading text, and a failed check its error card.
                 if (state.loading && state.check != null) {
-                    StatusPill(stringResource(R.string.updates_status_checking), StatusTone.NEUTRAL, pulse = true)
+                    RecheckIndicator()
                 }
                 if (state.callActive) {
                     Text(
@@ -117,38 +122,13 @@ fun UpdatesScreen(
 
                     check?.error != null -> CheckErrorCard(check, onRefresh, onOpenDoctor)
 
-                    verdict != null -> {
-                        CompatibilityCard(verdict)
-                        RowCard(
-                            row = verdict.app,
-                            action = {
-                                AppAction(
-                                    row = verdict.app,
-                                    install = state.appInstall,
-                                    callActive = state.callActive,
-                                    onInstall = onInstallApp,
-                                    onDismiss = onDismiss
-                                )
-                            }
-                        )
-                        RowCard(
-                            row = verdict.module,
-                            extraRows = moduleExtraRows(check),
-                            action = {
-                                ModuleAction(
-                                    row = verdict.module,
-                                    install = state.moduleInstall,
-                                    callActive = state.callActive,
-                                    onInstall = onInstallModule,
-                                    onDismiss = onDismiss
-                                )
-                            }
-                        )
-                        DaemonCard(verdict.daemon)
-                        TextButton(onClick = onRefresh) {
-                            Text(stringResource(R.string.updates_check_again))
-                        }
-                    }
+                    verdict != null -> UpdateComponents(
+                        state = state,
+                        verdict = verdict,
+                        onInstallApp = onInstallApp,
+                        onInstallModule = onInstallModule,
+                        onDismiss = onDismiss
+                    )
 
                     else -> EmptyState(
                         title = stringResource(R.string.updates_empty_title),
@@ -172,6 +152,12 @@ fun UpdatesScreen(
                     onDismiss = onDismiss,
                     onDismissRecovery = onDismissRollbackRecovery
                 )
+                // The error card and the empty state carry their own re-check.
+                if (check?.error == null && verdict != null) {
+                    TextButton(onClick = onRefresh) {
+                        Text(stringResource(R.string.updates_check_again))
+                    }
+                }
             }
         }
         state.updateConfirmation?.let { target ->
@@ -191,6 +177,27 @@ fun UpdatesScreen(
                 onDismiss = onDismissRollback
             )
         }
+    }
+}
+
+/** A re-check in progress: a small spinner and the word, read as one. */
+@Composable
+private fun RecheckIndicator() {
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier
+                .padding(end = 8.dp)
+                .size(16.dp),
+            strokeWidth = 2.dp
+        )
+        Text(
+            text = stringResource(R.string.updates_status_checking),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

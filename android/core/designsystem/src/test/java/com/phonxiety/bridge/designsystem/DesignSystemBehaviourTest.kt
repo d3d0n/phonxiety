@@ -19,8 +19,6 @@ import androidx.compose.ui.test.performClick
 import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.EmptyState
 import com.phonxiety.bridge.designsystem.component.ErrorCard
-import com.phonxiety.bridge.designsystem.component.LinkPath
-import com.phonxiety.bridge.designsystem.component.LinkPathPill
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.ScreenScaffold
 import com.phonxiety.bridge.designsystem.component.ToggleRow
@@ -67,18 +65,6 @@ class DesignSystemBehaviourTest {
             assertFalse(checked)
             assertEquals(1, changes)
         }
-    }
-
-    @Test
-    fun anUnmeasuredPathReadsUnknownAndAnnouncesNoColour() {
-        composeRule.setContent {
-            PhonxietyTheme(dynamicColor = false) {
-                LinkPathPill(LinkPath.UNKNOWN)
-            }
-        }
-        composeRule.onNodeWithText("Unknown").assertTextEquals("Unknown")
-        composeRule.onNodeWithText("Unknown")
-            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
     }
 
     @Test

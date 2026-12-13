@@ -1,11 +1,11 @@
 package com.phonxiety.bridge.feature.calls
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -41,6 +43,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,11 +52,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -72,7 +78,6 @@ import com.phonxiety.bridge.designsystem.component.LoadingState
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.designsystem.farEndLabel
-import com.phonxiety.bridge.designsystem.formatElapsedTime
 import com.phonxiety.bridge.designsystem.formatPhoneNumber
 import com.phonxiety.bridge.model.CallSummary
 import java.text.DateFormat
@@ -140,7 +145,7 @@ fun CallsScreen(
                     .semantics { heading() }
             )
             SearchField(query = state.filter.query, onQueryChange = onQueryChange)
-            FilterRows(
+            FilterRow(
                 state = state,
                 onOutcomeChange = onOutcomeChange,
                 onFarEndChange = onFarEndChange,
@@ -251,25 +256,26 @@ internal fun dismissSearch(focusManager: FocusManager, keyboard: SoftwareKeyboar
 }
 
 /**
- * Two rows of filters, each named: the call's outcome, and what answered at the far end. The chip
- * label is the word a person reads; the stored value stays the daemon's key.
+ * One scrolling row of filters: the call's outcome, a thin rule, then what answered at the far end.
+ * The chip label is the word a person reads; the stored value stays the daemon's key. The row
+ * scrolls instead of wrapping, so the list keeps its height whatever the font scale. Clear
+ * filters sits after the scroller, outside it, so appearing never shifts a chip.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FilterRows(
+private fun FilterRow(
     state: CallsUiState,
     onOutcomeChange: (String?) -> Unit,
     onFarEndChange: (String?) -> Unit,
     onClearFilters: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        // Chips wrap instead of scrolling: a label cut at the edge reads as a broken control.
-        FlowRow(
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
             FilterChip(
                 selected = state.filter.outcome == null,
@@ -286,25 +292,8 @@ private fun FilterRows(
                     leadingIcon = { SelectedCheck(selected) }
                 )
             }
-            // A loaded list with nothing matching shows the same action in its empty state: one button,
-            // one word. Before the list has loaded (or after a failed refresh) only this row offers it.
-            if (state.filtered && (!state.loaded || state.calls.isNotEmpty())) {
-                TextButton(onClick = onClearFilters) { Text(stringResource(R.string.calls_filter_clear)) }
-            }
-        }
-        if (state.farEnds.isNotEmpty()) {
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.calls_filter_reached),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            if (state.farEnds.isNotEmpty()) {
+                VerticalDivider(modifier = Modifier.height(24.dp))
                 state.farEnds.forEach { farEnd ->
                     val selected = state.filter.farEnd == farEnd
                     FilterChip(
@@ -314,6 +303,14 @@ private fun FilterRows(
                         leadingIcon = { SelectedCheck(selected) }
                     )
                 }
+            }
+        }
+        // A loaded list with nothing matching shows the same action in its empty state: one button,
+        // one word. Before the list has loaded (or after a failed refresh) only this row offers it,
+        // on its own line under the chips so no chip moves and it is on screen without scrolling.
+        if (state.filtered && (!state.loaded || state.calls.isNotEmpty())) {
+            TextButton(onClick = onClearFilters, modifier = Modifier.padding(horizontal = 4.dp)) {
+                Text(stringResource(R.string.calls_filter_clear))
             }
         }
     }
@@ -403,97 +400,84 @@ private fun CallsList(
     }
 }
 
+/**
+ * Two lines, three facts: the number with when it happened, then what became of the call and what
+ * it was about. A recording is a glyph at the end, and only a live call carries a pill.
+ */
 @Composable
 private fun CallRow(call: CallSummary, onClick: () -> Unit) {
-    // At 200 % text a pill beside the number leaves it three groups a line; the pill moves under
-    // the text instead of squeezing it.
+    // At 200 % text the moment beside the number leaves it three groups a line, so it moves under.
     val stacked = LocalDensity.current.fontScale >= STACKED_AT_FONT_SCALE
+    val variant = MaterialTheme.colorScheme.onSurfaceVariant
+    val number = call.destination?.let(::formatPhoneNumber) ?: stringResource(R.string.calls_unknown_number)
+    val numberStyle = LocalPhonxietyType.current.code(MaterialTheme.typography.titleMedium)
+    val moment = call.createdAt?.let(::formatListMoment)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 64.dp)
             .clickable(
                 onClickLabel = stringResource(R.string.calls_open_call),
                 role = Role.Button,
                 onClick = onClick
             )
-            .padding(vertical = 12.dp)
+            .padding(vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
     ) {
         if (stacked) {
-            CallText(call)
-            Spacer(Modifier.height(6.dp))
-            CallStatusPill(call)
+            Text(text = number, style = numberStyle)
+            moment?.let { Text(text = it, style = MaterialTheme.typography.bodySmall, color = variant) }
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                CallText(call, Modifier.weight(1f))
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(text = number, style = numberStyle, modifier = Modifier.weight(1f))
+                moment?.let {
+                    Spacer(Modifier.width(8.dp))
+                    Text(text = it, style = MaterialTheme.typography.bodySmall, color = variant)
+                }
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (call.live) {
+                StatusPill(
+                    label = stringResource(R.string.calls_live),
+                    tone = StatusTone.ACCENT,
+                    pulse = true
+                )
+            } else {
+                Text(
+                    text = outcomeLabel(call.callOutcome)
+                        ?: stateLabel(call.state)
+                        ?: stringResource(R.string.calls_status_unknown),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = failureColor(call.callOutcome ?: call.state) ?: variant
+                )
+            }
+            Text(
+                text = " · ",
+                style = MaterialTheme.typography.bodyMedium,
+                color = variant
+            )
+            Text(
+                text = call.summary ?: call.goal ?: stringResource(R.string.calls_no_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = variant,
+                maxLines = 1,
+                // A preview that stops mid-word looks broken; the ellipsis says the rest is one tap
+                // away on the call's own screen.
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (call.hasRecording) {
                 Spacer(Modifier.width(8.dp))
-                CallStatusPill(call)
+                Icon(
+                    imageVector = RecordingGlyph,
+                    contentDescription = stringResource(R.string.calls_recording_available),
+                    tint = variant,
+                    modifier = Modifier.size(16.dp)
+                )
             }
         }
     }
-}
-
-@Composable
-private fun CallText(call: CallSummary, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(
-            text = call.destination?.let(::formatPhoneNumber) ?: stringResource(R.string.calls_unknown_number),
-            style = LocalPhonxietyType.current.code(MaterialTheme.typography.titleMedium)
-        )
-        call.farEnd?.takeIf { it.isNotBlank() }?.let { farEnd ->
-            Text(
-                text = farEndLabel(farEnd),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Text(
-            text = call.summary ?: call.goal ?: stringResource(R.string.calls_no_summary),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            // A preview that stops mid-word looks broken; the ellipsis says the rest is one tap
-            // away on the call's own screen.
-            overflow = TextOverflow.Ellipsis
-        )
-        val marks = call.marks
-        Text(
-            text = listOfNotNull(
-                call.createdAt?.let(::formatDate),
-                call.durationSeconds?.let { formatElapsedTime(it.toLong()) },
-                marks.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.calls_marks, it, it) },
-                stringResource(R.string.calls_recording_available).takeIf { call.hasRecording }
-            ).joinToString(" · "),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-/** One pill per row: the live phase, or what the call's record says it became. */
-@Composable
-private fun CallStatusPill(call: CallSummary) {
-    if (call.live) {
-        StatusPill(
-            label = stringResource(R.string.calls_live),
-            tone = StatusTone.ACCENT,
-            pulse = true
-        )
-        return
-    }
-    val label = outcomeLabel(call.callOutcome)
-        ?: stateLabel(call.state)
-        ?: stringResource(R.string.calls_status_unknown)
-    StatusPill(label = label, tone = outcomeTone(call.callOutcome))
-}
-
-internal fun outcomeTone(outcome: String?): StatusTone = when (outcome) {
-    "answered" -> StatusTone.POSITIVE
-    "no_answer", "busy", "declined" -> StatusTone.WARNING
-    "cancelled", "canceled", "disconnected", "failed" -> StatusTone.NEGATIVE
-    else -> StatusTone.NEUTRAL
 }
 
 internal fun formatDate(epochSeconds: Double): String {
@@ -501,5 +485,34 @@ internal fun formatDate(epochSeconds: Double): String {
     return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(millis))
 }
 
-/** Above this font scale a pill beside a row's text would squeeze it, so the pill moves under. */
+/** A list row's moment: the time for a call made today, the date for an older one. */
+internal fun formatListMoment(epochSeconds: Double): String {
+    val millis = (epochSeconds * 1000).toLong()
+    val format = if (DateUtils.isToday(millis)) {
+        DateFormat.getTimeInstance(DateFormat.SHORT)
+    } else {
+        DateFormat.getDateInstance(DateFormat.MEDIUM)
+    }
+    return format.format(Date(millis))
+}
+
+/** Material's microphone glyph: the core icon set has none. */
+private val RecordingGlyph: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "Recording",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = addPathNodes(
+            "M12,14c1.66,0 2.99,-1.34 2.99,-3L15,5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3z" +
+                "M17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11L5,11c0,3.41 2.72,6.23 6,6.72L11,21h2v-3.28" +
+                "c3.28,-0.48 6,-3.3 6,-6.72h-1.7z"
+        ),
+        fill = SolidColor(Color.Black)
+    ).build()
+}
+
+/** Above this font scale the moment beside a row's number would squeeze it, so it moves under. */
 private const val STACKED_AT_FONT_SCALE = 1.5f

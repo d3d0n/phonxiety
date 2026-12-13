@@ -3,8 +3,6 @@
     <!-- The setup wizard. One concept, one word: "metamodule" is the overlay a root manager loads
          modules through, and "the module" always means Phonxiety's own module. -->
 
-    <string name="onboarding_title">Set up Phonxiety</string>
-    <string name="onboarding_intro">Grant root once, reboot when asked, then pair with your computer.</string>
     <string name="onboarding_privacy_footer">Call audio goes between this phone and your computer.</string>
 
     <!-- The six-step plan, collapsed to one line by default. -->
@@ -28,7 +26,7 @@
     <string name="onboarding_step_failed">Failed</string>
     <string name="onboarding_step_two_managers">Two root managers</string>
 
-    <!-- Card titles. -->
+    <!-- Step titles. -->
     <string name="onboarding_card_checking">Checking this phone</string>
     <string name="onboarding_card_no_root">No root on this phone</string>
     <string name="onboarding_card_root_denied">Root is not granted yet</string>
@@ -37,7 +35,6 @@
     <string name="onboarding_card_ready_to_update">Ready to update</string>
     <string name="onboarding_card_installing">Install in progress</string>
     <string name="onboarding_card_install_failed">The install stopped</string>
-    <string name="onboarding_card_reboot_pending">Reboot needed</string>
     <string name="onboarding_card_verify">Checking after the reboot</string>
     <string name="onboarding_card_needs_runtime">Permissions to grant</string>
     <string name="onboarding_card_needs_pairing">Pair with your computer</string>
@@ -47,9 +44,9 @@
     <string name="onboarding_card_indeterminate">The check did not finish</string>
     <string name="onboarding_card_conflict">Two root managers</string>
 
-    <!-- Status pills. Every pill reads as a state, never as an action. -->
-    <string name="onboarding_pill_failed">Failed</string>
-    <string name="onboarding_pill_verified">Verified</string>
+    <!-- The verdict of the checks after the reboot. It reads as a state, never as an action. -->
+    <string name="onboarding_verdict_failed">Failed</string>
+    <string name="onboarding_verdict_verified">Verified</string>
 
     <!-- Checking. -->
     <string name="onboarding_checking_body">Reading root access, the module and the permissions.</string>
@@ -91,6 +88,7 @@
     <!-- Installing. -->
     <string name="onboarding_installing_module">Installing Phonxiety</string>
     <string name="onboarding_installing_journal">The install is saved on disk, so a reboot or a restart resumes here.</string>
+    <string name="onboarding_installing_metamodule_body">The phone downloads meta-overlayfs, checks its SHA-256 and installs it.</string>
     <string name="onboarding_downloading_metamodule">Downloading meta-overlayfs</string>
     <string name="onboarding_installing_metamodule">Installing the metamodule</string>
     <string name="onboarding_download_size">%1$s of %2$s</string>
@@ -104,8 +102,8 @@
     <string name="onboarding_failed_metamodule_message">The metamodule download or install stopped. The root manager\'s output is below; retrying checks the archive again.</string>
 
     <!-- Reboot. -->
-    <string name="onboarding_reboot_metamodule_title">The metamodule activates on the next boot.</string>
-    <string name="onboarding_reboot_module_title">One reboot, and the module is active.</string>
+    <string name="onboarding_reboot_metamodule_title">The metamodule activates on the next boot</string>
+    <string name="onboarding_reboot_module_title">One reboot, and the module is active</string>
     <string name="onboarding_reboot_metamodule_body">Phonxiety is installed after the overlay is mounted, so this boot comes first. After the reboot, open Phonxiety; setup continues where it stopped.</string>
     <string name="onboarding_reboot_module_body">The privileged grants and the system app appear only after the reboot. After the reboot, open Phonxiety; setup continues where it stopped.</string>
     <string name="onboarding_reboot_why">Why</string>
@@ -119,7 +117,8 @@
 
     <!-- Verify. -->
     <string name="onboarding_verify_body">Checking the module, the overlay and the privileged grants.</string>
-    <string name="onboarding_verify_failed_note">The Doctor walks through each fix.</string>
+    <string name="onboarding_verify_passed_body">The module, the overlay and the privileged grants are in place.</string>
+    <string name="onboarding_verify_failed_body">A check did not pass. The Doctor walks through each fix.</string>
     <string name="onboarding_check_passed">Passed</string>
     <string name="onboarding_check_failed">Failed</string>
     <string name="onboarding_check_not_checked">Not checked</string>
@@ -137,7 +136,9 @@
     <string name="onboarding_check_privileged_grants">Privileged grants</string>
 
     <!-- Runtime permissions. -->
+    <string name="onboarding_runtime_explanation">Android asks for each one in its own dialog, so you can allow or skip it.</string>
     <string name="onboarding_runtime_body">If you skip one, the dashboard keeps showing it.</string>
+    <string name="onboarding_permission_granted">Granted</string>
     <string name="onboarding_runtime_note">Background use keeps the link alive while the screen is off.</string>
     <string name="onboarding_permission_microphone">Microphone</string>
     <string name="onboarding_permission_calls">Phone calls</string>
@@ -175,7 +176,7 @@
     <string name="onboarding_link_test_body">Connecting to the computer can take up to 30 s. The link test itself can then take 25 s more.</string>
 
     <!-- Ready. -->
-    <string name="onboarding_ready_title">The bridge is running</string>
+    <string name="onboarding_ready_body">The bridge is running.</string>
 
     <!-- Doctor. -->
     <string name="onboarding_doctor_verify_failed">A check after the reboot failed</string>
@@ -216,6 +217,7 @@
     <string name="onboarding_action_grant_permissions">Grant permissions</string>
     <string name="onboarding_action_scan">Scan QR code</string>
     <string name="onboarding_action_open_dashboard">Open dashboard</string>
+    <string name="onboarding_action_allow">Allow</string>
     <string name="onboarding_action_later">Later</string>
     <string name="onboarding_action_install_later">Install later</string>
     <string name="onboarding_action_allow_background">Allow background use</string>

@@ -316,7 +316,8 @@ class UpdatesScreenBehaviourTest {
         render(UpdatesSamples.incompatible())
 
         val sentence = "This release needs Android 14 (API 34). This phone runs Android 13 (API 33)."
-        composeRule.onAllNodesWithText(sentence).assertCountEquals(1)
+        // The error at the top carries every blocked component's notes; the rows repeat none.
+        composeRule.onAllNodesWithText(sentence, substring = true).assertCountEquals(1)
     }
 
     @Test
@@ -353,7 +354,8 @@ class UpdatesScreenBehaviourTest {
     fun aMissingGrantOnTheSameModuleVersionIsAnInstallNotUpToDate() {
         render(UpdatesSamples.moduleGrantMissing())
 
-        composeRule.onAllNodesWithText("Update available").assertCountEquals(1)
+        // The module is the install block, so only the app and daemon rows read "Up to date".
+        composeRule.onAllNodesWithText("Up to date").assertCountEquals(2)
         composeRule.onNodeWithText("Install module 0.4.0").performScrollTo().assertIsEnabled()
         composeRule.onNodeWithText("1 new privileged permission in this release. Reboot to apply it.")
             .performScrollTo()

@@ -1,72 +1,36 @@
 package com.phonxiety.bridge.feature.dashboard.cards
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.phonxiety.bridge.designsystem.LocalPhonxietyType
-import com.phonxiety.bridge.designsystem.component.KeyValueRow
+import com.phonxiety.bridge.designsystem.component.ListRow
 import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.feature.dashboard.R
 
+/**
+ * The permissions as one row: all granted, or how many are missing and which, opening Doctor. A
+ * permission this build has no word for keeps its system name.
+ */
 @Composable
-internal fun PermissionCard(missing: List<String>, onOpenSetup: () -> Unit) {
-    val missingPill: (@Composable RowScope.() -> Unit)? =
-        if (missing.isNotEmpty()) {
-            {
-                StatusPill(
-                    label = pluralStringResource(
-                        R.plurals.dashboard_permissions_missing,
-                        missing.size,
-                        missing.size
-                    ),
-                    tone = StatusTone.NEGATIVE
-                )
-            }
-        } else {
-            null
-        }
-    Section(
-        title = stringResource(R.string.dashboard_permissions_title),
-        status = missingPill
-    ) {
+internal fun PermissionSection(missing: List<String>, onOpenDoctor: () -> Unit) {
+    Section(title = stringResource(R.string.dashboard_permissions_title)) {
         if (missing.isEmpty()) {
-            Text(
-                text = stringResource(R.string.dashboard_permissions_all_text),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            ListRow(headline = stringResource(R.string.dashboard_permissions_all_text))
         } else {
-            missing.forEach { permission ->
-                val known = knownPermission(permission)
-                if (known != null) {
-                    KeyValueRow(
-                        label = stringResource(known),
-                        value = stringResource(R.string.dashboard_permission_not_granted)
-                    )
-                } else {
-                    Column {
-                        KeyValueRow(
-                            label = stringResource(R.string.dashboard_permission_other),
-                            value = stringResource(R.string.dashboard_permission_not_granted)
-                        )
-                        Text(
-                            text = permission,
-                            style = LocalPhonxietyType.current.code(MaterialTheme.typography.bodySmall),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+            val names = missing.map { permission ->
+                knownPermission(permission)?.let { stringResource(it) } ?: permission
             }
-            TextButton(onClick = onOpenSetup) {
-                Text(stringResource(R.string.dashboard_fix_in_setup))
-            }
+            ListRow(
+                headline = pluralStringResource(
+                    R.plurals.dashboard_permissions_missing,
+                    missing.size,
+                    missing.size
+                ),
+                supporting = names.joinToString(", "),
+                leading = { ToneDot(tone = StatusTone.NEGATIVE) },
+                onClick = onOpenDoctor
+            )
         }
     }
 }

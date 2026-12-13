@@ -31,14 +31,16 @@ import com.phonxiety.bridge.designsystem.RegisterScrollToTop
 import com.phonxiety.bridge.designsystem.component.EmptyState
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.feature.dashboard.cards.AudioCard
-import com.phonxiety.bridge.feature.dashboard.cards.CallCard
+import com.phonxiety.bridge.feature.dashboard.cards.AudioSection
 import com.phonxiety.bridge.feature.dashboard.cards.DashboardHeader
-import com.phonxiety.bridge.feature.dashboard.cards.DeviceCard
-import com.phonxiety.bridge.feature.dashboard.cards.LinkCard
-import com.phonxiety.bridge.feature.dashboard.cards.PairingCard
-import com.phonxiety.bridge.feature.dashboard.cards.PermissionCard
-import com.phonxiety.bridge.feature.dashboard.cards.isLive
+import com.phonxiety.bridge.feature.dashboard.cards.LastCallSection
+import com.phonxiety.bridge.feature.dashboard.cards.LinkSection
+import com.phonxiety.bridge.feature.dashboard.cards.LinkStatusHeader
+import com.phonxiety.bridge.feature.dashboard.cards.LiveCallPanel
+import com.phonxiety.bridge.feature.dashboard.cards.PairingSection
+import com.phonxiety.bridge.feature.dashboard.cards.PermissionSection
+import com.phonxiety.bridge.feature.dashboard.cards.PhoneSection
+import com.phonxiety.bridge.feature.dashboard.cards.takeIfLive
 import com.phonxiety.bridge.model.AudioState
 import com.phonxiety.bridge.model.BridgeState
 import com.phonxiety.bridge.model.CallPhase
@@ -83,10 +85,12 @@ fun DashboardRoute(
 }
 
 /**
- * Link, call, audio and device cards plus the permissions the bridge is missing. Every "connected"
- * claim on this screen is a measurement from [DashboardUiState.bridge]; nothing here probes.
+ * Home answers one question first: is the phone linked to the computer, and how. The status
+ * header under the logo says it; a call in progress sits right under it as the one surface on the
+ * screen; flat sections of rows follow for the link, the audio stream while there is one, the
+ * phone, the permissions and the pairing. Every "connected" claim on this screen is a measurement
+ * from [DashboardUiState.bridge]; nothing here probes.
  *
- * The call card comes first because it answers "what is happening now".
  * [nowEpochMs] fixes the clock for previews and screenshots; the screen ticks by itself.
  *
  * The unpair question is a value of [state], not of this composition: a rotation re-composes the
@@ -131,10 +135,21 @@ fun DashboardScreen(
                     .fillMaxWidth()
                     .verticalScroll(scrollState)
                     .padding(horizontal = 16.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                DashboardHeader(state.bridge)
-                state.bridge.lastError?.let { error ->
+                val bridge = state.bridge
+                val liveCall = bridge.call.takeIfLive()
+                DashboardHeader()
+                LinkStatusHeader(
+                    link = bridge.link,
+                    paired = state.paired,
+                    nowEpochMs = now,
+                    onRunLinkTest = onRunLinkTest
+                )
+                if (state.paired && liveCall != null) {
+                    LiveCallPanel(liveCall, now, onOpenLiveCall)
+                }
+                bridge.lastError?.let { error ->
                     ErrorCard(
                         title = stringResource(R.string.dashboard_link_error_title),
                         message = error.message,
@@ -154,13 +169,16 @@ fun DashboardScreen(
                         onClick = onOpenSetup
                     )
                 } else {
-                    CallCard(state.bridge.call, now, onOpenLiveCall)
-                    LinkCard(state.bridge.link, now, onRunLinkTest)
-                    AudioCard(state.bridge.audio)
-                    DeviceCard(state.bridge.device, state.simOperator)
-                    PermissionCard(state.bridge.device.missingPermissions, onOpenSetup)
-                    PairingCard(
-                        inCall = state.bridge.call.isLive(),
+                    val endedCall = bridge.call?.takeIf { liveCall == null }
+                    if (endedCall != null) {
+                        LastCallSection(endedCall, now)
+                    }
+                    (bridge.link as? LinkState.Up)?.let { LinkSection(it) }
+                    AudioSection(bridge.audio)
+                    PhoneSection(bridge.device, state.simOperator)
+                    PermissionSection(bridge.device.missingPermissions, onOpenDoctor)
+                    PairingSection(
+                        inCall = liveCall != null,
                         confirming = state.confirmingUnpair,
                         onOpenSetup = onOpenSetup,
                         onRequestUnpair = onRequestUnpair,
@@ -259,7 +277,7 @@ object DashboardSamples {
         ),
         audio = AudioState(
             codec = "opus",
-            // The engine publishes bits per second; the tile converts to kbit/s.
+            // The engine publishes bits per second; the row converts to kbit/s.
             bitrate = 32_000,
             rxLevelDbfs = -21f,
             txLevelDbfs = -18f,
@@ -288,13 +306,13 @@ object DashboardSamples {
             destinationMasked = "+998 ·· 42",
             phase = CallPhase.ACTIVE,
             startedAtEpochMs = now - TimeUnit.SECONDS.toMillis(74),
-            // The answer came 34 s after the ring; the card counts the conversation from here.
+            // The answer came 34 s after the ring; Home counts the conversation from here.
             connectedAtEpochMs = now - TimeUnit.SECONDS.toMillis(40)
         ),
         audio = direct.audio.copy(rxLevelDbfs = -8f, txLevelDbfs = -34f, drops = 43_200)
     )
 
-    /** The ring, before the answer: the card counts it but calls it Dialing, not a duration. */
+    /** The ring, before the answer: Home counts it but calls it Dialing, not a duration. */
     val dialing = relayInCall.copy(
         call = relayInCall.call?.copy(
             phase = CallPhase.DIALING,

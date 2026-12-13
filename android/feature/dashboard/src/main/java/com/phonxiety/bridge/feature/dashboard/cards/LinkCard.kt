@@ -1,6 +1,5 @@
 package com.phonxiety.bridge.feature.dashboard.cards
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
@@ -15,86 +14,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.LocalPhonxietyType
-import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatTone
-import com.phonxiety.bridge.designsystem.formatDuration
 import com.phonxiety.bridge.feature.dashboard.R
 import com.phonxiety.bridge.feature.dashboard.shortEndpoint
 import com.phonxiety.bridge.model.LinkKind
 import com.phonxiety.bridge.model.LinkState
 
+/**
+ * The link's own details below the status header: how often it reconnected and which endpoint it
+ * reached. The path, transport, latency and uptime are already the header's second line.
+ */
 @Composable
-internal fun LinkCard(link: LinkState, nowEpochMs: Long, onRunLinkTest: () -> Unit) {
+internal fun LinkSection(link: LinkState.Up) {
     Section(title = stringResource(R.string.dashboard_link_title)) {
-        when (link) {
-            is LinkState.Up -> {
-                TileRow {
-                    StatTile(
-                        label = stringResource(R.string.dashboard_transport),
-                        value = linkKindLabel(link.kind)
-                    )
-                    StatTile(
-                        label = stringResource(R.string.dashboard_latency_median),
-                        value = link.rttMs?.toString() ?: MISSING_VALUE,
-                        mono = true,
-                        tone = rttTone(link.rttMs),
-                        unit = if (link.rttMs != null) UNIT_MILLISECONDS else null
-                    )
-                    StatTile(
-                        label = stringResource(R.string.dashboard_up_for),
-                        value = formatDuration(secondsBetween(link.sinceEpochMs, nowEpochMs)),
-                        mono = true
-                    )
-                }
-                KeyValueRow(
-                    label = stringResource(R.string.dashboard_reconnects),
-                    value = link.reconnects.toString(),
-                    mono = true
-                )
-                link.address?.let { address ->
-                    KeyValueRow(
-                        label = stringResource(R.string.dashboard_endpoint),
-                        value = shortEndpoint(address),
-                        mono = true,
-                        valueMaxLines = 2
-                    )
-                    EndpointDisclosure(address)
-                }
-            }
-
-            is LinkState.Connecting -> Column {
-                Text(
-                    text = stringResource(
-                        R.string.dashboard_connecting_trying,
-                        linkKindLabel(link.candidate)
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                TextButton(onClick = onRunLinkTest) {
-                    Text(stringResource(R.string.dashboard_link_test))
-                }
-            }
-
-            LinkState.Offline -> Column {
-                Text(
-                    text = stringResource(R.string.dashboard_link_offline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                TextButton(onClick = onRunLinkTest) {
-                    Text(stringResource(R.string.dashboard_link_test))
-                }
-            }
+        ValueRow(
+            label = stringResource(R.string.dashboard_reconnects),
+            value = link.reconnects.toString(),
+            mono = true
+        )
+        link.address?.let { address ->
+            ValueRow(
+                label = stringResource(R.string.dashboard_endpoint),
+                value = shortEndpoint(address),
+                mono = true
+            )
+            EndpointDisclosure(address)
         }
     }
 }
 
 /**
- * The whole endpoint id on request. The card keeps the short form so the row stays a row; a reader
- * who needs the key — to pair, or to compare with the computer — opens it here, selectable and
+ * The whole endpoint id on request. The row keeps the short form so it stays a row; a reader who
+ * needs the key — to pair, or to compare with the computer — opens it here, selectable and
  * wrapped, in the code face.
  */
 @Composable
@@ -115,9 +67,9 @@ internal fun EndpointDisclosure(address: String) {
     }
 }
 
+/** A latency is coloured only when it is not normal: slow from 150 ms, bad past 400 ms. */
 internal fun rttTone(rttMs: Long?): StatTone = when {
-    rttMs == null -> StatTone.NEUTRAL
-    rttMs <= 150 -> StatTone.POSITIVE
+    rttMs == null || rttMs <= 150 -> StatTone.NEUTRAL
     rttMs <= 400 -> StatTone.WARNING
     else -> StatTone.NEGATIVE
 }

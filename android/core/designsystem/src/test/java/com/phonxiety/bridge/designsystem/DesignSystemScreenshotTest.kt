@@ -34,8 +34,6 @@ import com.phonxiety.bridge.designsystem.component.EmptyState
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.LevelMeter
-import com.phonxiety.bridge.designsystem.component.LinkPath
-import com.phonxiety.bridge.designsystem.component.LinkPathPill
 import com.phonxiety.bridge.designsystem.component.LoadingState
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.Section
@@ -158,12 +156,6 @@ data class MatrixCase(val preview: Preview, val variant: Variant) {
 private fun PreviewBody(preview: Preview) {
     when (preview) {
         Preview.PILLS -> {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LinkPathPill(LinkPath.DIRECT)
-                LinkPathPill(LinkPath.RELAY)
-                LinkPathPill(LinkPath.OFFLINE)
-                LinkPathPill(LinkPath.UNKNOWN)
-            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusPill("Connected", StatusTone.POSITIVE)
                 StatusPill("Reconnecting", StatusTone.WARNING)

@@ -1,16 +1,10 @@
 package com.phonxiety.bridge.feature.doctor.cards
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,11 +13,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.asString
+import com.phonxiety.bridge.designsystem.component.ListRow
 import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.doctor.DoctorCallbacks
 import com.phonxiety.bridge.feature.doctor.DoctorUiState
@@ -45,25 +39,10 @@ internal fun GuidedRecoveryCard(state: DoctorUiState, callbacks: DoctorCallbacks
             stringResource(R.string.doctor_recovery_subtitle, provider.doctorTitle())
         }
     ) {
-        RecoveryId.entries.forEach { id ->
-            val page = remember(id, provider) { RecoveryBook.page(id, provider) }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable(role = Role.Button) { callbacks.onOpenRecovery(id) },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = page.title.asString(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f)
-                )
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        Column {
+            RecoveryId.entries.forEach { id ->
+                val page = remember(id, provider) { RecoveryBook.page(id, provider) }
+                ListRow(headline = page.title.asString(), onClick = { callbacks.onOpenRecovery(id) })
             }
         }
     }

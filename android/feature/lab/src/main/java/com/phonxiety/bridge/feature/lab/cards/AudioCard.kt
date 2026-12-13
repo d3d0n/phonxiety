@@ -1,16 +1,14 @@
 package com.phonxiety.bridge.feature.lab.cards
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import com.phonxiety.bridge.designsystem.asString
+import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.Section
@@ -72,7 +70,8 @@ internal fun AudioCard(state: LabUiState, callbacks: LabCallbacks) {
                 onClick = callbacks.onPlayTone,
                 enabled = !state.audio.busy && state.toneSupported != false,
                 busy = state.audio.busy,
-                supportingText = stringResource(R.string.lab_audio_play_supporting, TONE_SECONDS)
+                supportingText = stringResource(R.string.lab_audio_play_supporting, TONE_SECONDS),
+                emphasis = ActionEmphasis.TONAL
             )
         }
         state.audio.note?.let {
@@ -105,7 +104,7 @@ private fun ToneFrequencySlider(audio: AudioUi, onToneHz: (Int) -> Unit) {
     val valueText = stringResource(R.string.lab_audio_hz, numberText(audio.toneHz))
     val lastIndex = TONE_PRESETS_HZ.lastIndex
     val index = TONE_PRESETS_HZ.indexOfFirst { it >= audio.toneHz }.let { if (it < 0) lastIndex else it }
-    NamedSlider(
+    LabeledSlider(
         name = name,
         valueText = valueText,
         value = index.toFloat(),
@@ -123,38 +122,12 @@ private fun ToneFrequencySlider(audio: AudioUi, onToneHz: (Int) -> Unit) {
 private fun ToneLevelSlider(audio: AudioUi, onToneDbfs: (Double) -> Unit) {
     val name = stringResource(R.string.lab_audio_tone_level)
     val valueText = stringResource(R.string.lab_audio_dbfs, numberText(audio.toneDbfs.roundToInt()))
-    NamedSlider(
+    LabeledSlider(
         name = name,
         valueText = valueText,
         value = audio.toneDbfs.toFloat(),
         onValueChange = { raw -> onToneDbfs(((raw / LEVEL_STEP_DB).roundToInt() * LEVEL_STEP_DB).toDouble()) },
         valueRange = -60f..0f,
         steps = 11
-    )
-}
-
-@Composable
-private fun NamedSlider(
-    name: String,
-    valueText: String,
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    valueRange: ClosedFloatingPointRange<Float>,
-    steps: Int
-) {
-    Text(
-        text = "$name · $valueText",
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-    Slider(
-        value = value,
-        onValueChange = onValueChange,
-        valueRange = valueRange,
-        steps = steps,
-        modifier = Modifier.semantics {
-            contentDescription = name
-            stateDescription = valueText
-        }
     )
 }

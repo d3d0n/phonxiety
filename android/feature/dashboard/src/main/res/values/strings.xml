@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The dashboard: link, call, audio, phone, permissions and pairing. Every count is a
-         plural, every unit is joined by a no-break space through the designsystem formatters. -->
+    <!-- Home: the link status, the call, then link, audio, phone, permissions and pairing. Every
+         count is a plural, every unit is joined by a no-break space. -->
 
     <string name="dashboard_phase_dialing">Dialing</string>
     <string name="dashboard_phase_live">Live</string>
     <string name="dashboard_phase_ending">Ending</string>
     <string name="dashboard_phase_ended">Ended</string>
+
+    <string name="dashboard_status_linked">Linked</string>
+    <string name="dashboard_status_connecting">Connecting</string>
+    <string name="dashboard_status_offline">Offline</string>
+    <string name="dashboard_status_not_paired">Not paired</string>
+    <string name="dashboard_path_direct">Direct</string>
+    <string name="dashboard_path_relay">Relay</string>
 
     <string name="dashboard_link_error_title">The link dropped</string>
 
@@ -15,8 +22,6 @@
     <string name="dashboard_set_up_phone">Set up this phone</string>
 
     <string name="dashboard_call_title">Call</string>
-    <string name="dashboard_call_empty">No call is running. The agent\'s calls appear here while they are live.</string>
-    <string name="dashboard_destination">Destination</string>
     <string name="dashboard_duration">Duration</string>
     <string name="dashboard_connected_at">Connected at</string>
     <string name="dashboard_open_live_call">Open live call</string>
@@ -24,7 +29,6 @@
     <string name="dashboard_link_test">Link test</string>
 
     <string name="dashboard_link_title">Link</string>
-    <string name="dashboard_transport">Transport</string>
     <string name="dashboard_latency_median">Latency (median)</string>
     <string name="dashboard_up_for">Up for</string>
     <string name="dashboard_reconnects">Reconnects</string>
@@ -38,7 +42,7 @@
     <string name="dashboard_link_kind_tailscale">Tailscale</string>
 
     <string name="dashboard_audio_title">Audio</string>
-    <string name="dashboard_no_audio_stream">No audio stream. It starts with a call.</string>
+    <string name="dashboard_codec">Codec</string>
     <string name="dashboard_bitrate">Bitrate</string>
     <string name="dashboard_frames_out">Frames out</string>
     <string name="dashboard_playback_drops">Playback drops</string>
@@ -71,15 +75,12 @@
         <item quantity="other">%1$d permissions missing</item>
     </plurals>
     <string name="dashboard_permissions_all_text">Microphone, calls, notifications and the local network are granted.</string>
-    <string name="dashboard_permission_not_granted">Not granted</string>
-    <string name="dashboard_fix_in_setup">Fix in setup</string>
     <string name="dashboard_permission_microphone">Microphone</string>
     <string name="dashboard_permission_calls">Phone calls</string>
     <string name="dashboard_permission_phone_state">Phone state</string>
     <string name="dashboard_permission_audio_settings">Audio settings</string>
     <string name="dashboard_permission_notifications">Notifications</string>
     <string name="dashboard_permission_local_network">Local network</string>
-    <string name="dashboard_permission_other">Another permission</string>
 
     <string name="dashboard_pairing_title">Pairing</string>
     <string name="dashboard_pairing_text">The pairing is stored only on this phone.</string>

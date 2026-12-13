@@ -1,32 +1,36 @@
 package com.phonxiety.bridge.feature.lab.cards
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
+import com.phonxiety.bridge.designsystem.component.STACK_AT_FONT_SCALE
 import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatusPill
+import com.phonxiety.bridge.designsystem.component.StatusLabel
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.designsystem.component.ToggleRow
 import com.phonxiety.bridge.designsystem.formatElapsedTime
@@ -122,7 +126,8 @@ internal fun TestCallCard(state: LabUiState, callbacks: LabCallbacks) {
             onClick = callbacks.onRequestTestCall,
             enabled = call.numberReady && !call.placing,
             busy = call.placing,
-            supportingText = if (call.numberReady) null else stringResource(R.string.lab_test_need_number)
+            supportingText = if (call.numberReady) null else stringResource(R.string.lab_test_need_number),
+            emphasis = ActionEmphasis.TONAL
         )
         call.callId?.let { callId ->
             // What happened reads as a status; the internal id is evidence, selectable and labelled.
@@ -154,23 +159,14 @@ internal fun TestCallCard(state: LabUiState, callbacks: LabCallbacks) {
 /** Ten positions, each a whole second; a drag cannot land between them. */
 @Composable
 private fun TestToneSecondsSlider(seconds: Int, enabled: Boolean, onSeconds: (Int) -> Unit) {
-    val name = stringResource(R.string.lab_test_tone_seconds)
-    val valueText = stringResource(R.string.lab_test_tone_seconds_state, seconds)
-    Text(
-        text = "$name · $valueText",
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-    Slider(
+    LabeledSlider(
+        name = stringResource(R.string.lab_test_tone_seconds),
+        valueText = stringResource(R.string.lab_test_tone_seconds_state, seconds),
         value = seconds.toFloat(),
         onValueChange = { raw -> onSeconds(raw.roundToInt().coerceIn(TONE_SECONDS_MIN, TONE_SECONDS_MAX)) },
         valueRange = TONE_SECONDS_MIN.toFloat()..TONE_SECONDS_MAX.toFloat(),
         steps = TONE_SECONDS_MAX - TONE_SECONDS_MIN - 1,
-        enabled = enabled,
-        modifier = Modifier.semantics {
-            contentDescription = name
-            stateDescription = valueText
-        }
+        enabled = enabled
     )
 }
 
@@ -180,25 +176,19 @@ private fun TestToneSecondsSlider(seconds: Int, enabled: Boolean, onSeconds: (In
  */
 @Composable
 internal fun TestCallResultCard(result: TestCallResultUi, onOpenCall: (String) -> Unit) {
-    // Resolved before the slot: a null slot adds no row and no gap, an empty one still would.
     val outcomeLabel = testOutcomeLabel(result.outcome)
-    Section(
-        title = stringResource(R.string.lab_test_result_title),
-        status = if (outcomeLabel != null) {
-            {
-                StatusPill(
-                    label = outcomeLabel,
-                    tone = if (result.outcome?.lowercase(Locale.US) == "answered") {
-                        StatusTone.POSITIVE
-                    } else {
-                        StatusTone.WARNING
-                    }
-                )
-            }
-        } else {
-            null
+    Section(title = stringResource(R.string.lab_test_result_title)) {
+        // No outcome yet adds no row and no gap: the next row follows the title directly.
+        outcomeLabel?.let { label ->
+            OutcomeRow(
+                outcome = label,
+                tone = if (result.outcome?.lowercase(Locale.US) == "answered") {
+                    StatusTone.POSITIVE
+                } else {
+                    StatusTone.WARNING
+                }
+            )
         }
-    ) {
         result.durationSeconds?.let {
             KeyValueRow(
                 label = stringResource(R.string.lab_test_result_duration),
@@ -248,6 +238,28 @@ internal fun TestCallResultCard(result: TestCallResultUi, onOpenCall: (String) -
             onClick = { onOpenCall(result.callId) },
             emphasis = ActionEmphasis.TONAL
         )
+    }
+}
+
+/**
+ * The outcome as a labelled row, the verdict at the end like every value in the section. From
+ * [STACK_AT_FONT_SCALE] the verdict drops under its label.
+ */
+@Composable
+private fun OutcomeRow(outcome: String, tone: StatusTone) {
+    val label = stringResource(R.string.lab_test_result_outcome)
+    val labelStyle = MaterialTheme.typography.bodyMedium
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    if (LocalDensity.current.fontScale >= STACK_AT_FONT_SCALE) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(text = label, style = labelStyle, color = labelColor)
+            StatusLabel(text = outcome, tone = tone, modifier = Modifier.padding(top = 2.dp))
+        }
+    } else {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(text = label, style = labelStyle, color = labelColor, modifier = Modifier.weight(1f))
+            StatusLabel(text = outcome, tone = tone, modifier = Modifier.padding(start = 16.dp))
+        }
     }
 }
 

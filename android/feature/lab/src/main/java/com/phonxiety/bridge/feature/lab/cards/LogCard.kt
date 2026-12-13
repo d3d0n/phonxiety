@@ -1,9 +1,10 @@
 package com.phonxiety.bridge.feature.lab.cards
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,6 +20,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import com.phonxiety.bridge.PhoneSettings
+import com.phonxiety.bridge.designsystem.component.RadioRow
 import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.lab.LabCallbacks
 import com.phonxiety.bridge.feature.lab.LogUi
@@ -44,14 +46,18 @@ internal fun LogCard(logs: LogUi, callbacks: LabCallbacks) {
             keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
             modifier = Modifier.fillMaxWidth()
         )
-        WrapRow {
+        // One level of four is a choice, not a filter: radio rows, never chips.
+        Column(modifier = Modifier.selectableGroup()) {
+            Text(
+                text = stringResource(R.string.lab_log_level),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             PhoneSettings.LOG_LEVELS.forEach { level ->
-                val selected = level == logs.level
-                FilterChip(
-                    selected = selected,
-                    onClick = { callbacks.onLogLevel(level) },
-                    label = { Text(logLevelLabel(level)) },
-                    leadingIcon = { SelectedCheck(selected) }
+                RadioRow(
+                    label = logLevelLabel(level),
+                    selected = level == logs.level,
+                    onClick = { callbacks.onLogLevel(level) }
                 )
             }
         }

@@ -179,6 +179,11 @@ class OnboardingViewModel internal constructor(
         viewModelScope.launch(Dispatchers.IO) { coordinator.onPermissionsChanged() }
     }
 
+    /** One row's dialog returned: the row updates, and no other dialog follows on its own. */
+    fun onPermissionAnswered() {
+        viewModelScope.launch(Dispatchers.IO) { coordinator.onPermissionAnswered() }
+    }
+
     fun requestBatteryExemption() {
         coordinator.requestBatteryExemption()
     }

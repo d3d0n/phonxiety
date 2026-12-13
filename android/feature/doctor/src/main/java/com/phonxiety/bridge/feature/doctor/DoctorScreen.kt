@@ -28,8 +28,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,10 +51,11 @@ import com.phonxiety.bridge.feature.doctor.cards.ChangeLogCard
 import com.phonxiety.bridge.feature.doctor.cards.CheckGroups
 import com.phonxiety.bridge.feature.doctor.cards.DaemonFixesCard
 import com.phonxiety.bridge.feature.doctor.cards.GuidedRecoveryCard
+import com.phonxiety.bridge.feature.doctor.cards.ProblemRows
 import com.phonxiety.bridge.feature.doctor.cards.RebootNotice
 import com.phonxiety.bridge.feature.doctor.cards.RecoveryContent
 import com.phonxiety.bridge.feature.doctor.cards.SelectedRowCard
-import com.phonxiety.bridge.feature.doctor.cards.SummaryCard
+import com.phonxiety.bridge.feature.doctor.cards.Verdict
 import kotlinx.coroutines.launch
 
 /** What the screen reports back; every callback has a no-op default so previews and tests stay short. */
@@ -150,6 +154,11 @@ fun DoctorScreen(
     snackbarHost: @Composable () -> Unit = {}
 ) {
     val page = state.page
+    // Which groups of passing checks are open is the screen's own business, kept across rotation.
+    var expandedGroups by rememberSaveable { mutableStateOf(emptySet<DoctorGroup>()) }
+    val toggleGroup: (DoctorGroup) -> Unit = { group ->
+        expandedGroups = if (group in expandedGroups) expandedGroups - group else expandedGroups + group
+    }
     val title = page?.title?.asString() ?: stringResource(R.string.doctor_title)
     ScreenScaffold(
         title = title,
@@ -171,8 +180,9 @@ fun DoctorScreen(
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        SummaryCard(state, callbacks)
-                        CheckGroups(state, callbacks)
+                        Verdict(state, callbacks)
+                        ProblemRows(state, callbacks)
+                        CheckGroups(state, callbacks, expandedGroups, toggleGroup)
                     }
                     Column(
                         modifier = Modifier
@@ -201,8 +211,9 @@ fun DoctorScreen(
                     if (page != null) {
                         RecoveryContent(page, onCopy = onCopy)
                     } else {
-                        SummaryCard(state, callbacks)
-                        CheckGroups(state, callbacks)
+                        Verdict(state, callbacks)
+                        ProblemRows(state, callbacks)
+                        CheckGroups(state, callbacks, expandedGroups, toggleGroup)
                         if (state.selected != null) {
                             val requester = remember { BringIntoViewRequester() }
                             LaunchedEffect(state.selected) { requester.bringIntoView() }

@@ -17,6 +17,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -182,9 +183,10 @@ class LabScreenScreenshotTest {
     ) { setScreen(previewLabState(), fontScale = 2f, width = 320.dp) }
 
     @Test
-    fun theLabChipsWrapInsteadOfRunningOffTheEdge() {
+    fun theLinkChoicesStayInsideTheScreen() {
         setScreen(previewLabState(), fontScale = 2f, width = 320.dp)
-        // A chip cut at the screen edge reads as a broken control; every one of them fits.
+        // A choice cut at the screen edge reads as a broken control; at 200 % the segments become
+        // radio rows, and every one of them fits.
         for (label in listOf("PCM", "Datagram")) {
             val bounds = composeRule.onNodeWithText(label).getUnclippedBoundsInRoot()
             assertTrue("$label stays inside the screen", bounds.right.value <= 320f)
@@ -192,32 +194,19 @@ class LabScreenScreenshotTest {
     }
 
     @Test
-    fun theLatencyTileStackOnePerRowAtTwoHundredPercent() {
+    fun theLatencyReadingsFollowTheFigureAtTwoHundredPercent() {
         setScreen(previewLabState(), fontScale = 2f, width = 320.dp)
-        val labels = listOf("Median", "p95", "Worst", "Loss")
+        val labels = listOf("p95", "Median", "Worst", "Loss")
         fun label(text: String) = composeRule.onNodeWithText(text, ignoreCase = true)
         val lefts = labels.map { label(it).getUnclippedBoundsInRoot().left.value }
-        assertEquals("every tile starts at the content edge", 1, lefts.map { Math.round(it) }.distinct().size)
+        assertEquals("every reading starts at the content edge", 1, lefts.map { Math.round(it) }.distinct().size)
         val tops = labels.map { label(it).getUnclippedBoundsInRoot().top.value }
         for (index in 1 until tops.size) {
             assertTrue("${labels[index]} sits under ${labels[index - 1]}", tops[index] > tops[index - 1])
         }
         val caption = composeRule.onNodeWithText("19 of 20 frames arrived faster").getUnclippedBoundsInRoot()
-        // A half-width column would leave this caption about 120 dp; stacked it has the card's width.
+        // The caption takes the section's width, not a column beside the figure.
         assertTrue("the caption keeps a readable column", caption.right.value - caption.left.value >= 240f)
-    }
-
-    @Test
-    fun theLatencyTilesKeepTwoPerRowAtNormalText() {
-        setScreen(previewLabState())
-        val median = composeRule.onNodeWithText("Median", ignoreCase = true).getUnclippedBoundsInRoot()
-        val p95 = composeRule.onNodeWithText("p95", ignoreCase = true).getUnclippedBoundsInRoot()
-        val worst = composeRule.onNodeWithText("Worst", ignoreCase = true).getUnclippedBoundsInRoot()
-        val loss = composeRule.onNodeWithText("Loss", ignoreCase = true).getUnclippedBoundsInRoot()
-        assertEquals("the first pair shares a row", median.top.value, p95.top.value, 1f)
-        assertEquals("the second pair shares a row", worst.top.value, loss.top.value, 1f)
-        assertTrue("p95 sits right of the median", p95.left.value > median.left.value)
-        assertTrue("the second pair starts under the first", worst.top.value > median.top.value)
     }
 
     @Test
@@ -419,7 +408,7 @@ class LabScreenScreenshotTest {
         length.performSemanticsAction(SemanticsActions.SetProgress) { it(3f) }
         composeRule.waitForIdle()
         assertEquals(3, state.value.testCall.toneSeconds)
-        composeRule.onNodeWithText("Tone length · 3\u00A0s").assertExists()
+        composeRule.onNode(hasText("Tone length") and hasText("3\u00A0s")).assertExists()
     }
 
     @Test
@@ -532,7 +521,7 @@ class LabScreenScreenshotTest {
         frequency.performSemanticsAction(SemanticsActions.SetProgress) { it(2f) }
         composeRule.waitForIdle()
         assertEquals(700, state.value.audio.toneHz)
-        composeRule.onNodeWithText("Tone frequency · ${numberText(700)}\u00A0Hz").assertExists()
+        composeRule.onNode(hasText("Tone frequency") and hasText("${numberText(700)}\u00A0Hz")).assertExists()
 
         val level = composeRule.onNodeWithContentDescription("Tone level")
         level.performScrollTo()

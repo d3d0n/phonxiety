@@ -227,6 +227,22 @@ class SetupCoordinator(
         dispatch(WizardEvent.RuntimePermissionsChanged(permissions.missing()))
     }
 
+    /**
+     * Called after the dialog of one permission returns. With others still missing the wizard only
+     * updates its list: the user asked for one permission, so no further dialog opens by itself.
+     */
+    suspend fun onPermissionAnswered() {
+        val missing = permissions.missing()
+        if (missing.isEmpty()) {
+            dispatch(WizardEvent.RuntimePermissionsChanged(missing))
+            return
+        }
+        mutex.withLock {
+            val state = _wizard.value
+            if (state is WizardState.NeedsRuntime) _wizard.value = state.copy(missing = missing)
+        }
+    }
+
     private suspend fun handle(event: WizardEvent) {
         val transition = ModuleController.reduce(_wizard.value, event)
         _wizard.value = transition.state

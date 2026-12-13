@@ -32,9 +32,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Settings in three shots: every state at 411 dp light, the loaded screen in 411 dp dark, and the
- * states whose rows reflow at 320 dp with 200 % text. The accessibility gate runs on each state
- * before its image is accepted.
+ * Settings page by page: every state at 411 dp light, the overview in 411 dp dark, and the states
+ * whose rows reflow at 320 dp with 200 % text. The accessibility gate runs on each state before
+ * its image is accepted.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -74,7 +74,7 @@ class SettingsScreenScreenshotTest(private val matrixCase: SettingsMatrixCase) {
                                 .testTag(CAPTURE_TAG)
                                 .width(matrixCase.variant.widthDp.dp)
                         ) {
-                            SettingsScreen(state = matrixCase.state.build())
+                            SettingsPages(state = matrixCase.state.build(), initialPage = matrixCase.state.page)
                         }
                     }
                 }
@@ -86,7 +86,7 @@ class SettingsScreenScreenshotTest(private val matrixCase: SettingsMatrixCase) {
             .captureRoboImage("src/test/screenshots/settings_${matrixCase.state.slug}_${matrixCase.variant.slug}.png")
     }
 
-    /** The daemon card is three screens tall; the save row at its end must be recorded too. */
+    /** The daemon page is several screens tall; its end, above the pinned save bar, is recorded too. */
     @Test
     @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
     fun rendersTheLowerSections() {
@@ -94,12 +94,12 @@ class SettingsScreenScreenshotTest(private val matrixCase: SettingsMatrixCase) {
             PhonxietyTheme(dynamicColor = false) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Box(modifier = Modifier.testTag(CAPTURE_TAG)) {
-                        SettingsScreen(state = previewSettingsState())
+                        SettingsPages(state = previewSettingsState(), initialPage = SettingsPage.DAEMON)
                     }
                 }
             }
         }
-        composeRule.onNodeWithText("Revert everything").performScrollTo()
+        composeRule.onNodeWithText("Reload from the daemon").performScrollTo()
         composeRule.onNodeWithTag(CAPTURE_TAG).assertAccessible()
         composeRule.pinAnimationFrame()
         composeRule.onNodeWithTag(CAPTURE_TAG)
@@ -114,7 +114,12 @@ class SettingsScreenScreenshotTest(private val matrixCase: SettingsMatrixCase) {
         private val LARGE_TEXT = SettingsVariant(320, dark = false, fontScale = 2f, slug = "320_font200_light")
 
         /** The states whose label/value rows are long enough to reflow at 200 % text. */
-        private val LARGE_TEXT_STATES = setOf(SettingsState.LOADED, SettingsState.INVALID_NUMBER)
+        private val LARGE_TEXT_STATES = setOf(
+            SettingsState.LOADED,
+            SettingsState.INVALID_NUMBER,
+            SettingsState.AUDIO,
+            SettingsState.AUTO_TUNE
+        )
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
@@ -140,16 +145,42 @@ data class SettingsMatrixCase(val state: SettingsState, val variant: SettingsVar
     override fun toString(): String = "${state.slug}_${variant.slug}"
 }
 
-enum class SettingsState(val slug: String) {
-    LOADED("loaded") {
+/** A state of the screen and the page it is shown on. */
+enum class SettingsState(val slug: String, internal val page: SettingsPage) {
+    LOADED("loaded", SettingsPage.OVERVIEW) {
         override fun build(): SettingsUiState = previewSettingsState()
     },
-    AUTO_TUNE_OFF("auto_tune_off") {
+    AUTO_TUNE_OFF("auto_tune_off", SettingsPage.AUTO_TUNE) {
         override fun build(): SettingsUiState = previewSettingsState().copy(autoTune = AutoTuneUi(enabled = false))
     },
-    INVALID_NUMBER("invalid_number") {
+    INVALID_NUMBER("invalid_number", SettingsPage.DAEMON) {
         override fun build(): SettingsUiState = previewSettingsState().let { state ->
             state.copy(daemon = state.daemon.copy(form = state.daemon.form.copy(opusBitrate = "soon")))
+        }
+    },
+    CONNECTION("connection", SettingsPage.CONNECTION) {
+        override fun build(): SettingsUiState = previewSettingsState()
+    },
+    AUDIO("audio", SettingsPage.AUDIO) {
+        override fun build(): SettingsUiState = previewSettingsState()
+    },
+    DEVICE("device", SettingsPage.DEVICE) {
+        override fun build(): SettingsUiState = previewSettingsState()
+    },
+    AUTO_TUNE("auto_tune", SettingsPage.AUTO_TUNE) {
+        override fun build(): SettingsUiState = previewSettingsState().let { state ->
+            val applied = state.autoTune.changes.first()
+            val reverted = applied.copy(
+                id = "2",
+                atMs = applied.atMs - 60_000,
+                key = TuneKey.CODEC.key,
+                from = "pcm",
+                to = "opus",
+                reasonId = TuneReason.CODEC_LOWER_P95,
+                reasonArgs = listOf("512\u00A0ms"),
+                reverted = true
+            )
+            state.copy(autoTune = state.autoTune.copy(changes = listOf(applied, reverted)))
         }
     };
 

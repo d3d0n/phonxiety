@@ -19,18 +19,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.LocalStatusColors
-import com.phonxiety.bridge.designsystem.R
 import com.phonxiety.bridge.designsystem.StatusColorPair
 
 /** Semantic tone of a [StatusLabel] or [StatusPill]; the theme decides the actual colours. */
 enum class StatusTone { POSITIVE, WARNING, NEGATIVE, NEUTRAL, ACCENT }
-
-/** The link path as the dashboard and the wizard label it. */
-enum class LinkPath { DIRECT, RELAY, OFFLINE, UNKNOWN }
 
 /**
  * Small labelled capsule, reserved for a call in progress: the one state that must stand out from
@@ -92,18 +87,6 @@ fun StatusPill(
             )
         }
     }
-}
-
-/** The link path pill. Only a measured path gets a name; an unmeasured one stays "Unknown". */
-@Composable
-fun LinkPathPill(path: LinkPath, modifier: Modifier = Modifier) {
-    val (tone, labelId) = when (path) {
-        LinkPath.DIRECT -> StatusTone.POSITIVE to R.string.designsystem_path_direct
-        LinkPath.RELAY -> StatusTone.WARNING to R.string.designsystem_path_relay
-        LinkPath.OFFLINE -> StatusTone.NEUTRAL to R.string.designsystem_path_offline
-        LinkPath.UNKNOWN -> StatusTone.NEUTRAL to R.string.designsystem_path_unknown
-    }
-    StatusPill(label = stringResource(labelId), tone = tone, modifier = modifier)
 }
 
 private const val PULSE_CYCLES = 3

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.designsystem.PhonxietyTheme
 import com.phonxiety.bridge.root.InstallOperation
 import com.phonxiety.bridge.root.ModuleState
+import com.phonxiety.bridge.root.RuntimePermission
 import com.phonxiety.bridge.root.WizardState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -301,6 +303,32 @@ class OnboardingBehaviorTest {
     }
 
     @Test
+    fun eachMissingPermissionAsksAloneAndAGrantedOneKeepsItsRow() {
+        val asked = mutableListOf<RuntimePermission>()
+        host(OnboardingCallbacks(onGrantPermission = { asked += it }))
+        show(
+            OnboardingUiState(
+                wizard = WizardState.NeedsRuntime(
+                    OnboardingSamples.magisk,
+                    listOf(RuntimePermission.RECORD_AUDIO, RuntimePermission.CALL_PHONE)
+                )
+            )
+        )
+        composeRule.onNodeWithText("Microphone").performClick()
+        assertEquals(listOf(RuntimePermission.RECORD_AUDIO), asked)
+
+        // The wizard reports only what is still missing; the granted row stays, with a tick.
+        show(
+            OnboardingUiState(
+                wizard = WizardState.NeedsRuntime(OnboardingSamples.magisk, listOf(RuntimePermission.CALL_PHONE))
+            )
+        )
+        composeRule.onNodeWithText("Microphone").assertExists()
+        composeRule.onNodeWithContentDescription("Granted").assertExists()
+        composeRule.onAllNodesWithText("Allow").assertCountEquals(1)
+    }
+
+    @Test
     fun theMetamoduleIsNamedAndItsDownloadShowsProgress() {
         host()
         show(
@@ -366,7 +394,8 @@ class OnboardingBehaviorTest {
         host(fontScale = 2f, widthDp = 320)
         show(OnboardingUiState(wizard = sample("ready_to_install")))
         val constant = "START_FOREGROUND_SERVICES_FROM_BACKGROUND"
-        val node = composeRule.onNodeWithText(constant).performScrollTo().fetchSemanticsNode()
+        // The grant row is one merged node; the constant's own text run is the unmerged child.
+        val node = composeRule.onNodeWithText(constant, useUnmergedTree = true).performScrollTo().fetchSemanticsNode()
 
         val nodeText = node.config[SemanticsProperties.Text].joinToString("") { it.text }
         assertEquals(constant, nodeText)

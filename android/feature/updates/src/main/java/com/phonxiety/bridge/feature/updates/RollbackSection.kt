@@ -4,11 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.data.updates.AppInstallState
 import com.phonxiety.bridge.data.updates.RollbackBlocker
@@ -17,12 +21,13 @@ import com.phonxiety.bridge.data.updates.RollbackPlan
 import com.phonxiety.bridge.data.updates.RollbackRecovery
 import com.phonxiety.bridge.data.updates.RollbackState
 import com.phonxiety.bridge.designsystem.component.ActionEmphasis
+import com.phonxiety.bridge.designsystem.component.ListRow
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.Section
 
 /**
- * The Rollback card: what the phone can go back to, any unfinished rollback from a previous boot,
- * and the one action the plan allows. A plan that cannot work is explained instead of offered.
+ * The Rollback row: what the phone can go back to, then any unfinished rollback from a previous
+ * boot and the one action the plan allows. A plan that cannot work is explained instead of
+ * offered. Its actions never take the filled button: that belongs to the update block above.
  *
  * It reads the phone, so it renders — an app-only rollback's progress and failure included — even
  * while the device link is down and the manifest is missing.
@@ -49,7 +54,13 @@ internal fun RollbackSection(
         (plan == null || silentBlocker)
     if (nothingToOffer) return
 
-    Section(title = stringResource(R.string.updates_rollback_title)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        HorizontalDivider()
+        ListRow(
+            headline = stringResource(R.string.updates_rollback_title),
+            modifier = Modifier.semantics(mergeDescendants = true) { heading() },
+            supporting = rollbackTarget(plan = plan, pending = pending != null, silentBlocker = silentBlocker)
+        )
         // While the detached script owns the removal, the journal's module_staged step is expected.
         if (rollback !is RollbackState.Started) {
             shownRecovery?.let {
@@ -80,6 +91,27 @@ internal fun RollbackSection(
             )
         }
     }
+}
+
+/**
+ * The row's one line: what a rollback would go back to. A recorded rollback names itself instead,
+ * and a phone with nothing to go back to says so only when the reason is worth reading below.
+ */
+@Composable
+private fun rollbackTarget(plan: RollbackPlan?, pending: Boolean, silentBlocker: Boolean): String? = when {
+    pending -> stringResource(R.string.updates_rollback_row_pending)
+
+    plan is RollbackPlan.AppOnly ->
+        stringResource(R.string.updates_rollback_row_app, plan.keptVersionName ?: plan.keptVersionCode.toString())
+
+    plan is RollbackPlan.WithPreviousModule -> stringResource(
+        R.string.updates_rollback_row_module,
+        plan.previousVersionName ?: plan.previousVersionCode.toString()
+    )
+
+    plan is RollbackPlan.Unavailable && !silentBlocker -> stringResource(R.string.updates_rollback_row_unavailable)
+
+    else -> null
 }
 
 @Composable
@@ -134,7 +166,8 @@ private fun ActionState(
         appInstall.busy -> PrimaryActionButton(
             label = stringResource(R.string.updates_rollback_reinstalling),
             onClick = {},
-            busy = true
+            busy = true,
+            emphasis = ActionEmphasis.TONAL
         )
 
         appInstall is AppInstallState.Installed -> Text(
@@ -162,6 +195,7 @@ private fun ActionState(
                     ),
                     onClick = onRollback,
                     enabled = !callActive,
+                    emphasis = ActionEmphasis.TONAL,
                     supportingText = if (callActive) {
                         stringResource(R.string.updates_blocked_call_rollback)
                     } else {
@@ -175,19 +209,22 @@ private fun ActionState(
             RollbackState.Preparing -> PrimaryActionButton(
                 label = stringResource(R.string.updates_rollback_preparing),
                 onClick = {},
-                busy = true
+                busy = true,
+                emphasis = ActionEmphasis.TONAL
             )
 
             RollbackState.StagingModule -> PrimaryActionButton(
                 label = stringResource(R.string.updates_rollback_staging),
                 onClick = {},
-                busy = true
+                busy = true,
+                emphasis = ActionEmphasis.TONAL
             )
 
             RollbackState.StartingRemoval -> PrimaryActionButton(
                 label = stringResource(R.string.updates_rollback_starting),
                 onClick = {},
-                busy = true
+                busy = true,
+                emphasis = ActionEmphasis.TONAL
             )
 
             is RollbackState.Started -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

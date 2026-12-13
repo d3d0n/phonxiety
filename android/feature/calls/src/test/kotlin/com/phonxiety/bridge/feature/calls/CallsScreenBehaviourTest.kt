@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -15,14 +16,15 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.input.ImeAction
 import com.phonxiety.bridge.designsystem.LocalScrollToTop
@@ -39,7 +41,8 @@ import org.robolectric.annotation.Config
 
 /**
  * What the history screen promises beyond its pixels: the search field finishes its own search,
- * every row is one named button, and the section's re-tap returns the list to its first entry.
+ * every row is one named button, the section's re-tap returns the list to its first entry, and
+ * Clear filters appears without moving a chip.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -121,7 +124,8 @@ class CallsScreenBehaviourTest {
         val registry = ScrollToTopRegistry()
         setScreen(CallsUiState(loaded = true, calls = manyCalls()), registry)
 
-        composeRule.onAllNodes(hasScrollAction()).onFirst()
+        // The history list, not the sideways filter row: only a lazy list scrolls to an index.
+        composeRule.onNode(hasScrollToIndexAction())
             .performScrollToNode(hasText("Booking 39"))
         composeRule.waitForIdle()
         // The first row is far enough back that the lazy list no longer composes it.
@@ -130,6 +134,49 @@ class CallsScreenBehaviourTest {
         composeRule.runOnIdle { registry.dispatch("calls") }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Booking 0").assertIsDisplayed()
+    }
+
+    /**
+     * Clear filters sits under the chip row, not inside it: tapping a chip at the far end of the
+     * row shows the action and leaves the tapped chip on screen.
+     */
+    @Test
+    fun clearFiltersAppearsAndTheTappedChipStaysOnScreen() {
+        val state = mutableStateOf(
+            CallsUiState(
+                loaded = true,
+                calls = listOf(summary("call-1")),
+                farEnds = listOf("person", "ivr", "voicemail", "fax", "night_desk")
+            )
+        )
+        composeRule.setContent {
+            PhonxietyTheme(dynamicColor = false) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    CallsScreen(
+                        state = state.value,
+                        onRefresh = {},
+                        onLoadMore = {},
+                        onQueryChange = {},
+                        onOutcomeChange = {},
+                        onFarEndChange = { farEnd ->
+                            state.value = state.value.copy(filter = state.value.filter.copy(farEnd = farEnd))
+                        },
+                        onClearFilters = {},
+                        onOpenCall = {}
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("Clear filters").assertDoesNotExist()
+        val chip = composeRule.onNodeWithText("Night desk")
+        chip.performScrollTo()
+        composeRule.waitForIdle()
+
+        chip.performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Clear filters").assertIsDisplayed()
+        composeRule.onNodeWithText("Night desk").assertIsDisplayed()
     }
 
     private fun manyCalls(): List<CallSummary> = (0 until 40).map { index ->

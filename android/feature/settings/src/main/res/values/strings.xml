@@ -5,6 +5,21 @@
     <string name="settings_action_save_daemon">Save daemon settings</string>
     <string name="settings_action_saving">Saving…</string>
 
+    <!-- Overview -->
+    <string name="settings_overview_doctor">Doctor</string>
+    <string name="settings_overview_updates">Updates</string>
+    <string name="settings_summary_pair">%1$s · %2$s</string>
+    <string name="settings_summary_audio">%1$s · up to %2$s</string>
+    <string name="settings_summary_device">Log level: %1$s</string>
+    <string name="settings_summary_daemon">%1$s · %2$s · %3$s</string>
+    <string name="settings_summary_daemon_unsaved">Unsaved edits</string>
+    <string name="settings_summary_on">On</string>
+    <string name="settings_summary_off">Off</string>
+    <plurals name="settings_summary_autotune_applied">
+        <item quantity="one">On · %1$d change applied</item>
+        <item quantity="other">On · %1$d changes applied</item>
+    </plurals>
+
     <!-- Messages -->
     <string name="settings_message_nothing_changed">Nothing changed</string>
     <string name="settings_message_saved">Saved</string>
@@ -26,8 +41,8 @@
     <string name="settings_autotune_undo">Undo</string>
     <string name="settings_error_whole_number">Enter a whole number</string>
 
-    <!-- Connection card -->
-    <string name="settings_card_connection_title">Connection</string>
+    <!-- Connection page -->
+    <string name="settings_page_connection">Connection</string>
     <string name="settings_connection_transport">Transport</string>
     <string name="settings_connection_help">Automatic probes every known address and keeps the best one. A pinned mode uses only that transport, and the link never moves during a call.</string>
     <string name="settings_connection_relays">iroh relays</string>
@@ -55,16 +70,15 @@
     <string name="settings_relay_custom">Custom URLs</string>
     <string name="settings_relay_disabled">No relays</string>
 
-    <!-- Audio card -->
-    <string name="settings_card_audio_title">Audio</string>
-    <string name="settings_card_audio_subtitle">A change takes effect on the next call.</string>
+    <!-- Audio page -->
+    <string name="settings_page_audio">Audio</string>
+    <string name="settings_audio_next_call">A change takes effect on the next call.</string>
     <string name="settings_audio_codec">Codec</string>
     <string name="settings_codec_auto">Auto</string>
     <string name="settings_codec_opus">Opus</string>
     <string name="settings_codec_pcm">PCM</string>
-    <string name="settings_audio_bitrate_value">Max bitrate %1$s</string>
+    <string name="settings_audio_bitrate">Max bitrate</string>
     <string name="settings_audio_bitrate_range">%1$s to %2$s</string>
-    <string name="settings_audio_bitrate_caption">Bitrate</string>
     <string name="settings_audio_lower_bitrate">Lower bitrate</string>
     <string name="settings_audio_raise_bitrate">Raise bitrate</string>
     <string name="settings_toggle_wifi_title">Wi-Fi low-latency lock</string>
@@ -73,9 +87,10 @@
     <string name="settings_toggle_thermal_detail">Lets auto-tune release the Wi-Fi lock on a hot phone.</string>
     <string name="settings_toggle_battery_title">Watch the battery</string>
     <string name="settings_toggle_battery_detail">Lets auto-tune release the Wi-Fi lock below %1$d%%.</string>
+    <string name="settings_audio_group_wifi">Wi-Fi and power</string>
 
-    <!-- Device card -->
-    <string name="settings_card_device_title">Device</string>
+    <!-- Device page -->
+    <string name="settings_page_device">Device</string>
     <string name="settings_device_log_level">Log level</string>
     <string name="settings_loglevel_debug">Debug</string>
     <string name="settings_loglevel_info">Info</string>
@@ -83,14 +98,9 @@
     <string name="settings_loglevel_error">Error</string>
     <string name="settings_device_help">The log viewer in the test lab keeps lines at or above this level. The system log always gets everything.</string>
 
-    <!-- Maintenance card -->
-    <string name="settings_card_maintenance_title">Maintenance</string>
-    <string name="settings_maintenance_doctor">Doctor</string>
-    <string name="settings_maintenance_updates">Updates</string>
-
-    <!-- Daemon card -->
-    <string name="settings_card_daemon_title">Daemon settings</string>
-    <string name="settings_card_daemon_subtitle">A save sends only the keys that changed.</string>
+    <!-- Daemon page -->
+    <string name="settings_page_daemon">Daemon settings</string>
+    <string name="settings_daemon_saves_diff">A save sends only the keys that changed.</string>
     <string name="settings_daemon_error_title">The daemon did not answer</string>
     <string name="settings_daemon_error_message">Check that the daemon is running on the computer, then reload.</string>
     <string name="settings_daemon_save_error_title">The daemon did not save the changes</string>
@@ -101,10 +111,12 @@
         <item quantity="other">Restart the daemon to apply %1$d changes</item>
     </plurals>
     <string name="settings_daemon_group_connection">Connection</string>
-    <string name="settings_daemon_group_audio">Daemon audio default</string>
-    <string name="settings_daemon_group_audio_hint">Used when the phone says Auto</string>
+    <string name="settings_daemon_group_audio">Default codec</string>
+    <string name="settings_daemon_group_audio_hint">Used when the phone\'s codec is Auto.</string>
     <string name="settings_daemon_group_voice">Voice</string>
-    <string name="settings_daemon_relays">Daemon relay URLs, one per line</string>
+    <string name="settings_daemon_backend">Voice backend</string>
+    <string name="settings_daemon_relays">Relay URLs</string>
+    <string name="settings_daemon_relays_hint">One per line</string>
     <string name="settings_daemon_opus_bitrate">Opus bitrate</string>
     <string name="settings_daemon_language_hint">Language hint</string>
     <string name="settings_daemon_language_hint_support">For example en or ru-RU</string>
@@ -118,14 +130,15 @@
     <string name="settings_daemon_backend_deepgram">Deepgram</string>
     <string name="settings_daemon_reload">Reload from the daemon</string>
 
-    <!-- Auto-tune card -->
-    <string name="settings_card_autotune_title">Auto-tune</string>
+    <!-- Auto-tune page -->
+    <string name="settings_page_autotune">Auto-tune</string>
     <string name="settings_autotune_toggle_title">Auto-tune</string>
     <string name="settings_autotune_toggle_detail">Changes the codec, bitrate and Wi-Fi lock only when a measurement asks for it.</string>
     <string name="settings_autotune_evaluate">Evaluate now</string>
     <string name="settings_autotune_revert_all">Revert everything</string>
     <string name="settings_autotune_checked_at">Checked at %1$s</string>
     <string name="settings_autotune_none">No automatic changes yet.</string>
+    <string name="settings_autotune_changes">Changes</string>
     <string name="settings_autotune_reverted">Reverted</string>
     <string name="settings_autotune_revert">Revert</string>
     <string name="settings_autotune_change_line">%1$s · %2$s</string>

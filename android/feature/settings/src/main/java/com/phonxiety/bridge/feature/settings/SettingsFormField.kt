@@ -18,7 +18,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 
-/** The daemon form's text fields, in reading order; see `DaemonCard`. */
+/** The daemon page's text fields, in reading order; see `DaemonPage`. */
 internal const val DAEMON_FORM_FIELDS = 7
 
 /** One field's place in a form's focus chain. */

@@ -6,7 +6,6 @@
     <string name="calls_title">Calls</string>
     <string name="calls_search">Search calls</string>
     <string name="calls_clear_search">Clear the search</string>
-    <string name="calls_filter_reached">Reached</string>
     <string name="calls_filter_all">All</string>
     <string name="calls_filter_clear">Clear filters</string>
     <string name="calls_retry">Retry</string>
@@ -25,11 +24,6 @@
     <string name="calls_empty_filtered_title">Nothing matches</string>
     <string name="calls_empty_filtered_body">Relax the filter or clear the search.</string>
 
-    <plurals name="calls_marks">
-        <item quantity="one">%1$d mark</item>
-        <item quantity="other">%1$d marks</item>
-    </plurals>
-
     <string name="calls_outcome_answered">Answered</string>
     <string name="calls_outcome_no_answer">No answer</string>
     <string name="calls_outcome_busy">Busy</string>
@@ -37,6 +31,7 @@
     <string name="calls_outcome_disconnected">Disconnected</string>
     <string name="calls_outcome_canceled">Canceled</string>
     <string name="calls_outcome_failed">Failed</string>
+    <string name="calls_outcome_not_started">Not started</string>
 
     <string name="calls_state_preparing">Preparing</string>
     <string name="calls_state_dialing">Dialing</string>
@@ -59,7 +54,6 @@
     <string name="call_detail_gone_on_computer">The computer no longer has this call. This is the copy saved on this phone.</string>
     <string name="call_detail_refresh">Refresh</string>
 
-    <string name="call_detail_live_title">Live call</string>
     <string name="call_detail_live_body">This call is still running. You can listen in and end it on the live call screen.</string>
     <string name="call_detail_open_live">Open the live call</string>
 
@@ -104,6 +98,7 @@
     <string name="call_detail_recording_subtitle_saved">Saved on this phone.</string>
     <string name="call_detail_recording_downloading">Downloading from the bridge…</string>
     <string name="call_detail_recording_download">Download the recording</string>
+    <string name="call_detail_recording_remote">Play downloads it from the bridge.</string>
     <string name="call_detail_recording_play">Play</string>
     <string name="call_detail_recording_pause">Pause</string>
     <string name="call_detail_recording_position">Recording position</string>
@@ -124,14 +119,13 @@
     <string name="call_detail_role_agent">Agent</string>
     <string name="call_detail_role_far_end">Far end</string>
 
-    <string name="call_detail_action_share">Share</string>
+    <string name="call_detail_more">More actions</string>
+    <string name="call_detail_share_transcript">Share transcript</string>
 
     <string name="call_detail_delete_title">Delete</string>
-    <string name="call_detail_delete_subtitle">Removes the record, the transcript and the recording from the bridge.</string>
-    <string name="call_detail_delete_action">Delete this call</string>
     <string name="call_detail_deleting">Deleting…</string>
     <string name="call_detail_delete_confirm_title">Delete this call?</string>
-    <string name="call_detail_delete_confirm_body">The bridge removes its archive. This can\'t be undone, and the phone\'s copy goes with it.</string>
+    <string name="call_detail_delete_confirm_body">Removes the record, the transcript and the recording from the bridge. This can\'t be undone, and the phone\'s copy goes with it.</string>
     <string name="call_detail_delete_confirm">Delete</string>
     <string name="call_detail_delete_keep">Keep it</string>
 </resources>

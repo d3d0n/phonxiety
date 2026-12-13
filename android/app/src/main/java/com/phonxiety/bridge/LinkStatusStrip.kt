@@ -18,9 +18,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.phonxiety.bridge.designsystem.component.LinkPath
-import com.phonxiety.bridge.designsystem.component.LinkPathPill
-import com.phonxiety.bridge.designsystem.component.StatusPill
+import com.phonxiety.bridge.designsystem.LocalPhonxietyType
+import com.phonxiety.bridge.designsystem.component.StatusLabel
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.model.PathKind
 
@@ -28,34 +27,25 @@ import com.phonxiety.bridge.model.PathKind
 internal const val LINK_STRIP_TAG = "phonxiety:link-strip"
 
 /**
- * What the strip prints for a summary. A connected link shows its path pill and round trip; a
- * link that is not up shows a labelled pill in the tone of the problem.
+ * What the strip prints for a summary: a connected link names its path, a link that is not up
+ * names the problem, each in its tone.
  */
 internal data class LinkStripCopy(
-    @StringRes val label: Int?,
-    val tone: StatusTone,
-    val pulse: Boolean = false,
-    val path: LinkPath? = null
+    @StringRes val label: Int,
+    val tone: StatusTone
 )
 
 /** The one copy decision the strip makes, kept out of the composable so it can be asserted. */
 internal fun linkStripCopy(summary: LinkSummary): LinkStripCopy = when (summary.level) {
-    LinkLevel.OFFLINE -> LinkStripCopy(
-        label = R.string.link_strip_offline,
-        tone = StatusTone.NEGATIVE
-    )
+    LinkLevel.OFFLINE -> LinkStripCopy(R.string.link_strip_offline, StatusTone.NEGATIVE)
 
-    LinkLevel.CONNECTING -> LinkStripCopy(
-        label = R.string.link_strip_connecting,
-        tone = StatusTone.WARNING,
-        pulse = true
-    )
+    LinkLevel.CONNECTING -> LinkStripCopy(R.string.link_strip_connecting, StatusTone.WARNING)
 
-    LinkLevel.UP -> LinkStripCopy(
-        label = null,
-        tone = StatusTone.NEUTRAL,
-        path = summary.path.linkPath()
-    )
+    LinkLevel.UP -> when (summary.path) {
+        PathKind.DIRECT -> LinkStripCopy(R.string.link_strip_direct, StatusTone.POSITIVE)
+        PathKind.RELAY -> LinkStripCopy(R.string.link_strip_relay, StatusTone.WARNING)
+        PathKind.UNKNOWN, null -> LinkStripCopy(R.string.link_strip_unknown, StatusTone.NEUTRAL)
+    }
 }
 
 /**
@@ -89,32 +79,17 @@ internal fun LinkStatusStrip(
             // The indicator is the live region, and the round trip beside it is not part of it:
             // a status change is announced, a round-trip sample is only redrawn.
             val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            val path = copy.path
-            if (path != null) {
-                LinkPathPill(path = path, modifier = live)
-            } else {
-                copy.label?.let { label ->
-                    StatusPill(
-                        label = stringResource(label),
-                        tone = copy.tone,
-                        modifier = live,
-                        pulse = copy.pulse
-                    )
-                }
-            }
+            StatusLabel(text = stringResource(copy.label), tone = copy.tone, modifier = live)
             summary.rttMs?.let { millis ->
                 Text(
                     text = stringResource(R.string.link_strip_rtt, millis),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = LocalPhonxietyType.current.code(
+                        MaterialTheme.typography.labelMedium,
+                        tabular = true
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
-}
-
-private fun PathKind?.linkPath(): LinkPath = when (this) {
-    PathKind.DIRECT -> LinkPath.DIRECT
-    PathKind.RELAY -> LinkPath.RELAY
-    PathKind.UNKNOWN, null -> LinkPath.UNKNOWN
 }

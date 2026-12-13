@@ -180,19 +180,25 @@ class CallsScreenshotTest {
     fun aChipReportsTheDaemonsOwnKey() {
         var requested: String? = "unset"
         setScreen(filled(), onOutcomeChange = { requested = it })
-        composeRule.onNodeWithText("Declined").performClick()
+        // The row scrolls sideways, so a chip past the edge is brought on screen before the tap.
+        composeRule.onNodeWithText("Declined").performScrollTo().performClick()
         assertEquals("declined", requested)
     }
 
     @Test
-    fun theFilterChipsWrapInsteadOfRunningOffTheEdge() {
+    fun theFiltersAreOneScrollingRow() {
         setScreen(filled(), fontScale = 2f, width = 320.dp)
-        // A label cut at the edge reads as a broken control; the chips are the only nodes these
-        // words exist on in this sample.
-        for (label in listOf("Declined", "Disconnected")) {
+        // Outcomes and far ends share one line however large the text: the row scrolls, it never
+        // wraps. The chips are the only nodes these words exist on in this sample.
+        val top = composeRule.onNodeWithText("All").getUnclippedBoundsInRoot().top
+        for (label in listOf("Declined", "Disconnected", "Person")) {
             val bounds = composeRule.onNodeWithText(label).getUnclippedBoundsInRoot()
-            assertTrue("$label stays inside the screen", bounds.right.value <= 320f)
+            assertEquals("$label sits on the filter line", top.value, bounds.top.value, 1f)
         }
+        // A chip past the edge is reached by scrolling the row, not cut off for good.
+        composeRule.onNodeWithText("Person").performScrollTo()
+        val person = composeRule.onNodeWithText("Person").getUnclippedBoundsInRoot()
+        assertTrue("Person scrolls into the screen", person.right.value <= 320f)
     }
 
     @Test
@@ -216,16 +222,9 @@ class CallsScreenshotTest {
     }
 
     @Test
-    fun theFarEndRowSaysWhatItFilters() {
-        setScreen(filled())
-        composeRule.onNodeWithText("Reached").assertExists()
-        composeRule.onNodeWithText("Person").assertExists()
-    }
-
-    @Test
     fun aRunningCallShowsOneStateAndNoRawPhase() {
         setScreen(filled())
-        // One pill for the live row — the phase, once — and never the raw "active" token.
+        // One pill for the live row (the phase, once) and never the raw "active" token.
         composeRule.onAllNodesWithText("Live").assertCountEquals(1)
         composeRule.onNodeWithText("active").assertDoesNotExist()
         composeRule.onNodeWithText("In progress").assertDoesNotExist()
@@ -244,16 +243,16 @@ class CallsScreenshotTest {
     }
 
     @Test
-    fun aSummaryPreviewStopsAtTwoLinesWithAnEllipsis() {
+    fun aSummaryPreviewStopsAtOneLineWithAnEllipsis() {
         val long = "The agent held the table for two on Thursday at eight and confirmed the window " +
             "seat, then read the booking reference back twice"
         setScreen(CallsUiState(loaded = true, calls = listOf(summary("call-long", summary = long))))
         val layouts = mutableListOf<TextLayoutResult>()
         composeRule.onNodeWithText(long, useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it.invoke(layouts) }
-        // Two lines, and the reader is told the rest is elsewhere: the preview truncates with an
+        // One line, and the reader is told the rest is elsewhere: the preview truncates with an
         // ellipsis, never a silent cut.
-        assertEquals(2, layouts.single().lineCount)
+        assertEquals(1, layouts.single().lineCount)
         assertEquals(TextOverflow.Ellipsis, layouts.single().layoutInput.overflow)
         assertTrue(layouts.single().hasVisualOverflow)
     }

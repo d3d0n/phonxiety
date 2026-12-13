@@ -1,13 +1,17 @@
 package com.phonxiety.bridge.feature.doctor.cards
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import com.phonxiety.bridge.designsystem.component.ListRow
 import com.phonxiety.bridge.designsystem.component.LoadingState
 import com.phonxiety.bridge.designsystem.component.Section
 import com.phonxiety.bridge.feature.doctor.DoctorChangeEntry
@@ -33,16 +37,17 @@ internal fun ChangeLogCard(state: DoctorUiState) {
             else -> {
                 val context = LocalContext.current
                 val time = remember(context) { DateFormat.getTimeFormat(context) }
-                state.changeLog.takeLast(CHANGE_LOG_ROWS).reversed().forEach { entry ->
-                    SelectionContainer {
-                        Text(
-                            text = stringResource(
-                                R.string.doctor_change_line,
-                                time.format(Date(entry.atEpochMs)),
-                                entry.text()
-                            ),
-                            style = codeStyle()
-                        )
+                Column {
+                    state.changeLog.takeLast(CHANGE_LOG_ROWS).reversed().forEach { entry ->
+                        // A failed fix carries the provider's own output: it stays copyable.
+                        SelectionContainer {
+                            ListRow(
+                                headline = entry.text(),
+                                value = time.format(Date(entry.atEpochMs)),
+                                valueMono = true,
+                                modifier = Modifier.semantics(mergeDescendants = true) {}
+                            )
+                        }
                     }
                 }
             }

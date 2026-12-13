@@ -63,6 +63,9 @@ fun OnboardingRoute(
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { viewModel.onPermissionsResult() }
+    val singlePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { viewModel.onPermissionAnswered() }
     val batteryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { }
@@ -149,6 +152,7 @@ fun OnboardingRoute(
             callbacks = OnboardingCallbacks(
                 onPrimary = viewModel::onPrimary,
                 onSecondary = viewModel::onSecondary,
+                onGrantPermission = { permission -> singlePermissionLauncher.launch(permission.androidName) },
                 onScanQr = scanner,
                 onCameraScan = { inlineScanner = true },
                 onPairLink = viewModel::pair,

@@ -43,7 +43,6 @@
     <string name="live_call_reconnect_banner">The link dropped. The transcript will catch up from the call record.</string>
     <string name="live_call_reconnect_action">Sync now</string>
 
-    <string name="live_call_transcript_title">Transcript</string>
     <string name="live_call_transcript_ended">Ended · %1$s</string>
     <string name="live_call_transcript_unconfirmed">The call\'s end was not confirmed · %1$s</string>
     <plurals name="live_call_turns">
@@ -92,12 +91,9 @@
     <string name="live_call_marks_title">Marks</string>
 
     <string name="live_call_keypad_title">Keypad</string>
-    <string name="live_call_keypad_show">Show keypad</string>
-    <string name="live_call_keypad_hide">Hide keypad</string>
 
-    <string name="live_call_controls_title">Audio and controls</string>
-    <string name="live_call_controls_show">Show controls</string>
-    <string name="live_call_controls_hide">Hide controls</string>
+    <string name="live_call_control_unsupported">Not supported on this call</string>
+    <string name="live_call_controls_unsupported">The dimmed controls are not supported on this call.</string>
     <string name="live_call_control_checking">Waiting for the daemon to say what this call supports.</string>
 
     <string name="live_call_hang_up">Hang up</string>

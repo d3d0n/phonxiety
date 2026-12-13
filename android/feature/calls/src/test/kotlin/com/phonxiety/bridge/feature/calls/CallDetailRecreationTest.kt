@@ -7,12 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.core.app.ApplicationProvider
@@ -87,8 +87,8 @@ class CallDetailRecreationTest {
         composeRule.waitUntil(HAS_LIST) {
             composeRule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Delete this call"))
-        composeRule.onNodeWithText("Delete this call").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithContentDescription("More actions").performClick()
+        composeRule.onNodeWithText("Delete").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitUntil(HAS_QUESTION) {
             composeRule.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()
         }

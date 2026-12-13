@@ -14,15 +14,16 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -65,9 +66,10 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The live call: the overview at 411 dp light and dark and at 320 dp with 200 % text, the no-stream
  * overview in dark, the reconnecting, ended, paused, first-turn and preparing states at 411 dp
- * light, the controls after a scroll and the hang-up confirmation, and the unknown-status card at
- * 411 dp light and at 200 % text with and without its details open. Every capture runs the
- * accessibility gate first.
+ * light, the keypad sheet at 411 dp and at 200 % text, the instruction, marks, audio and result
+ * sheets at 411 dp light, the hang-up confirmation, and the unknown-status card at 411 dp light
+ * and at 200 % text with and without its details open. Every capture also runs the accessibility
+ * gate.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -159,25 +161,34 @@ class LiveCallScreenshotTest {
     @Category(Screenshot::class)
     fun smallScreenAtTwoHundredPercentInLight() = render("320_font200_light") { setScreen(fontScale = 2f, width = 320.dp) }
 
+    /** The lower controls live in sheets now: the keypad's sheet stands for them. */
     @Test
     @Category(Screenshot::class)
-    fun theControlsAfterScrolling() = render(
-        "controls_lower_411_light",
-        beforeCapture = {
-            openControls()
-            scrollControls()
-        }
-    ) { setScreen() }
+    fun theKeypadSheet() = renderSheet("controls_lower_411_light", control = "Keypad") { setScreen() }
 
     @Test
     @Category(Screenshot::class)
-    fun theControlsAtTwoHundredPercentInLight() = render(
-        "controls_lower_320_font200_light",
-        beforeCapture = {
-            openControls()
-            scrollControls()
-        }
-    ) { setScreen(fontScale = 2f, width = 320.dp) }
+    fun theKeypadSheetAtTwoHundredPercentInLight() = renderSheet("controls_lower_320_font200_light", control = "Keypad") {
+        setScreen(fontScale = 2f, width = 320.dp)
+    }
+
+    @Test
+    @Category(Screenshot::class)
+    fun theInstructionSheet() = renderSheet("sheet_instruction_411_light", control = "Tell the agent") {
+        setScreen(state = LiveCallSamples.live.copy(instruction = "Ask whether a window seat is free"))
+    }
+
+    @Test
+    @Category(Screenshot::class)
+    fun theMarksSheet() = renderSheet("sheet_marks_411_light", control = "Marks") { setScreen() }
+
+    @Test
+    @Category(Screenshot::class)
+    fun theAudioSheet() = renderSheet("sheet_audio_411_light", control = "Audio") { setScreen() }
+
+    @Test
+    @Category(Screenshot::class)
+    fun theResultSheet() = renderSheet("sheet_result_411_light", control = "Result so far") { setScreen() }
 
     @Test
     @Category(Screenshot::class)
@@ -198,7 +209,7 @@ class LiveCallScreenshotTest {
         // At 200 % the transcript overflows its viewport, so it scrolls like a long conversation
         // does; at 411 dp the sample call fits and there is nothing to jump to.
         setScreen(fontScale = 2f, width = 320.dp)
-        scrollTranscriptTo("Transcript")
+        scrollTranscriptTo(LIVE_CAPTION)
         composeRule.onNodeWithText("Jump to live").assertExists()
         composeRule.onNodeWithText("Jump to the end").assertDoesNotExist()
     }
@@ -206,7 +217,7 @@ class LiveCallScreenshotTest {
     @Test
     fun anEndedCallJumpsToItsLastLine() {
         setScreen(state = LiveCallSamples.ended)
-        scrollTranscriptTo("Transcript")
+        scrollTranscriptTo(ENDED_CAPTION)
         composeRule.onNodeWithText("Jump to the end").assertExists()
         composeRule.onNodeWithText("Jump to live").assertDoesNotExist()
     }
@@ -215,7 +226,7 @@ class LiveCallScreenshotTest {
     @Category(Screenshot::class)
     fun theEndedCallScrolledUp() = render(
         "ended_scrolled_411_light",
-        beforeCapture = { scrollTranscriptTo("Transcript") }
+        beforeCapture = { scrollTranscriptTo(ENDED_CAPTION) }
     ) { setScreen(state = LiveCallSamples.ended) }
 
     /** An unconfirmed end is neither live nor recorded: the control just reaches the last turn. */
@@ -232,8 +243,9 @@ class LiveCallScreenshotTest {
     @Test
     fun anEndedCallNeverFoldsItsResultAway() {
         setScreen(state = LiveCallSamples.ended)
-        // The result is why the screen is open once the call is over: no disclosure stands over it.
-        composeRule.onNodeWithText("Audio and controls").assertDoesNotExist()
+        // The result is why the screen is open once the call is over: it is on screen without a
+        // tap, and the running call's controls are gone.
+        composeRule.onNodeWithText("Pause agent").assertDoesNotExist()
         composeRule
             .onNodeWithText("Table for two confirmed for Thursday at 21:00 under Rasulov.", substring = true)
             .assertExists()
@@ -264,7 +276,7 @@ class LiveCallScreenshotTest {
     @Test
     fun anAbsentStreamHasNoDropsFootnote() {
         setScreen(state = LiveCallSamples.live.copy(audio = AudioState()))
-        openControls()
+        openControl("Audio")
         composeRule
             .onNodeWithText("Playback audio this phone discarded on the current audio stream")
             .assertDoesNotExist()
@@ -415,8 +427,8 @@ class LiveCallScreenshotTest {
         assertTrue("the pinned action starts inside the screen", action.top < screen.bottom)
         scrollTranscriptTo("Call status unknown")
         composeRule.onNodeWithText("Call status unknown").assertIsDisplayed()
-        scrollTranscriptTo("Transcript")
-        composeRule.onNodeWithText("Transcript").assertIsDisplayed()
+        scrollTranscriptTo(UNCONFIRMED_EMPTY_CAPTION)
+        composeRule.onNodeWithText(UNCONFIRMED_EMPTY_CAPTION).assertIsDisplayed()
         scrollTranscriptTo("Call status unknown")
         composeRule.onNodeWithText("Show details").performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -449,27 +461,47 @@ class LiveCallScreenshotTest {
     @Test
     fun theInstructionFieldExplainsWhySendIsOff() {
         setScreen(state = LiveCallSamples.live.copy(instruction = ""))
-        openControls()
+        openControl("Tell the agent")
         composeRule.onNodeWithText("Type an instruction, then send.").assertExists()
     }
 
     /**
-     * An unknown control is disabled and says why: it is never an enabled button the daemon
-     * refuses. Hang-up is the exception, because ending a live call never depends on `/info`.
+     * An unknown control stays in the row, disabled, and says why: it is never an enabled button
+     * the daemon refuses. Hang-up is the exception, because ending a live call never depends on
+     * `/info`.
      */
     @Test
     fun anUnknownControlIsDisabledWithItsReasonWhileHangUpIsOffered() {
         setScreen(state = LiveCallSamples.live.copy(controls = LiveControls()))
         composeRule.onNodeWithText("Hang up").assertIsEnabled()
 
-        openControls()
+        // Each disabled control speaks the reason as its state, so the caption under the grid is
+        // drawn but not read a second time.
+        composeRule.onAllNodesWithText("Waiting for the daemon to say what this call supports.").assertCountEquals(0)
+        // The instruction's control does not open its sheet before its availability is known.
         composeRule
-            .onAllNodesWithText("Waiting for the daemon to say what this call supports.")
-            .onFirst()
-            .assertIsDisplayed()
-        // The instruction's field is not editable before its availability is known.
-        composeRule.onNodeWithText("Tell the agent").assertIsNotEnabled()
+            .onNodeWithText("Tell the agent")
+            .assertIsNotEnabled()
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.StateDescription,
+                    "Waiting for the daemon to say what this call supports."
+                )
+            )
         composeRule.onNodeWithText("Instruction").assertDoesNotExist()
+    }
+
+    /** A control this call does not support stays visible, disabled, with its own reason. */
+    @Test
+    fun anUnsupportedControlStaysVisibleAndSaysWhy() {
+        setScreen(state = LiveCallSamples.live.copy(controls = ALL_CONTROLS.copy(dtmf = ControlAvailability.DISABLED)))
+        composeRule
+            .onNodeWithText("Keypad")
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Not supported on this call"))
+        composeRule.onNodeWithText("The dimmed controls are not supported on this call.").assertIsDisplayed()
+        composeRule.onNodeWithText("Marks").assertIsEnabled()
     }
 
     /**
@@ -542,56 +574,89 @@ class LiveCallScreenshotTest {
     fun sendingTheInstructionCallsTheAgent() {
         var sends = 0
         setScreen(state = LiveCallSamples.live.copy(instruction = "ask for Thursday"), onSendInstruction = { sends++ })
-        openControls()
+        openControl("Tell the agent")
         composeRule.onNodeWithContentDescription("Send instruction").performScrollTo().performClick()
         assertEquals(1, sends)
     }
 
     /**
-     * The compact layout's own promise: with the secondary controls folded away, a real turn stays on screen at
-     * 320 dp and 200 % text, and the controls it hides are one row away.
+     * The transcript is the screen: at 320 dp and 200 % text a real turn stays on screen, the audio
+     * numbers wait behind their control, and the hang-up sits outside the transcript's scroll.
      */
     @Test
     fun theTranscriptKeepsAReadableViewportAtTwoHundredPercent() {
         setScreen(fontScale = 2f, width = 320.dp)
         composeRule.onNodeWithText("Let me check the…", substring = true).assertIsDisplayed()
-        // Folded, the audio card is not composed at all.
+        // Behind its control, the audio sheet is not composed at all.
         composeRule.onNodeWithText("Playback drops").assertDoesNotExist()
-        composeRule.onNodeWithText("Audio and controls").assertIsDisplayed()
-        openControls()
+        val transcript = composeRule.onNodeWithTag(TRANSCRIPT_LIST_TAG).getUnclippedBoundsInRoot()
+        val hangUp = composeRule.onNodeWithText("Hang up").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("the hang-up sits under the transcript, not in it", hangUp.top >= transcript.bottom)
+        openControl("Audio")
         composeRule.onNodeWithText("Playback drops").assertExists()
-        composeRule.onNodeWithText("Audio and controls").assertIsDisplayed()
     }
 
+    /** The open sheet is saved state: recreating the screen brings the same sheet back. */
     @Test
-    fun theControlsDisclosureSaysWhichWayItGoes() {
-        setScreen()
-        composeRule.onNodeWithText("Audio and controls").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Show controls")
-        )
-        openControls()
-        composeRule.onNodeWithText("Audio and controls").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Hide controls")
-        )
+    fun anOpenSheetSurvivesRecreation() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            PhonxietyTheme(dynamicColor = false) {
+                LiveCallScreen(
+                    state = LiveCallSamples.live,
+                    onBack = {},
+                    onInstructionChange = {},
+                    onSendInstruction = {},
+                    onTogglePause = {},
+                    onSummarize = {},
+                    onDtmf = {},
+                    onMark = {},
+                    onHangUp = {},
+                    onConfirmHangUp = {},
+                    onDismissHangUp = {},
+                    onReload = {},
+                    onOpenCallScreen = {},
+                    onRetryHangUp = {},
+                    onOpenDetail = {},
+                    nowEpochMs = NOW
+                )
+            }
+        }
+        openControl("Keypad")
+        composeRule.onNode(sheetTitled("Keypad")).assertExists()
+
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+
+        composeRule.onNode(sheetTitled("Keypad")).assertExists()
+        composeRule.onNodeWithText("#").assertExists()
     }
 
-    private fun openControls() {
-        composeRule.onNodeWithText("Audio and controls").performClick()
+    /** Every control but Pause opens a sheet; this taps the control with that label. */
+    private fun openControl(label: String) {
+        composeRule.onNodeWithText(label).performClick()
         composeRule.waitForIdle()
     }
 
-    /** The controls' own scroll container: reach its last card, not a screen-height swipe. */
-    private fun scrollControls() {
-        composeRule.onNodeWithText("Show keypad").performScrollTo()
-        composeRule.waitForIdle()
+    /** The sheet's frame names its pane after its title. */
+    private fun sheetTitled(title: String): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, title)
+
+    /** A sheet is its own window: the capture and the gate run on the sheet, not on the screen. */
+    private fun renderSheet(name: String, control: String, content: () -> Unit) {
+        content()
+        openControl(control)
+        composeRule.pinAnimationFrame()
+        val sheet = composeRule.onNode(sheetTitled(control))
+        sheet.captureRoboImage("src/test/screenshots/live_call_$name.png")
+        sheet.assertAccessible()
     }
 
     /**
-     * A hang-up the daemon refuses leaves the call running: its failure may never be folded away
-     * behind the same disclosure that holds the retry.
+     * A hang-up the daemon refuses leaves the call running: its failure is on the screen itself,
+     * never inside a sheet, and the controls stay pinned beside it.
      */
     @Test
-    fun aFailedHangUpStaysVisibleWhileControlsAreFolded() {
+    fun aFailedHangUpStaysOnTheScreenBesideTheControls() {
         val state = mutableStateOf(LiveCallSamples.live)
         composeRule.setContent {
             PhonxietyTheme(dynamicColor = false) {
@@ -635,14 +700,19 @@ class LiveCallScreenshotTest {
         composeRule.onNodeWithText("Hang up").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onAllNodesWithText("Hang up").onLast().performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitForIdle()
-        // Folded controls by default, and the failure is still on screen.
+        // No sheet is open, and the failure is on screen next to the pinned controls.
         composeRule.onNodeWithText("the bridge service is not running").assertIsDisplayed()
-        composeRule.onNodeWithText("Audio and controls").assertIsDisplayed()
+        composeRule.onNodeWithText("Keypad").assertIsDisplayed()
     }
 
     private companion object {
         const val SCREEN_TAG = "live_call_capture"
         const val NOW = 1_764_000_074_000L
+
+        /** The line above the first turn of each sample. */
+        const val LIVE_CAPTION = "5 turns"
+        const val ENDED_CAPTION = "Ended · 5 turns"
+        const val UNCONFIRMED_EMPTY_CAPTION = "The call's end was not confirmed · 0 turns"
     }
 }
 

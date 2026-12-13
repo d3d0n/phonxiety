@@ -3,7 +3,6 @@ package com.phonxiety.bridge.feature.lab
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.res.stringResource
-import com.phonxiety.bridge.designsystem.component.StatTone
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.model.LinkTestResult
 import java.text.DateFormat
@@ -84,17 +83,11 @@ internal fun LinkTestResult.tone(): StatusTone = when {
     else -> StatusTone.NEUTRAL
 }
 
-internal fun LinkTestResult.p95Tone(): StatTone {
-    val value = p95 ?: return StatTone.NEUTRAL
-    return when {
-        value > 400 -> StatTone.NEGATIVE
-        value > 200 -> StatTone.WARNING
-        else -> StatTone.POSITIVE
-    }
-}
+/** The unit of every latency the lab shows, written once. */
+internal const val MILLIS_UNIT = "ms"
 
 /** A latency in a monospace slot: a narrow no-break space keeps the unit close to the digits. */
-internal fun monoMillis(millis: Long): String = "$millis\u202Fms"
+internal fun monoMillis(millis: Long): String = "$millis\u202F$MILLIS_UNIT"
 
 /** `32\u00A0kbit/s`; one decimal below 10 so a 1 500 bit/s run is not reported as 1 kbit/s. */
 internal fun rateLabel(bps: Long): String {

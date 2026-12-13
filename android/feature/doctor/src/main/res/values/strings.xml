@@ -3,9 +3,9 @@
     <!-- Screen and summary -->
     <string name="doctor_title">Doctor</string>
     <string name="doctor_card_summary">Self-check</string>
-    <plurals name="doctor_status_needs_fix">
-        <item quantity="one">%1$d check needs a fix</item>
-        <item quantity="other">%1$d checks need a fix</item>
+    <plurals name="doctor_verdict_needs_fix">
+        <item quantity="one">%1$d of %2$d checks needs a fix</item>
+        <item quantity="other">%1$d of %2$d checks need a fix</item>
     </plurals>
     <string name="doctor_status_not_checked">Not checked yet</string>
     <plurals name="doctor_summary_passed">
@@ -14,14 +14,11 @@
     </plurals>
     <plurals name="doctor_summary_all_pass">
         <item quantity="one">%1$d check passes</item>
-        <item quantity="other">%1$d checks pass</item>
+        <item quantity="other">All %1$d checks pass</item>
     </plurals>
     <string name="doctor_summary_line_unknown">Doctor could not read enough to judge. Check again after granting root access.</string>
     <string name="doctor_summary_line_call">A call is running. Fixes that would drop it stay blocked until the call ends.</string>
-    <plurals name="doctor_summary_line_needs_fix">
-        <item quantity="one">%1$d check needs a fix. Automatic fixes already ran; the rest explain their effect before they act.</item>
-        <item quantity="other">%1$d checks need a fix. Automatic fixes already ran; the rest explain their effect before they act.</item>
-    </plurals>
+    <string name="doctor_summary_line_needs_fix">Automatic fixes already ran; the rest explain their effect before they act.</string>
     <string name="doctor_summary_reading">Reading the phone and the daemon…</string>
     <string name="doctor_read_error_title">The phone could not be read</string>
     <string name="doctor_read_error_message">Check that the root manager is running, then run the checks again.</string>
@@ -35,6 +32,13 @@
     <string name="doctor_group_device">Device</string>
     <string name="doctor_group_link">Link</string>
     <string name="doctor_group_daemon">Daemon</string>
+    <string name="doctor_section_checks">All checks</string>
+    <plurals name="doctor_group_passed">
+        <item quantity="one">%1$d of %2$d passes</item>
+        <item quantity="other">%1$d of %2$d pass</item>
+    </plurals>
+    <string name="doctor_group_expanded">Expanded</string>
+    <string name="doctor_group_collapsed">Collapsed</string>
 
     <!-- Row titles -->
     <string name="doctor_row_root_provider">Root provider</string>
@@ -219,7 +223,6 @@
     <!-- Change log -->
     <string name="doctor_card_changes">What Doctor changed</string>
     <string name="doctor_changes_none">Doctor has not changed anything yet.</string>
-    <string name="doctor_change_line">%1$s  %2$s</string>
 
     <!-- Recovery -->
     <string name="doctor_card_recovery">Recovery guides</string>

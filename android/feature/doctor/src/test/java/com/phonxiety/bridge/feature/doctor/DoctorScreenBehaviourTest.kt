@@ -81,25 +81,57 @@ class DoctorScreenBehaviourTest {
         composeRule.onAllNodesWithText("pair by address instead", substring = true).onFirst().assertExists()
     }
 
+    /**
+     * The exit passes, so it waits in its closed group; opening the group shows its words, and the
+     * row opens the detail that keeps the raw record behind Details.
+     */
     @Test
     fun theLastProcessExitLeadsWithWordsAndKeepsTheRecordBehindDetails() {
+        var state by mutableStateOf(DoctorSamples.severalFailures().copy(selected = null))
         composeRule.setContent {
             PhonxietyTheme(dynamicColor = false) {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    DoctorScreen(state = DoctorSamples.severalFailures(), callbacks = DoctorCallbacks())
+                    DoctorScreen(
+                        state = state,
+                        callbacks = DoctorCallbacks(onSelect = { state = state.copy(selected = it) })
+                    )
                 }
             }
         }
 
+        composeRule.onAllNodesWithText("Last process exit").assertCountEquals(0)
         composeRule.onAllNodesWithText("reason_16", substring = true).assertCountEquals(0)
+        composeRule.onNodeWithText("Device").performScrollTo().performClick()
         // "Updated" is Android's own reason, then the moment in the phone's locale.
         composeRule.onAllNodesWithText("Updated · ", substring = true).onFirst().performScrollTo()
             .assertIsDisplayed()
 
+        composeRule.onNodeWithText("Last process exit").performScrollTo().performClick()
         composeRule.onNodeWithContentDescription("Details: Last process exit", substring = true)
             .performScrollTo()
             .performClick()
         composeRule.onAllNodesWithText("reason_16", substring = true).onFirst().assertExists()
+    }
+
+    /** A check that needs attention is listed once, under the verdict, even with its group open. */
+    @Test
+    fun aProblemIsListedOnceWhenItsGroupOpens() {
+        composeRule.setContent {
+            PhonxietyTheme(dynamicColor = false) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    DoctorScreen(
+                        state = DoctorSamples.severalFailures().copy(selected = null),
+                        callbacks = DoctorCallbacks()
+                    )
+                }
+            }
+        }
+
+        composeRule.onAllNodesWithText("Relay configuration").assertCountEquals(1)
+        composeRule.onAllNodesWithText("Daemon process").assertCountEquals(0)
+        composeRule.onNodeWithText("Daemon").performScrollTo().performClick()
+        composeRule.onAllNodesWithText("Daemon process").assertCountEquals(1)
+        composeRule.onAllNodesWithText("Relay configuration").assertCountEquals(1)
     }
 
     @Test

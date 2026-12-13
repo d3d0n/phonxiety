@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -28,7 +29,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
@@ -64,9 +64,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * One call's record: the finished call at 411 dp light and dark and at 320 dp with 200 % text, the
- * running call, the offline copy, the lower sections, the long and missing result rows, each
- * recording state at 411 dp light and at 320 dp with 200 % text, and the delete dialog. Every capture
- * runs the accessibility gate first.
+ * running call, the offline copy, the lower sections, the long and missing result rows, the docked
+ * recording player in each state at 411 dp light and at 320 dp with 200 % text, the overflow menu
+ * and the delete dialog. Every capture runs the accessibility gate first.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -95,6 +95,8 @@ class CallDetailScreenshotTest {
         dark: Boolean = false,
         fontScale: Float = 1f,
         width: Dp = 411.dp,
+        onDownloadAudio: () -> Unit = {},
+        onShareTranscript: () -> Unit = {},
         onRequestDelete: () -> Unit = {},
         onDismissDelete: () -> Unit = {},
         onConfirmDelete: () -> Unit = {}
@@ -119,11 +121,11 @@ class CallDetailScreenshotTest {
                             onLoadMoreTranscript = {},
                             onMark = {},
                             onOpenLive = {},
-                            onDownloadAudio = {},
+                            onDownloadAudio = onDownloadAudio,
                             onTogglePlayback = {},
                             onSeek = {},
                             onShareAudio = {},
-                            onShareTranscript = {},
+                            onShareTranscript = onShareTranscript,
                             onRequestDelete = onRequestDelete,
                             onDismissDelete = onDismissDelete,
                             onConfirmDelete = onConfirmDelete
@@ -189,7 +191,7 @@ class CallDetailScreenshotTest {
     fun theLowerSections() = render(
         "lower_411_light",
         beforeCapture = {
-            scrollToNode("Delete this call")
+            scrollToNode("Show technical details")
             composeRule.waitForIdle()
         }
     ) { setScreen(finished()) }
@@ -199,7 +201,7 @@ class CallDetailScreenshotTest {
     fun theLowerSectionsAtTwoHundredPercentInLight() = render(
         "lower_320_font200_light",
         beforeCapture = {
-            scrollToNode("Delete this call")
+            scrollToNode("Show technical details")
             composeRule.waitForIdle()
         }
     ) { setScreen(finished(), fontScale = 2f, width = 320.dp) }
@@ -321,11 +323,12 @@ class CallDetailScreenshotTest {
     @Test
     fun theHeaderShowsTheWholeNumberAndNoDanglingSeparator() {
         setScreen(finished())
-        // The header and the brief both show the whole number, and neither is masked.
+        // The top bar and the brief both show the whole number, and neither is masked.
+        scrollToNode("Number")
         composeRule.onAllNodesWithText(formatPhoneNumber("+998901234567"), substring = true)
             .assertCountEquals(2)
         composeRule.onNodeWithText("··", substring = true).assertDoesNotExist()
-        composeRule.onNodeWithText("Bella Napoli").assertExists()
+        composeRule.onNodeWithText("Bella Napoli", substring = true).assertExists()
     }
 
     @Test
@@ -372,6 +375,7 @@ class CallDetailScreenshotTest {
         scrollToNode("Show technical details")
         composeRule.onNodeWithText("Show technical details").performClick()
         composeRule.waitForIdle()
+        scrollToNode("Call ID")
         composeRule.onNodeWithText("Call ID").assertExists()
         composeRule.onNodeWithText("call-1").assertExists()
     }
@@ -380,9 +384,11 @@ class CallDetailScreenshotTest {
     fun everyDurationUsesTheElapsedFormatter() {
         setScreen(finished())
         // The call is an elapsed timer (MM:SS); its limits are prose durations with a no-break space.
-        composeRule.onNodeWithText("01:00").assertExists()
+        scrollToNode("Longest call")
         composeRule.onNodeWithText("15\u00A0min").assertExists()
         composeRule.onNodeWithText("1\u00A0min").assertExists()
+        scrollToNode("Duration")
+        composeRule.onNodeWithText("01:00").assertExists()
         composeRule.onNodeWithText("1m 00s").assertDoesNotExist()
         composeRule.onNodeWithText("60\u00A0s").assertDoesNotExist()
     }
@@ -396,69 +402,77 @@ class CallDetailScreenshotTest {
                 loading = false
             )
         )
-        // One mapping for the far end: the header reads "Person", never the daemon's key.
-        composeRule.onNodeWithText("Person").assertExists()
-        composeRule.onNodeWithText("person").assertDoesNotExist()
+        // One mapping for the far end: the caption reads "Person", never the daemon's key.
+        composeRule.onNodeWithText("Person", substring = true).assertExists()
+        composeRule.onNodeWithText("person", substring = true).assertDoesNotExist()
     }
 
     /**
-     * The recording card in each state, across the decision-10 matrix. The recording section is
-     * brought into the viewport first, so a 200 % image shows the card's own words instead of the
-     * top of the call.
+     * The docked recording player in each state, across the decision-10 matrix. The player sits
+     * outside the scroll, so the anchor only has to be on screen; nothing is scrolled to reach it.
      */
     private fun captureRecording(
         name: String,
         state: CallDetailUiState,
-        anchor: String,
+        anchor: SemanticsMatcher,
         dark: Boolean = false,
         fontScale: Float = 1f,
         width: Dp = 411.dp
     ) = render(
         name,
-        beforeCapture = {
-            scrollToNode("Recording")
-            composeRule.onNodeWithText(anchor).performScrollTo().assertIsDisplayed()
-        }
+        beforeCapture = { composeRule.onNode(anchor).assertIsDisplayed() }
     ) { setScreen(state, dark = dark, fontScale = fontScale, width = width) }
 
     @Test
     @Category(Screenshot::class)
-    fun theRecordingCardOffersTheDownloadWhileTheFileIsOnTheBridge() = captureRecording("recording_remote_411_light", remoteRecording(), DOWNLOAD_BUTTON)
+    fun theRecordingCardOffersTheDownloadWhileTheFileIsOnTheBridge() = captureRecording(
+        "recording_remote_411_light",
+        remoteRecording(),
+        hasContentDescription(DOWNLOAD_BUTTON)
+    )
 
     @Test
     @Category(Screenshot::class)
     fun theRemoteRecordingAtTwoHundredPercentInLight() = captureRecording(
         "recording_remote_320_font200_light",
         remoteRecording(),
-        DOWNLOAD_BUTTON,
+        hasContentDescription(DOWNLOAD_BUTTON),
         fontScale = 2f,
         width = 320.dp
     )
 
     @Test
     @Category(Screenshot::class)
-    fun theRecordingCardReportsTheTransferWhileItRuns() = captureRecording("recording_downloading_411_light", finished(), DOWNLOADING_SUBTITLE)
+    fun theRecordingCardReportsTheTransferWhileItRuns() = captureRecording(
+        "recording_downloading_411_light",
+        finished(),
+        hasText(DOWNLOADING_SUBTITLE)
+    )
 
     @Test
     @Category(Screenshot::class)
     fun theRunningDownloadAtTwoHundredPercentInLight() = captureRecording(
         "recording_downloading_320_font200_light",
         finished(),
-        DOWNLOADING_SUBTITLE,
+        hasText(DOWNLOADING_SUBTITLE),
         fontScale = 2f,
         width = 320.dp
     )
 
     @Test
     @Category(Screenshot::class)
-    fun theRecordingCardSaysSavedOnlyOnceTheFileIsHere() = captureRecording("recording_saved_411_light", savedRecording(), SAVED_SUBTITLE)
+    fun theRecordingCardSaysSavedOnlyOnceTheFileIsHere() = captureRecording(
+        "recording_saved_411_light",
+        savedRecording(),
+        hasText(SAVED_SUBTITLE)
+    )
 
     @Test
     @Category(Screenshot::class)
     fun theSavedRecordingAtTwoHundredPercentInLight() = captureRecording(
         "recording_saved_320_font200_light",
         savedRecording(),
-        SAVED_SUBTITLE,
+        hasText(SAVED_SUBTITLE),
         fontScale = 2f,
         width = 320.dp
     )
@@ -466,37 +480,33 @@ class CallDetailScreenshotTest {
     @Test
     fun theRecordingSubtitleFollowsTheDownload() {
         setScreen(finished().copy(audio = CallAudioUiState()))
-        scrollToNode("Recording")
         composeRule.onNodeWithText("Saved on this phone.").assertDoesNotExist()
-        composeRule.onNodeWithText("Download the recording").assertExists()
+        composeRule.onNodeWithContentDescription("Download the recording").assertExists()
     }
 
     @Test
     fun aRunningDownloadSaysSoInsteadOfClaimingTheFile() {
         setScreen(finished())
-        scrollToNode("Recording")
-        composeRule.onNodeWithText("Downloading from the bridge…").assertExists()
+        composeRule.onNodeWithText("Downloading from the bridge…").assertIsDisplayed()
         composeRule.onNodeWithText("Saved on this phone.").assertDoesNotExist()
     }
 
     @Test
     fun aSavedRecordingSaysTheFileIsOnThisPhone() {
         setScreen(finished().copy(audio = CallAudioUiState(filePath = "/tmp/call-1.m4a", prepared = true)))
-        scrollToNode("Recording")
-        composeRule.onNodeWithText("Saved on this phone.").assertExists()
-        composeRule.onNodeWithText("Download the recording").assertDoesNotExist()
+        composeRule.onNodeWithText("Saved on this phone.").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Download the recording").assertDoesNotExist()
     }
 
     @Test
     fun theSeekBarKeepsItsWidthAtTwoHundredPercent() {
         setScreen(savedRecording(), fontScale = 2f, width = 320.dp)
-        scrollToNode("Recording")
-        composeRule.onNodeWithText(SAVED_SUBTITLE).performScrollTo()
+        // The player is docked under the scroll: its seek bar is on screen without scrolling.
         val seek = composeRule.onNodeWithTag(RECORDING_SEEK_TAG).fetchSemanticsNode()
         val width = with(composeRule.density) { seek.size.width.toDp() }
         // Beside a 200 % time readout the bar used to shrink to its thumb.
         assertTrue("the seek bar is $width wide on a 320 dp screen", width >= 160.dp)
-        composeRule.onNodeWithText("00:12").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("00:12").assertIsDisplayed()
         composeRule.onNodeWithText("03:00").assertIsDisplayed()
     }
 
@@ -515,7 +525,6 @@ class CallDetailScreenshotTest {
                 )
             )
         )
-        scrollToNode("Recording")
         val slider = composeRule.onNodeWithContentDescription("Recording position")
         slider.assertExists()
         slider.assert(hasStateDescription("00:12 of 03:00"))
@@ -524,16 +533,36 @@ class CallDetailScreenshotTest {
     }
 
     @Test
-    fun theDeleteButtonOnlyAsksAndNeverDeletes() {
+    fun theDeleteActionOnlyAsksAndNeverDeletes() {
         var requests = 0
         var deletes = 0
         setScreen(finished(), onRequestDelete = { requests++ }, onConfirmDelete = { deletes++ })
-        scrollToNode("Delete this call")
-        // A semantics click starts no ripple, so the capture does not depend on animation timing.
-        composeRule.onNodeWithText("Delete this call").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithContentDescription("More actions").performClick()
+        // A semantics click starts no ripple, so the result does not depend on animation timing.
+        composeRule.onNodeWithText("Delete").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitForIdle()
         assertEquals(1, requests)
         assertEquals(0, deletes)
+    }
+
+    @Test
+    fun theOverflowMenuSharesTheTranscript() {
+        var shares = 0
+        setScreen(finished(), onShareTranscript = { shares++ })
+        composeRule.onNodeWithContentDescription("More actions").performClick()
+        composeRule.onNodeWithText("Share transcript").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertEquals(1, shares)
+    }
+
+    @Test
+    fun thePlayButtonFetchesARecordingStillOnTheBridge() {
+        var downloads = 0
+        setScreen(remoteRecording(), onDownloadAudio = { downloads++ })
+        composeRule.onNodeWithContentDescription("Download the recording")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertEquals(1, downloads)
     }
 
     @Test

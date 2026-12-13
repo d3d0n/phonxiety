@@ -21,10 +21,6 @@
     <string name="designsystem_step_failed">Failed</string>
     <string name="designsystem_step_not_started">Not started</string>
 
-    <string name="designsystem_path_direct">Direct</string>
-    <string name="designsystem_path_relay">Relay</string>
-    <string name="designsystem_path_offline">Offline</string>
-    <string name="designsystem_path_unknown">Unknown</string>
 
     <string name="designsystem_privileged_capture_audio">Capture audio output</string>
     <string name="designsystem_privileged_modify_phone_state">Modify phone state</string>

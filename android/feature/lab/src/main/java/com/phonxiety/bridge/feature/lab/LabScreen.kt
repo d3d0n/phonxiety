@@ -3,14 +3,13 @@ package com.phonxiety.bridge.feature.lab
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -39,6 +38,7 @@ import com.phonxiety.bridge.feature.lab.cards.AudioCard
 import com.phonxiety.bridge.feature.lab.cards.CodecTrialCard
 import com.phonxiety.bridge.feature.lab.cards.DiagnosticsCard
 import com.phonxiety.bridge.feature.lab.cards.FrameTapCard
+import com.phonxiety.bridge.feature.lab.cards.LinkHistorySection
 import com.phonxiety.bridge.feature.lab.cards.LinkTestCard
 import com.phonxiety.bridge.feature.lab.cards.LogCard
 import com.phonxiety.bridge.feature.lab.cards.ProbeCard
@@ -195,18 +195,33 @@ fun LabScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(vertical = 4.dp)
         ) {
+            // The link test leads; the other measured results follow in the same row shape, then
+            // the call tools, then the records. Dividers group, no section has a surface.
             LinkTestCard(state.link, callbacks)
-            ProbeCard(state.probe, callbacks)
-            AudioCard(state, callbacks)
-            TestCallCard(state, callbacks)
-            state.testCall.result?.let { result -> TestCallResultCard(result, callbacks.onOpenCall) }
+            if (state.link.history.isNotEmpty()) {
+                HorizontalDivider()
+                LinkHistorySection(state.link.history)
+            }
+            HorizontalDivider()
             CodecTrialCard(state.trial, callbacks)
-            DiagnosticsCard(state.diagnostics, callbacks)
-            LogCard(state.logs, callbacks)
+            HorizontalDivider()
+            ProbeCard(state.probe, callbacks)
+            HorizontalDivider()
+            AudioCard(state, callbacks)
+            HorizontalDivider()
+            TestCallCard(state, callbacks)
+            state.testCall.result?.let { result ->
+                HorizontalDivider()
+                TestCallResultCard(result, callbacks.onOpenCall)
+            }
+            HorizontalDivider()
             FrameTapCard(state.frameTap, callbacks)
+            HorizontalDivider()
+            LogCard(state.logs, callbacks)
+            HorizontalDivider()
+            DiagnosticsCard(state.diagnostics, callbacks)
         }
     }
     if (state.testCall.confirming) {
@@ -226,7 +241,7 @@ fun LabScreen(
                 )
             },
             confirmButton = {
-                Button(onClick = callbacks.onConfirmTestCall) {
+                TextButton(onClick = callbacks.onConfirmTestCall) {
                     Text(stringResource(R.string.lab_test_dialog_confirm))
                 }
             },

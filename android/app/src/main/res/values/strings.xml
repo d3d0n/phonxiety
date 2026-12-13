@@ -13,5 +13,8 @@
     <!-- The link strip above the navigation suite: it reports, and only while it matters -->
     <string name="link_strip_offline">No link to the computer</string>
     <string name="link_strip_connecting">Reconnecting…</string>
+    <string name="link_strip_direct">Direct</string>
+    <string name="link_strip_relay">Relay</string>
+    <string name="link_strip_unknown">Unknown</string>
     <string name="link_strip_rtt">%1$d&#160;ms</string>
 </resources>

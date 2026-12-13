@@ -142,7 +142,7 @@ class OnboardingExtrasScreenshotTest {
     @Config(sdk = [35], qualifiers = "w411dp-h4000dp-xxhdpi")
     fun theScrolledLowerSection() {
         setScreen(OnboardingUiState(wizard = requireNotNull(OnboardingSamples.states["ready_to_install"])))
-        composeRule.onNodeWithText("Show steps").performScrollTo()
+        composeRule.onNodeWithText("Call audio goes between this phone and your computer.").performScrollTo()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(SCREEN_TAG)
             .captureRoboImage("src/test/screenshots/wizard_lower_411_light.png")

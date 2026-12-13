@@ -18,6 +18,8 @@
     <string name="updates_status_update_available">Update available</string>
     <string name="updates_status_up_to_date">Up to date</string>
     <string name="updates_status_unknown">Unknown</string>
+    <string name="updates_status_not_installed">Not installed</string>
+    <string name="updates_status_reboot_needed">Reboot needed</string>
 
     <!-- A call in progress blocks every action that would end it. -->
     <string name="updates_call_active_summary">A call is running. Changes that would end it stay blocked until the call ends.</string>
@@ -43,16 +45,15 @@
     <string name="updates_target_app">App</string>
     <string name="updates_target_module">Module</string>
     <string name="updates_target_daemon">Daemon</string>
-    <string name="updates_row_installed">Installed</string>
-    <string name="updates_row_available">Available</string>
-    <string name="updates_row_needs_at_least">Needs at least</string>
-    <string name="updates_module_state">Module</string>
     <string name="updates_module_disabled">Disabled</string>
+    <string name="updates_version_change">%1$s → %2$s</string>
+    <string name="updates_version_installed_latest">%1$s installed, %2$s latest</string>
+    <string name="updates_version_available">%1$s available</string>
+    <string name="updates_version_daemon">%1$s, needs %2$s or newer</string>
+    <string name="updates_version_daemon_unknown">Needs %1$s or newer</string>
 
     <!-- Compatibility -->
-    <string name="updates_compatibility_title">Compatibility</string>
-    <string name="updates_compatibility_ok">This phone, the module and the daemon agree on every version this release needs.</string>
-    <string name="updates_compatibility_bad_pill">Incompatible</string>
+    <string name="updates_compatibility_title">This release does not fit this setup</string>
 
     <!-- Why a version does not fit; every one names the next step. -->
     <string name="updates_note_android_version">This release needs %1$s (API %2$d). This phone runs %3$s (API %4$d).</string>
@@ -94,7 +95,6 @@
     <string name="updates_install_module_support">Installs the module as root.</string>
     <string name="updates_module_building">Rebuilding the module…</string>
     <string name="updates_module_installing">Installing the module…</string>
-    <string name="updates_module_reboot_pill">Reboot needed</string>
     <string name="updates_module_reboot_detail">The module is installed. Reboot this phone to mount the new overlay.</string>
 
     <!-- The daemon runs on the computer, so its row holds the commands, never a button. -->
@@ -108,6 +108,10 @@
 
     <!-- Rollback -->
     <string name="updates_rollback_title">Rollback</string>
+    <string name="updates_rollback_row_app">Previous app %1$s</string>
+    <string name="updates_rollback_row_module">Previous release %1$s, with its module</string>
+    <string name="updates_rollback_row_unavailable">Not available</string>
+    <string name="updates_rollback_row_pending">A rollback is unfinished</string>
     <string name="updates_rollback_app_only_explanation">The APK replaced by the last update is kept in app files. Reinstalling it is a downgrade, which needs root.</string>
     <string name="updates_rollback_with_module_explanation">Android refuses an app-only downgrade: the system image carries module %1$s, newer than %2$s. The rollback is one step: reinstall module %2$s as root, remove the app update that shadows it, then reboot this phone.</string>
     <string name="updates_rollback_action_app">Reinstall the previous app</string>

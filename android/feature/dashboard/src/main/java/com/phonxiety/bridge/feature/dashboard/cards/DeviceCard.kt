@@ -1,61 +1,63 @@
 package com.phonxiety.bridge.feature.dashboard.cards
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatTone
 import com.phonxiety.bridge.feature.dashboard.R
 import com.phonxiety.bridge.model.DeviceState
+import java.text.NumberFormat
 
+/** The phone's own health, one row per fact; a value is coloured only when it is not normal. */
 @Composable
-internal fun DeviceCard(device: DeviceState, simOperator: String?) {
+internal fun PhoneSection(device: DeviceState, simOperator: String?) {
+    val locale = LocalConfiguration.current.locales[0]
     Section(title = stringResource(R.string.dashboard_phone_title)) {
+        ValueRow(
+            label = stringResource(R.string.dashboard_battery),
+            value = device.batteryPercent
+                ?.let { NumberFormat.getPercentInstance(locale).format(it / 100.0) }
+                ?: MISSING_VALUE,
+            mono = true,
+            supporting = when (device.charging) {
+                true -> stringResource(R.string.dashboard_charging)
+                false -> stringResource(R.string.dashboard_on_battery)
+                null -> null
+            }
+        )
         val thermal = device.thermal
-        TileRow {
-            StatTile(
-                label = stringResource(R.string.dashboard_battery),
-                value = device.batteryPercent?.toString() ?: MISSING_VALUE,
-                mono = true,
-                caption = when (device.charging) {
-                    true -> stringResource(R.string.dashboard_charging)
-                    false -> stringResource(R.string.dashboard_on_battery)
-                    null -> null
-                },
-                unit = if (device.batteryPercent != null) "%" else null
-            )
-            StatTile(
-                label = stringResource(R.string.dashboard_thermal),
-                value = thermal?.let { thermalLabel(it) } ?: MISSING_VALUE,
-                tone = when (thermalState(thermal)) {
-                    ThermalState.NONE, ThermalState.UNKNOWN -> StatTone.NEUTRAL
-                    ThermalState.WARM, ThermalState.HOT -> StatTone.WARNING
-                }
-            )
-            StatTile(
-                label = stringResource(R.string.dashboard_doze),
-                value = when (device.dozeExempt) {
-                    true -> stringResource(R.string.dashboard_doze_exempt)
-                    false -> stringResource(R.string.dashboard_doze_limited)
-                    null -> MISSING_VALUE
-                },
-                mono = device.dozeExempt != null,
-                tone = if (device.dozeExempt == true) StatTone.POSITIVE else StatTone.NEUTRAL
-            )
-        }
+        ValueRow(
+            label = stringResource(R.string.dashboard_thermal),
+            value = thermal?.let { thermalLabel(it) } ?: MISSING_VALUE,
+            tone = when (thermalState(thermal)) {
+                ThermalState.NONE, ThermalState.UNKNOWN -> StatTone.NEUTRAL
+                ThermalState.WARM, ThermalState.HOT -> StatTone.WARNING
+            }
+        )
+        ValueRow(
+            label = stringResource(R.string.dashboard_doze),
+            value = when (device.dozeExempt) {
+                true -> stringResource(R.string.dashboard_doze_exempt)
+                false -> stringResource(R.string.dashboard_doze_limited)
+                null -> MISSING_VALUE
+            },
+            tone = if (device.dozeExempt == false) StatTone.WARNING else StatTone.NEUTRAL
+        )
         val network = device.network
         if (network != null || device.wifiRssi != null) {
-            KeyValueRow(
+            ValueRow(
                 label = stringResource(R.string.dashboard_network),
-                value = listOfNotNull(
-                    network?.let { networkLabel(it) },
-                    device.wifiRssi?.let { formatDbm(it) }
-                ).joinToString(" · ")
+                value = joinLine(
+                    listOfNotNull(
+                        network?.let { LinePart(networkLabel(it)) },
+                        device.wifiRssi?.let { LinePart(formatDbm(it), mono = true) }
+                    )
+                )
             )
         }
         if (simOperator != null) {
-            KeyValueRow(label = stringResource(R.string.dashboard_sim), value = simOperator)
+            ValueRow(label = stringResource(R.string.dashboard_sim), value = simOperator)
         }
     }
 }

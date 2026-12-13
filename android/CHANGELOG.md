@@ -5,14 +5,20 @@
 - **Calls start from the computer only.** The phone no longer has the New call screen or Call again on a finished call. The test call in the test lab stays.
 - The daemon settings lose Ring timeout, Max call length, Default result fields and Default constraints. They applied only to calls started from the phone.
 
-## Home and Settings
+## New look
 
-- The Actions card is gone from Home. Doctor and Updates open from Settings, under Maintenance. The link test is in the test lab.
-
-## Less on every screen
-
-- Status pills that repeated the text beside them are gone: Idle, No stream, All granted, Loaded, Checking and the like. A pill now means a state worth noticing: a call in progress, a failure, a warning, a test verdict.
-- Captions that only restated a title or a button are gone from Home, Calls, the live call, the test lab, Doctor, Updates, Settings and setup.
+- **Lists instead of cards.** Screens are flat sections with thin dividers. Text is in the system sans; numbers, versions and IDs stay in mono. Section labels are no longer uppercase.
+- **Status is a dot and a word.** A pill now means only a call in progress.
+- **Home** opens with the link state as one large word (Linked, Connecting, Offline, Not paired) and a line with the path, transport, latency and uptime. The Actions card is gone. Missing permissions are one row that opens Doctor.
+- **Calls** rows have two lines: the number and date, then the outcome and the summary. Filters are one row that scrolls sideways.
+- **A call record** shows the result first, the transcript as a script with times, and the recording in a player docked at the bottom. Share transcript and Delete are in the menu at the top.
+- **The live call** is the transcript, with the timer and Hang up pinned at the bottom. Tell the agent, Keypad, Marks, Audio and Result so far open as sheets; each sheet also has Hang up.
+- **Settings** is a list (Connection, Audio, Device, Daemon settings, Auto-tune, Doctor, Updates); each row shows its current value and opens its own page. Choices are radio lists.
+- **Doctor** starts with one verdict line. Checks that need a fix come first; passing checks are folded by group.
+- **Updates** shows one install block for what can be installed now, then a row per component with its versions.
+- **Setup** shows one step per screen with its action pinned at the bottom. Each permission has its own Allow.
+- **The test lab** shows the link test's p95 as one large figure with the verdict under it.
+- Captions that only restated a title or a button are gone.
 
 # Phonxiety bridge 0.5.1
 

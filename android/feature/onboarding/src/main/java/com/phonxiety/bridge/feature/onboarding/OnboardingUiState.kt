@@ -1,6 +1,7 @@
 package com.phonxiety.bridge.feature.onboarding
 
 import com.phonxiety.bridge.root.DetectedProvider
+import com.phonxiety.bridge.root.RuntimePermission
 import com.phonxiety.bridge.root.WizardState
 
 /** What the wizard shows, plus the pairing rejection that belongs next to the scanner. */
@@ -27,6 +28,8 @@ data class OnboardingUiState(
 data class OnboardingCallbacks(
     val onPrimary: () -> Unit = {},
     val onSecondary: () -> Unit = {},
+    /** Asks for one runtime permission alone, from its own row on the permissions step. */
+    val onGrantPermission: (RuntimePermission) -> Unit = {},
     val onScanQr: () -> Unit = {},
     /** Opens the in-app CameraX scanner on purpose, for phones without the Google scanner. */
     val onCameraScan: () -> Unit = {},

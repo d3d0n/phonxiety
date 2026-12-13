@@ -255,7 +255,11 @@ enum class DoctorState(val slug: String) {
     },
     DETAILS_EXIT("details_exit") {
         override fun build(): DoctorUiState = DoctorSamples.severalFailures().let { state ->
-            state.copy(rows = state.rows.filter { it.kind == DoctorItemKind.LAST_CRASH }, selected = null)
+            // The exit passes, so its record is reached through its detail, not a closed group.
+            state.copy(
+                rows = state.rows.filter { it.kind == DoctorItemKind.LAST_CRASH },
+                selected = DoctorEvaluator.ID_LAST_CRASH
+            )
         }
 
         override val openedDetails: String get() = "Details: Last process exit"

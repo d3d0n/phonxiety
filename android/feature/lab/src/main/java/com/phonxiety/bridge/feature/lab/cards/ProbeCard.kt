@@ -1,7 +1,6 @@
 package com.phonxiety.bridge.feature.lab.cards
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -12,14 +11,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.phonxiety.bridge.designsystem.asString
+import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.feature.lab.LabCallbacks
 import com.phonxiety.bridge.feature.lab.LocalLabClock
 import com.phonxiety.bridge.feature.lab.ProbeRowUi
@@ -56,7 +54,8 @@ internal fun ProbeCard(probe: ProbeUi, callbacks: LabCallbacks) {
             label = stringResource(if (probe.running) R.string.lab_probe_running else R.string.lab_probe_run),
             onClick = callbacks.onRunProbe,
             enabled = !probe.running && probe.selected.isNotEmpty(),
-            busy = probe.running
+            busy = probe.running,
+            emphasis = ActionEmphasis.TONAL
         )
         probe.error?.let { failure ->
             ErrorCard(
@@ -83,19 +82,12 @@ internal fun ProbeCard(probe: ProbeUi, callbacks: LabCallbacks) {
 @Composable
 private fun ProbeRow(row: ProbeRowUi) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = pathLabel(row.key), style = MaterialTheme.typography.bodyMedium)
-                row.endpoint?.let {
-                    Text(
-                        text = it,
-                        style = codeStyle(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            StatusPill(label = verdictLabel(row.verdict), tone = verdictTone(row.verdict))
-        }
+        ResultRow(
+            headline = pathLabel(row.key),
+            supporting = row.endpoint?.let { monoValues(it, it) },
+            status = verdictLabel(row.verdict),
+            tone = verdictTone(row.verdict)
+        )
         row.note?.let {
             Text(
                 text = it.asString(),

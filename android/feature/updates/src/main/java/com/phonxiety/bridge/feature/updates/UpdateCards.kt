@@ -2,7 +2,9 @@ package com.phonxiety.bridge.feature.updates
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
@@ -17,12 +19,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.phonxiety.bridge.data.updates.AppInstallState
 import com.phonxiety.bridge.data.updates.CompatibilityNote
 import com.phonxiety.bridge.data.updates.ModuleInstallState
-import com.phonxiety.bridge.data.updates.UpdateCheck
 import com.phonxiety.bridge.data.updates.UpdateRowState
 import com.phonxiety.bridge.data.updates.UpdateStatus
 import com.phonxiety.bridge.data.updates.UpdateVerdict
@@ -30,40 +34,200 @@ import com.phonxiety.bridge.designsystem.LocalPhonxietyType
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ActionEmphasis
 import com.phonxiety.bridge.designsystem.component.ErrorCard
-import com.phonxiety.bridge.designsystem.component.KeyValueRow
+import com.phonxiety.bridge.designsystem.component.ListRow
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatusPill
-import com.phonxiety.bridge.designsystem.component.StatusTone
+import com.phonxiety.bridge.designsystem.component.STACK_AT_FONT_SCALE
+import com.phonxiety.bridge.designsystem.component.StatusLabel
 import com.phonxiety.bridge.designsystem.privilegedTitle
 import com.phonxiety.bridge.model.FailureKind
 
+/**
+ * The release against this phone. An incompatibility comes first, as an error. Then the one
+ * install this phone can run now (the app, else the module) is the screen's only block, with the
+ * only filled button; every other component is one quiet row. When both the app and the module
+ * have updates, the module waits for the app, so it stays a row with its reason.
+ */
 @Composable
-internal fun CompatibilityCard(verdict: UpdateVerdict) {
-    // A note belongs to the card that carries the fix: a blocked row's notes are shown here once,
-    // and its own card does not repeat them.
-    val problems = verdict.rows.filter { it.status == UpdateStatus.INCOMPATIBLE }.flatMap { it.notes }
-    Section(
-        title = stringResource(R.string.updates_compatibility_title),
-        status = if (verdict.compatible) {
-            null
-        } else {
-            { StatusPill(stringResource(R.string.updates_compatibility_bad_pill), StatusTone.NEGATIVE) }
-        }
-    ) {
-        if (problems.isEmpty()) {
-            Text(
-                text = stringResource(R.string.updates_compatibility_ok),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+internal fun UpdateComponents(
+    state: UpdatesUiState,
+    verdict: UpdateVerdict,
+    onInstallApp: () -> Unit,
+    onInstallModule: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val moduleDisabled = state.check?.installed?.moduleDisabled == true
+    // A pending reboot leaves nothing to install: it is the module row's state, not a block.
+    val rebootPending = state.moduleInstall is ModuleInstallState.RebootPending
+    val appBlock = verdict.app.hasUpdate || state.appInstall !is AppInstallState.Idle
+    val moduleBlock = !appBlock && !rebootPending &&
+        (verdict.module.hasUpdate || state.moduleInstall !is ModuleInstallState.Idle)
+    if (!verdict.compatible) {
+        IncompatibleCard(verdict)
+    }
+    if (appBlock) {
+        UpdateBlock(row = verdict.app, condition = rowCondition(verdict.app)) {
+            AppAction(
+                row = verdict.app,
+                install = state.appInstall,
+                callActive = state.callActive,
+                onInstall = onInstallApp,
+                onDismiss = onDismiss
             )
-        } else {
-            problems.forEach { note ->
-                NoteItem(note, tone = MaterialTheme.colorScheme.error)
+        }
+    }
+    if (moduleBlock) {
+        UpdateBlock(row = verdict.module, condition = rowCondition(verdict.module, moduleDisabled)) {
+            ModuleAction(
+                row = verdict.module,
+                install = state.moduleInstall,
+                callActive = state.callActive,
+                emphasis = ActionEmphasis.PRIMARY,
+                onInstall = onInstallModule,
+                onDismiss = onDismiss
+            )
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!appBlock) {
+            ComponentRow(row = verdict.app, condition = rowCondition(verdict.app))
+            HorizontalDivider()
+        }
+        if (!moduleBlock) {
+            ComponentRow(
+                row = verdict.module,
+                condition = rowCondition(verdict.module, moduleDisabled, rebootPending)
+            ) {
+                ModuleAction(
+                    row = verdict.module,
+                    install = state.moduleInstall,
+                    callActive = state.callActive,
+                    emphasis = ActionEmphasis.TONAL,
+                    onInstall = onInstallModule,
+                    onDismiss = onDismiss
+                )
+            }
+            HorizontalDivider()
+        }
+        ComponentRow(row = verdict.daemon, condition = rowCondition(verdict.daemon)) {
+            if (verdict.daemon.status == UpdateStatus.UPDATE_AVAILABLE) {
+                DaemonInstructions()
             }
         }
     }
 }
+
+/**
+ * Shown only when something cannot take this release. A note belongs to the error that carries
+ * the fix: a blocked row's notes are shown here once, and its own row does not repeat them.
+ */
+@Composable
+private fun IncompatibleCard(verdict: UpdateVerdict) {
+    val problems = verdict.rows
+        .filter { it.status == UpdateStatus.INCOMPATIBLE }
+        .flatMap { it.notes }
+        .map { it.text().asString() }
+    ErrorCard(
+        title = stringResource(R.string.updates_compatibility_title),
+        message = problems.joinToString("\n\n"),
+        kind = FailureKind.REFUSED
+    )
+}
+
+/**
+ * The one component this phone can install now: its name, the change in versions, why and how,
+ * and its action with that action's progress and failure.
+ */
+@Composable
+private fun UpdateBlock(
+    row: UpdateRowState,
+    condition: RowCondition,
+    action: @Composable () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Column(
+                modifier = Modifier.semantics(mergeDescendants = true) { heading() },
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(text = row.target.title(), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = row.versionLine(),
+                    style = LocalPhonxietyType.current.code(MaterialTheme.typography.titleLarge, tabular = true)
+                )
+            }
+            // The block itself says an update is offered; only a state beyond that gets a label.
+            if (condition != RowCondition.UPDATE_AVAILABLE) {
+                condition.tone()?.let { tone -> StatusLabel(text = condition.label(), tone = tone) }
+            }
+            row.ownNotes().forEach { note ->
+                NoteItem(note, tone = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            action()
+        }
+    }
+}
+
+/**
+ * A component that needs nothing from this phone right now, or waits for something else: name,
+ * versions and state in one row, then its notes and whatever it still offers.
+ */
+@Composable
+private fun ComponentRow(
+    row: UpdateRowState,
+    condition: RowCondition,
+    below: @Composable ColumnScope.() -> Unit = {}
+) {
+    // Beside the name at double text the state leaves the versions a few characters per line,
+    // so from the shared threshold on it drops under them instead.
+    val stacked = LocalDensity.current.fontScale >= STACK_AT_FONT_SCALE
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.semantics(mergeDescendants = true) { heading() }) {
+            ListRow(
+                headline = row.target.title(),
+                supporting = row.versionLine(),
+                supportingMono = true,
+                trailing = if (stacked) {
+                    null
+                } else {
+                    { ConditionLabel(condition) }
+                }
+            )
+            if (stacked) {
+                ConditionLabel(condition, modifier = Modifier.padding(bottom = 8.dp))
+            }
+        }
+        row.ownNotes().forEach { note ->
+            NoteItem(note, tone = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        below()
+    }
+}
+
+/** The normal state is quiet text; a state that needs attention is a dot and a word. */
+@Composable
+private fun ConditionLabel(condition: RowCondition, modifier: Modifier = Modifier) {
+    val tone = condition.tone()
+    if (tone == null) {
+        Text(
+            text = condition.label(),
+            modifier = modifier,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    } else {
+        StatusLabel(text = condition.label(), tone = tone, modifier = modifier)
+    }
+}
+
+/** An incompatible row's notes live in the error at the top, so the row itself shows none. */
+private fun UpdateRowState.ownNotes(): List<CompatibilityNote> = if (status == UpdateStatus.INCOMPATIBLE) emptyList() else notes
 
 @Composable
 private fun NoteItem(note: CompatibilityNote, tone: Color) {
@@ -113,47 +277,6 @@ private fun PermissionDetails(permissions: List<String>) {
             }
         }
     }
-}
-
-@Composable
-internal fun RowCard(
-    row: UpdateRowState,
-    action: @Composable () -> Unit,
-    extraRows: List<Pair<String, String>> = emptyList()
-) {
-    Section(
-        title = row.target.title(),
-        status = { StatusPill(row.status.label(), row.status.tone()) }
-    ) {
-        KeyValueRow(
-            label = stringResource(R.string.updates_row_installed),
-            value = row.installedVersion ?: stringResource(R.string.updates_none),
-            mono = true
-        )
-        extraRows.forEach { (label, value) -> KeyValueRow(label = label, value = value) }
-        KeyValueRow(
-            label = stringResource(R.string.updates_row_available),
-            value = row.availableVersion ?: stringResource(R.string.updates_none),
-            mono = true
-        )
-        if (row.status != UpdateStatus.INCOMPATIBLE) {
-            row.notes.forEach { note ->
-                NoteItem(note, tone = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        action()
-    }
-}
-
-/** The module's own state is its own row: the installed version stays a pure version. */
-@Composable
-internal fun moduleExtraRows(check: UpdateCheck?): List<Pair<String, String>> = if (check?.installed?.moduleDisabled == true) {
-    listOf(
-        stringResource(R.string.updates_module_state) to
-            stringResource(R.string.updates_module_disabled)
-    )
-} else {
-    emptyList()
 }
 
 @Composable
@@ -229,11 +352,16 @@ internal fun AppAction(
     }
 }
 
+/**
+ * The module's install. [emphasis] is the filled button only when the module is the screen's
+ * block; under its row, waiting for the app or beside another block, it steps down.
+ */
 @Composable
 internal fun ModuleAction(
     row: UpdateRowState,
     install: ModuleInstallState,
     callActive: Boolean,
+    emphasis: ActionEmphasis,
     onInstall: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -247,7 +375,7 @@ internal fun ModuleAction(
                 // The payload is the running APK: installing before the app update would rebuild
                 // the old module with the old allowlist and send the phone into a reboot for it.
                 enabled = !callActive && !row.needsAppFirst,
-                emphasis = ActionEmphasis.TONAL,
+                emphasis = emphasis,
                 supportingText = when {
                     callActive -> stringResource(R.string.updates_blocked_call_module)
                     row.needsAppFirst -> stringResource(R.string.updates_install_module_after_app)
@@ -260,22 +388,22 @@ internal fun ModuleAction(
         ModuleInstallState.Building -> PrimaryActionButton(
             label = stringResource(R.string.updates_module_building),
             onClick = {},
-            busy = true
+            busy = true,
+            emphasis = emphasis
         )
 
         ModuleInstallState.Installing -> PrimaryActionButton(
             label = stringResource(R.string.updates_module_installing),
             onClick = {},
-            busy = true
+            busy = true,
+            emphasis = emphasis
         )
 
-        is ModuleInstallState.RebootPending -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatusPill(stringResource(R.string.updates_module_reboot_pill), StatusTone.WARNING)
-            Text(
-                text = install.detail ?: stringResource(R.string.updates_module_reboot_detail),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        // The row's state already says a reboot is needed; this says why and what to do.
+        is ModuleInstallState.RebootPending -> Text(
+            text = install.detail ?: stringResource(R.string.updates_module_reboot_detail),
+            style = MaterialTheme.typography.bodyMedium
+        )
 
         is ModuleInstallState.Failed -> InstallFailureCard(
             title = install.code.title(),
@@ -326,37 +454,15 @@ internal fun InstallFailureCard(
     }
 }
 
+/** The daemon runs on the computer, so behind the release it gets commands, never a button. */
 @Composable
-internal fun DaemonCard(row: UpdateRowState) {
-    Section(
-        title = stringResource(R.string.updates_target_daemon),
-        status = { StatusPill(row.status.label(), row.status.tone()) }
-    ) {
-        KeyValueRow(
-            label = stringResource(R.string.updates_row_installed),
-            value = row.installedVersion ?: stringResource(R.string.updates_none),
-            mono = true
-        )
-        KeyValueRow(
-            label = stringResource(R.string.updates_row_needs_at_least),
-            value = row.availableVersion ?: stringResource(R.string.updates_none),
-            mono = true
-        )
-        if (row.status != UpdateStatus.INCOMPATIBLE) {
-            row.notes.forEach { note ->
-                NoteItem(note, tone = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        if (row.status == UpdateStatus.UPDATE_AVAILABLE) {
-            HorizontalDivider()
-            Text(
-                text = stringResource(R.string.updates_daemon_instructions),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            CommandLine(stringResource(R.string.updates_command_setup))
-            CommandLine(stringResource(R.string.updates_command_daemon_install))
-        }
-    }
+private fun DaemonInstructions() {
+    Text(
+        text = stringResource(R.string.updates_daemon_instructions),
+        style = MaterialTheme.typography.bodyMedium
+    )
+    CommandLine(stringResource(R.string.updates_command_setup))
+    CommandLine(stringResource(R.string.updates_command_daemon_install))
 }
 
 /** A command is its own code line: selectable, and never inside prose. */

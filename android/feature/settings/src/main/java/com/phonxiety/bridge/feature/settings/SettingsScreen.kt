@@ -1,76 +1,44 @@
 package com.phonxiety.bridge.feature.settings
 
-import android.text.format.DateFormat
-import androidx.compose.foundation.layout.Arrangement
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.FlowRowScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phonxiety.bridge.PhoneCodec
 import com.phonxiety.bridge.PhoneSettings
-import com.phonxiety.bridge.designsystem.LocalPhonxietyType
 import com.phonxiety.bridge.designsystem.PhonxietyTheme
 import com.phonxiety.bridge.designsystem.RegisterScrollToTop
 import com.phonxiety.bridge.designsystem.UiText
 import com.phonxiety.bridge.designsystem.asString
-import com.phonxiety.bridge.designsystem.component.ErrorCard
-import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
+import com.phonxiety.bridge.designsystem.component.ListRow
 import com.phonxiety.bridge.designsystem.component.ScreenScaffold
-import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatusPill
-import com.phonxiety.bridge.designsystem.component.StatusTone
-import com.phonxiety.bridge.designsystem.component.ToggleRow
 import com.phonxiety.bridge.net.ConnectionMode
 import com.phonxiety.bridge.net.RelayModeSetting
-import com.phonxiety.bridge.net.RelayOptions
-import java.text.NumberFormat
-import java.util.Date
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** Every action the settings screen offers; the route wires them to [SettingsViewModel]. */
@@ -159,18 +127,58 @@ fun SettingsScreen(
     callbacks: SettingsCallbacks = SettingsCallbacks(),
     snackbarHost: @Composable () -> Unit = {}
 ) {
-    val daemon = state.daemon
-    // The section's re-tap belongs to this screen's own scroll surface; the host holds the
-    // registry and this registration disappears when the screen leaves the composition.
-    val scrollState = rememberScrollState()
+    SettingsPages(
+        state = state,
+        initialPage = SettingsPage.OVERVIEW,
+        modifier = modifier,
+        callbacks = callbacks,
+        snackbarHost = snackbarHost
+    )
+}
+
+/** The overview and the subpages it opens; the title of each page is the row that opens it. */
+internal enum class SettingsPage(val titleRes: Int) {
+    OVERVIEW(R.string.settings_title),
+    CONNECTION(R.string.settings_page_connection),
+    AUDIO(R.string.settings_page_audio),
+    DEVICE(R.string.settings_page_device),
+    DAEMON(R.string.settings_page_daemon),
+    AUTO_TUNE(R.string.settings_page_autotune)
+}
+
+/**
+ * The screen opened at [initialPage]. The page is UI state only: it survives recreation, and the
+ * back arrow and the system back return from a subpage to the overview.
+ */
+@Composable
+internal fun SettingsPages(
+    state: SettingsUiState,
+    initialPage: SettingsPage,
+    modifier: Modifier = Modifier,
+    callbacks: SettingsCallbacks = SettingsCallbacks(),
+    snackbarHost: @Composable () -> Unit = {}
+) {
+    var page by rememberSaveable { mutableStateOf(initialPage) }
+    val toOverview: () -> Unit = { page = SettingsPage.OVERVIEW }
+    BackHandler(enabled = page != SettingsPage.OVERVIEW, onBack = toOverview)
+    // The overview keeps its scroll position across a visit to a subpage; each subpage starts at
+    // its top. The section's re-tap scrolls the page on screen and, once a subpage is already at
+    // its top, returns to the overview.
+    val overviewScroll = rememberScrollState()
+    val pageScroll = key(page) { rememberScrollState() }
+    val scrollState = if (page == SettingsPage.OVERVIEW) overviewScroll else pageScroll
     val scope = rememberCoroutineScope()
     RegisterScrollToTop("settings") {
-        scope.launch { scrollState.animateScrollTo(0) }
+        if (page != SettingsPage.OVERVIEW && scrollState.value == 0) {
+            page = SettingsPage.OVERVIEW
+        } else {
+            scope.launch { scrollState.animateScrollTo(0) }
+        }
     }
     ScreenScaffold(
-        title = stringResource(R.string.settings_title),
+        title = stringResource(page.titleRes),
         modifier = modifier,
-        onBack = callbacks.onBack,
+        onBack = if (page == SettingsPage.OVERVIEW) callbacks.onBack else toOverview,
         snackbarHost = snackbarHost
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -179,610 +187,126 @@ fun SettingsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(scrollState)
-                    .padding(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(vertical = 8.dp)
             ) {
-                ConnectionCard(state.phone, state.connection, callbacks)
-                AudioCard(state.phone, callbacks)
-                DeviceCard(state.phone, callbacks)
-                DaemonCard(daemon, callbacks)
-                AutoTuneCard(state.autoTune, callbacks)
-                MaintenanceCard(callbacks)
-            }
-            // The daemon card is three screens tall, so a pending save stays reachable from
-            // anywhere in it.
-            if (daemon.dirty || daemon.saving) {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    PrimaryActionButton(
-                        label = stringResource(
-                            if (daemon.saving) R.string.settings_action_saving else R.string.settings_action_save_daemon
-                        ),
-                        onClick = callbacks.onSaveDaemon,
-                        enabled = daemon.dirty && daemon.valid,
-                        busy = daemon.saving,
-                        supportingText = if (daemon.valid) {
-                            null
-                        } else {
-                            stringResource(R.string.settings_message_unsaved_invalid)
-                        },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
+                when (page) {
+                    SettingsPage.OVERVIEW -> Overview(state, onOpen = { page = it }, callbacks = callbacks)
+                    SettingsPage.CONNECTION -> ConnectionPage(state.phone, state.connection, callbacks)
+                    SettingsPage.AUDIO -> AudioPage(state.phone, callbacks)
+                    SettingsPage.DEVICE -> DevicePage(state.phone, callbacks)
+                    SettingsPage.DAEMON -> DaemonPage(state.daemon, callbacks)
+                    SettingsPage.AUTO_TUNE -> AutoTunePage(state.autoTune, callbacks)
                 }
             }
+            // The daemon form is several screens tall, so a pending save stays reachable from
+            // anywhere in it. Only that page offers the save.
+            if (page == SettingsPage.DAEMON) DaemonSaveBar(state.daemon, callbacks)
         }
     }
 }
 
+/** One row per subpage, each with its current value, then the two screens without a tab. */
 @Composable
-private fun ConnectionCard(phone: PhoneSettings, connection: ConnectionUi, callbacks: SettingsCallbacks) {
-    val mode = ConnectionMode.of(phone.connectionMode)
-    val relayMode = RelayModeSetting.of(phone.relayMode)
-    Section(title = stringResource(R.string.settings_card_connection_title)) {
-        GroupLabel(stringResource(R.string.settings_connection_transport))
-        ChipRow {
-            ConnectionMode.entries.forEach { entry ->
-                ChoiceChip(
-                    label = stringResource(entry.labelRes()),
-                    selected = mode == entry,
-                    onClick = { callbacks.onConnectionMode(entry.wire) }
-                )
-            }
-        }
-        Text(
-            text = stringResource(R.string.settings_connection_help),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        GroupLabel(stringResource(R.string.settings_connection_relays))
-        ChipRow {
-            RelayModeSetting.entries.forEach { entry ->
-                ChoiceChip(
-                    label = stringResource(entry.labelRes()),
-                    selected = relayMode == entry,
-                    onClick = { callbacks.onRelayMode(entry.wire) }
-                )
-            }
-        }
-        when (relayMode) {
-            RelayModeSetting.CUSTOM -> FormField(
-                label = stringResource(R.string.settings_connection_relays_custom),
-                value = RelayOptions.join(phone.relayUrls),
-                singleLine = false,
-                url = true
-            ) { callbacks.onRelayUrls(it) }
-
-            RelayModeSetting.DAEMON -> {
-                val daemonRelays = phone.daemonRelayUrls
-                Text(
-                    text = if (daemonRelays.isEmpty()) {
-                        stringResource(R.string.settings_connection_relays_none)
-                    } else {
-                        stringResource(R.string.settings_connection_relays_from_daemon, daemonRelays.joinToString())
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            else -> Unit
-        }
-
-        GroupLabel(stringResource(R.string.settings_connection_addresses))
-        connection.error?.let {
-            ErrorCard(
-                title = stringResource(R.string.settings_connection_addresses_error_title),
-                message = stringResource(R.string.settings_connection_addresses_error_message),
-                kind = connection.errorKind,
-                output = it.asString(),
-                onRetry = callbacks.onRefreshCandidates,
-                onOpenDoctor = callbacks.onOpenDoctor
-            )
-        }
-        if (connection.candidates.isEmpty()) {
-            Text(
-                text = stringResource(R.string.settings_connection_addresses_none),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            Text(
-                text = pluralStringResource(
-                    R.plurals.settings_connection_addresses_count,
-                    connection.candidates.size,
-                    connection.candidates.size
-                ),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                text = stringResource(
-                    R.string.settings_connection_addresses_split,
-                    connection.lanCount,
-                    connection.tailnetCount
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        InCardTextButton(
-            label = stringResource(
-                if (connection.refreshing) R.string.settings_connection_reading else R.string.settings_connection_reload
-            ),
-            onClick = callbacks.onRefreshCandidates,
-            enabled = !connection.refreshing
+private fun Overview(state: SettingsUiState, onOpen: (SettingsPage) -> Unit, callbacks: SettingsCallbacks) {
+    val summaries = listOf(
+        SettingsPage.CONNECTION to connectionSummary(state.phone),
+        SettingsPage.AUDIO to audioSummary(state.phone),
+        SettingsPage.DEVICE to stringResource(
+            R.string.settings_summary_device,
+            stringResource(logLevelLabel(state.phone.logLevel))
+        ),
+        SettingsPage.DAEMON to daemonSummary(state.daemon),
+        SettingsPage.AUTO_TUNE to autoTuneSummary(state.autoTune)
+    )
+    summaries.forEach { (target, summary) ->
+        ListRow(
+            headline = stringResource(target.titleRes),
+            supporting = summary,
+            onClick = { onOpen(target) }
         )
     }
-}
-
-@Composable
-private fun AudioCard(phone: PhoneSettings, callbacks: SettingsCallbacks) {
-    Section(
-        title = stringResource(R.string.settings_card_audio_title),
-        subtitle = stringResource(R.string.settings_card_audio_subtitle)
-    ) {
-        GroupLabel(stringResource(R.string.settings_audio_codec))
-        ChipRow {
-            listOf(
-                PhoneCodec.AUTO to R.string.settings_codec_auto,
-                PhoneCodec.OPUS to R.string.settings_codec_opus,
-                PhoneCodec.PCM to R.string.settings_codec_pcm
-            ).forEach { (value, label) ->
-                ChoiceChip(
-                    label = stringResource(label),
-                    selected = phone.preferredCodec == value,
-                    group = stringResource(R.string.settings_audio_codec),
-                    onClick = { callbacks.onCodec(value) }
-                )
-            }
-        }
-        BitrateControl(phone, callbacks)
-        ToggleRow(
-            title = stringResource(R.string.settings_toggle_wifi_title),
-            detail = stringResource(R.string.settings_toggle_wifi_detail),
-            checked = phone.wifiLowLatency,
-            onCheckedChange = callbacks.onWifiLowLatency
-        )
-        ToggleRow(
-            title = stringResource(R.string.settings_toggle_thermal_title),
-            detail = stringResource(R.string.settings_toggle_thermal_detail),
-            checked = phone.thermalAwareness,
-            onCheckedChange = callbacks.onThermalAwareness
-        )
-        ToggleRow(
-            title = stringResource(R.string.settings_toggle_battery_title),
-            detail = stringResource(R.string.settings_toggle_battery_detail, AutoTune.LOW_BATTERY_PERCENT),
-            checked = phone.batteryAwareness,
-            onCheckedChange = callbacks.onBatteryAwareness
-        )
-    }
-}
-
-@Composable
-private fun BitrateControl(phone: PhoneSettings, callbacks: SettingsCallbacks) {
-    var slider by remember(phone.maxBitrate) { mutableFloatStateOf(phone.maxBitrate.toFloat()) }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = stringResource(R.string.settings_audio_bitrate_value, formatKbit(phone.maxBitrate)),
-            style = MaterialTheme.typography.bodyMedium
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StepButton(
-                symbol = "−",
-                label = stringResource(R.string.settings_audio_lower_bitrate),
-                enabled = phone.maxBitrate > PhoneSettings.MIN_BITRATE
-            ) {
-                callbacks.onMaxBitrate((phone.maxBitrate - BITRATE_STEP).coerceAtLeast(PhoneSettings.MIN_BITRATE))
-            }
-            val caption = stringResource(R.string.settings_audio_bitrate_caption)
-            val valueText = formatKbit(slider.roundToInt())
-            Slider(
-                value = slider,
-                onValueChange = { slider = it },
-                onValueChangeFinished = {
-                    callbacks.onMaxBitrate(
-                        slider.roundToInt().coerceIn(PhoneSettings.MIN_BITRATE, PhoneSettings.MAX_BITRATE)
-                    )
-                },
-                valueRange = PhoneSettings.MIN_BITRATE.toFloat()..PhoneSettings.MAX_BITRATE.toFloat(),
-                steps = BITRATE_STEPS,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics {
-                        contentDescription = caption
-                        stateDescription = valueText
-                    }
-            )
-            StepButton(
-                symbol = "+",
-                label = stringResource(R.string.settings_audio_raise_bitrate),
-                enabled = phone.maxBitrate < PhoneSettings.MAX_BITRATE
-            ) {
-                callbacks.onMaxBitrate((phone.maxBitrate + BITRATE_STEP).coerceAtMost(PhoneSettings.MAX_BITRATE))
-            }
-        }
-        Text(
-            text = stringResource(
-                R.string.settings_audio_bitrate_range,
-                formatKbit(PhoneSettings.MIN_BITRATE),
-                formatKbit(PhoneSettings.MAX_BITRATE)
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun StepButton(symbol: String, label: String, enabled: Boolean, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .size(48.dp)
-            .semantics { contentDescription = label },
-        contentPadding = PaddingValues(0.dp)
-    ) {
-        Text(symbol)
-    }
-}
-
-@Composable
-private fun DeviceCard(phone: PhoneSettings, callbacks: SettingsCallbacks) {
-    Section(title = stringResource(R.string.settings_card_device_title)) {
-        GroupLabel(stringResource(R.string.settings_device_log_level))
-        ChipRow {
-            PhoneSettings.LOG_LEVELS.forEach { level ->
-                ChoiceChip(
-                    label = stringResource(logLevelLabel(level)),
-                    selected = phone.logLevel == level,
-                    onClick = { callbacks.onLogLevel(level) }
-                )
-            }
-        }
-        Text(
-            text = stringResource(R.string.settings_device_help),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-/** The two screens that have no tab of their own. */
-@Composable
-private fun MaintenanceCard(callbacks: SettingsCallbacks) {
-    Section(title = stringResource(R.string.settings_card_maintenance_title)) {
-        InCardTextButton(
-            label = stringResource(R.string.settings_maintenance_doctor),
-            onClick = callbacks.onOpenDoctor
-        )
-        InCardTextButton(
-            label = stringResource(R.string.settings_maintenance_updates),
-            onClick = callbacks.onOpenUpdates
-        )
-    }
-}
-
-@Composable
-private fun DaemonCard(daemon: DaemonSettingsUi, callbacks: SettingsCallbacks) {
-    // The daemon form is seven fields deep. The chain is declared once, in reading order, so the
-    // keyboard's Next walks the form as it is drawn and the last field closes the keyboard.
-    val fields = rememberFocusChain(DAEMON_FORM_FIELDS)
-    val focusManager = LocalFocusManager.current
-    Section(
-        title = stringResource(R.string.settings_card_daemon_title),
-        subtitle = stringResource(R.string.settings_card_daemon_subtitle)
-    ) {
-        daemon.error?.let {
-            // A refused save keeps the edits; reloading would replace them, so the action repeats
-            // the save. Only a failed read asks for a reload, which is the read that failed.
-            val saveFailed = daemon.errorOnSave
-            ErrorCard(
-                title = stringResource(
-                    if (saveFailed) R.string.settings_daemon_save_error_title else R.string.settings_daemon_error_title
-                ),
-                message = stringResource(
-                    if (saveFailed) R.string.settings_daemon_save_error_message else R.string.settings_daemon_error_message
-                ),
-                kind = daemon.errorKind,
-                output = it.asString(),
-                actionLabel = stringResource(
-                    if (saveFailed) {
-                        com.phonxiety.bridge.designsystem.R.string.designsystem_action_retry
-                    } else {
-                        R.string.settings_daemon_reload
-                    }
-                ),
-                onAction = if (saveFailed) callbacks.onSaveDaemon else callbacks.onRefreshDaemon
-            )
-        }
-        if (daemon.changesApplied.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.settings_daemon_applied),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            MonospaceLines(daemon.changesApplied)
-        }
-        if (daemon.restartRequiredFields.isNotEmpty()) {
-            Text(
-                text = pluralStringResource(
-                    R.plurals.settings_daemon_restart_needed,
-                    daemon.restartRequiredFields.size,
-                    daemon.restartRequiredFields.size
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary
-            )
-            MonospaceLines(daemon.restartRequiredFields)
-        }
-
-        GroupLabel(stringResource(R.string.settings_daemon_group_connection))
-        FormField(
-            label = stringResource(R.string.settings_daemon_relays),
-            value = daemon.form.irohRelays,
-            singleLine = false,
-            url = true,
-            focus = fields[0]
-        ) { value -> callbacks.onForm { it.copy(irohRelays = value) } }
-
-        GroupLabel(stringResource(R.string.settings_daemon_group_audio))
-        Text(
-            text = stringResource(R.string.settings_daemon_group_audio_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        ChipRow {
-            listOf(
-                "opus" to R.string.settings_codec_opus,
-                "pcm" to R.string.settings_codec_pcm
-            ).forEach { (value, label) ->
-                ChoiceChip(
-                    label = stringResource(label),
-                    selected = daemon.form.audioCodec == value,
-                    group = stringResource(R.string.settings_daemon_group_audio),
-                    onClick = { callbacks.onForm { it.copy(audioCodec = value) } }
-                )
-            }
-        }
-        FormField(
-            label = stringResource(R.string.settings_daemon_opus_bitrate),
-            value = daemon.form.opusBitrate,
-            numeric = true,
-            hint = stringResource(R.string.settings_daemon_units_bits),
-            isError = DaemonNumericField.OPUS_BITRATE in daemon.invalidFields,
-            focus = fields[1]
-        ) { value -> callbacks.onForm { it.copy(opusBitrate = value) } }
-
-        GroupLabel(stringResource(R.string.settings_daemon_group_voice))
-        FormField(
-            label = stringResource(R.string.settings_daemon_language_hint),
-            value = daemon.form.languageHint,
-            hint = stringResource(R.string.settings_daemon_language_hint_support),
-            focus = fields[2]
-        ) { value -> callbacks.onForm { it.copy(languageHint = value) } }
-        ChipRow {
-            listOf(
-                "codex" to R.string.settings_daemon_backend_codex,
-                "gemini" to R.string.settings_daemon_backend_gemini,
-                "deepgram" to R.string.settings_daemon_backend_deepgram
-            ).forEach { (value, label) ->
-                ChoiceChip(
-                    label = stringResource(label),
-                    selected = daemon.form.voiceBackend == value,
-                    onClick = { callbacks.onForm { it.copy(voiceBackend = value) } }
-                )
-            }
-        }
-        FormField(
-            label = stringResource(R.string.settings_daemon_codex_voice),
-            value = daemon.form.codexVoice,
-            focus = fields[3]
-        ) { value -> callbacks.onForm { it.copy(codexVoice = value) } }
-        FormField(
-            label = stringResource(R.string.settings_daemon_codex_model),
-            value = daemon.form.codexTaskModel,
-            focus = fields[4]
-        ) { value -> callbacks.onForm { it.copy(codexTaskModel = value) } }
-        FormField(
-            label = stringResource(R.string.settings_daemon_gemini_voice),
-            value = daemon.form.geminiVoice,
-            focus = fields[5]
-        ) { value -> callbacks.onForm { it.copy(geminiVoice = value) } }
-        FormField(
-            label = stringResource(R.string.settings_daemon_gemini_model),
-            value = daemon.form.geminiModel,
-            imeAction = ImeAction.Done,
-            onDone = { focusManager.clearFocus() },
-            focus = fields[6]
-        ) { value -> callbacks.onForm { it.copy(geminiModel = value) } }
-
-        InCardTextButton(
-            label = stringResource(
-                if (daemon.loading) R.string.settings_connection_reading else R.string.settings_daemon_reload
-            ),
-            onClick = callbacks.onRefreshDaemon,
-            enabled = !daemon.loading
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun AutoTuneCard(autoTune: AutoTuneUi, callbacks: SettingsCallbacks) {
-    Section(title = stringResource(R.string.settings_card_autotune_title)) {
-        ToggleRow(
-            title = stringResource(R.string.settings_autotune_toggle_title),
-            detail = stringResource(R.string.settings_autotune_toggle_detail),
-            checked = autoTune.enabled,
-            onCheckedChange = callbacks.onAutoTune
-        )
-        if (autoTune.enabled) {
-            val context = LocalContext.current
-            val time = remember(context) { DateFormat.getTimeFormat(context) }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                InCardTextButton(
-                    label = stringResource(R.string.settings_autotune_evaluate),
-                    onClick = callbacks.onEvaluateNow
-                )
-            }
-            autoTune.lastEvaluatedAtMs?.let { at ->
-                Text(
-                    text = stringResource(R.string.settings_autotune_checked_at, time.format(Date(at))),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            autoTune.suggestions.forEach { suggestion ->
-                Text(
-                    text = suggestion.asString(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (autoTune.changes.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.settings_autotune_none),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            autoTune.changes.forEach { entry ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = entry.title().asString(),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.settings_autotune_change_line,
-                            time.format(Date(entry.atMs)),
-                            entry.reasonText().asString()
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (entry.reverted) {
-                        StatusPill(
-                            label = stringResource(R.string.settings_autotune_reverted),
-                            tone = StatusTone.NEUTRAL
-                        )
-                    } else {
-                        InCardTextButton(
-                            label = stringResource(R.string.settings_autotune_revert),
-                            onClick = { callbacks.onRevertChange(entry.id) }
-                        )
-                    }
-                }
-            }
-            if (autoTune.changes.isNotEmpty()) {
-                InCardTextButton(
-                    label = stringResource(R.string.settings_autotune_revert_all),
-                    onClick = callbacks.onRevertEverything
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun GroupLabel(text: String) {
-    Text(text = text, style = MaterialTheme.typography.titleSmall)
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChipRow(content: @Composable FlowRowScope.() -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        content = content
+    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+    ListRow(
+        headline = stringResource(R.string.settings_overview_doctor),
+        onClick = callbacks.onOpenDoctor
+    )
+    ListRow(
+        headline = stringResource(R.string.settings_overview_updates),
+        onClick = callbacks.onOpenUpdates
     )
 }
 
-/**
- * A choice chip. [group] names the setting it belongs to, because "Opus" on the phone and "Opus"
- * on the daemon are different choices that must not read the same.
- */
 @Composable
-private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit, group: String? = null) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        modifier = if (group == null) {
-            Modifier
-        } else {
-            Modifier.semantics { contentDescription = "$label, $group" }
-        },
-        leadingIcon = if (selected) {
-            {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(FilterChipDefaults.IconSize)
-                )
-            }
-        } else {
-            null
-        }
+private fun connectionSummary(phone: PhoneSettings): String = stringResource(
+    R.string.settings_summary_pair,
+    stringResource(ConnectionMode.of(phone.connectionMode).labelRes()),
+    stringResource(RelayModeSetting.of(phone.relayMode).labelRes())
+)
+
+@Composable
+private fun audioSummary(phone: PhoneSettings): String = stringResource(
+    R.string.settings_summary_audio,
+    stringResource(phoneCodecLabel(phone.preferredCodec)),
+    formatKbit(phone.maxBitrate)
+)
+
+@Composable
+private fun daemonSummary(daemon: DaemonSettingsUi): String = when {
+    // Without an answer the form holds defaults, which must not read as the daemon's state.
+    daemon.error != null -> stringResource(
+        if (daemon.errorOnSave) R.string.settings_daemon_save_error_title else R.string.settings_daemon_error_title
+    )
+
+    daemon.loading -> stringResource(R.string.settings_connection_reading)
+
+    daemon.dirty -> stringResource(R.string.settings_summary_daemon_unsaved)
+
+    else -> stringResource(
+        R.string.settings_summary_daemon,
+        daemonCodecLabel(daemon.values.audioCodec),
+        formatKbit(daemon.values.opusBitrate),
+        voiceBackendLabel(daemon.values.voiceBackend)
     )
 }
 
-/** An in-card action starts at the card's text edge instead of 12 dp to the right of it. */
 @Composable
-private fun InCardTextButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
-    TextButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.heightIn(min = 48.dp),
-        contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
-    ) {
-        Text(label)
+private fun autoTuneSummary(autoTune: AutoTuneUi): String {
+    if (!autoTune.enabled) return stringResource(R.string.settings_summary_off)
+    val applied = autoTune.changes.count { !it.reverted }
+    return if (applied == 0) {
+        stringResource(R.string.settings_summary_on)
+    } else {
+        pluralStringResource(R.plurals.settings_summary_autotune_applied, applied, applied)
     }
 }
 
-@Composable
-private fun MonospaceLines(lines: List<String>) {
-    Text(
-        text = lines.joinToString("\n"),
-        style = LocalPhonxietyType.current.code(MaterialTheme.typography.bodySmall),
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-}
-
-private fun ConnectionMode.labelRes(): Int = when (this) {
+internal fun ConnectionMode.labelRes(): Int = when (this) {
     ConnectionMode.AUTO -> R.string.settings_mode_auto
     ConnectionMode.IROH_ONLY -> R.string.settings_mode_iroh
     ConnectionMode.LAN_ONLY -> R.string.settings_mode_lan
     ConnectionMode.TAILSCALE_ONLY -> R.string.settings_mode_tailscale
 }
 
-private fun RelayModeSetting.labelRes(): Int = when (this) {
+internal fun RelayModeSetting.labelRes(): Int = when (this) {
     RelayModeSetting.DEFAULT -> R.string.settings_relay_default
     RelayModeSetting.DAEMON -> R.string.settings_relay_daemon
     RelayModeSetting.CUSTOM -> R.string.settings_relay_custom
     RelayModeSetting.DISABLED -> R.string.settings_relay_disabled
 }
 
-private fun logLevelLabel(level: String): Int = when (level) {
+internal fun phoneCodecLabel(codec: String): Int = when (PhoneCodec.normalize(codec)) {
+    PhoneCodec.OPUS -> R.string.settings_codec_opus
+    PhoneCodec.PCM -> R.string.settings_codec_pcm
+    else -> R.string.settings_codec_auto
+}
+
+internal fun logLevelLabel(level: String): Int = when (level) {
     "debug" -> R.string.settings_loglevel_debug
     "info" -> R.string.settings_loglevel_info
     "warn" -> R.string.settings_loglevel_warn
     "error" -> R.string.settings_loglevel_error
     else -> R.string.settings_loglevel_info
 }
-
-/** "32 kbit/s" with a no-break space and the reader's digits. */
-private fun formatKbit(bitsPerSecond: Int): String {
-    val number = NumberFormat.getIntegerInstance().format(bitsPerSecond / 1000)
-    return "$number\u00A0kbit/s"
-}
-
-private const val BITRATE_STEP = 4_000
-private const val BITRATE_STEPS = 11
 
 /** A loaded screen with a pending change and one logged decision, for previews and screenshots. */
 internal fun previewSettingsState(): SettingsUiState = SettingsUiState(

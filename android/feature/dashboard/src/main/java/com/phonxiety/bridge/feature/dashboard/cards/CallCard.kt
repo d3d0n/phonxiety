@@ -2,15 +2,26 @@ package com.phonxiety.bridge.feature.dashboard.cards
 
 import android.content.Context
 import android.text.format.DateFormat
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.phonxiety.bridge.designsystem.LocalPhonxietyType
+import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
+import com.phonxiety.bridge.designsystem.component.STACK_AT_FONT_SCALE
 import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatTile
 import com.phonxiety.bridge.designsystem.component.StatusPill
 import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.designsystem.formatElapsedTime
@@ -21,77 +32,110 @@ import com.phonxiety.bridge.model.CallState
 import java.util.Date
 
 /**
- * The call in progress or the last one, then one primary action: open it. An ended call keeps its
- * numbers for review but carries no filled button.
+ * The call in progress: the one surface on Home, right under the status header. It names the
+ * destination and the phase in the screen's only pill, counts the call, and carries the screen's
+ * one primary action: open it.
  */
 @Composable
-internal fun CallCard(call: CallState?, nowEpochMs: Long, onOpenLiveCall: (String) -> Unit) {
+internal fun LiveCallPanel(call: CallState, nowEpochMs: Long, onOpenLiveCall: (String) -> Unit) {
     val context = LocalContext.current
-    // While a call is live the header pill already names its phase; the card does not repeat it.
-    val status: (@Composable RowScope.() -> Unit)? =
-        if (call != null && !call.isLive()) {
-            {
+    val timing = callTiming(call)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val destination: @Composable (Modifier) -> Unit = { modifier ->
+                Text(
+                    text = formatPhoneNumber(call.destinationMasked),
+                    style = LocalPhonxietyType.current.code(MaterialTheme.typography.titleLarge, tabular = true),
+                    modifier = modifier
+                )
+            }
+            val phase: @Composable () -> Unit = {
                 StatusPill(
                     label = phaseLabel(call.phase),
-                    tone = phaseTone(call.phase)
+                    tone = phaseTone(call.phase),
+                    pulse = call.phase == CallPhase.DIALING
                 )
             }
-        } else {
-            null
-        }
-    Section(
-        title = stringResource(R.string.dashboard_call_title),
-        status = status
-    ) {
-        if (call == null) {
-            Text(
-                text = stringResource(R.string.dashboard_call_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            // At large text the pill drops under the number instead of squeezing it.
+            if (LocalDensity.current.fontScale >= STACK_AT_FONT_SCALE) {
+                destination(Modifier.fillMaxWidth())
+                phase()
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    destination(
+                        Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                    )
+                    phase()
+                }
+            }
+            KeyValueRow(
+                label = stringResource(timing.labelRes),
+                value = timing.elapsedStartEpochMs
+                    ?.let { formatElapsedTime(secondsBetween(it, timing.elapsedEndEpochMs ?: nowEpochMs)) }
+                    ?: MISSING_VALUE,
+                mono = true
             )
-        } else {
-            val timing = callTiming(call)
-            TileRow {
-                StatTile(
-                    label = stringResource(R.string.dashboard_destination),
-                    value = formatPhoneNumber(call.destinationMasked),
-                    mono = true
-                )
-                StatTile(
-                    label = stringResource(timing.labelRes),
-                    value = timing.elapsedStartEpochMs
-                        ?.let { formatElapsedTime(secondsBetween(it, timing.elapsedEndEpochMs ?: nowEpochMs)) }
-                        ?: MISSING_VALUE,
-                    mono = true
-                )
-                StatTile(
-                    label = stringResource(R.string.dashboard_connected_at),
-                    value = timing.connectedAtEpochMs?.let { timeOf(context, it) } ?: MISSING_VALUE,
-                    mono = true
-                )
-            }
-            if (call.isLive()) {
-                PrimaryActionButton(
-                    label = stringResource(R.string.dashboard_open_live_call),
-                    onClick = { onOpenLiveCall(call.callId) }
-                )
-            }
+            KeyValueRow(
+                label = stringResource(R.string.dashboard_connected_at),
+                value = timing.connectedAtEpochMs?.let { timeOf(context, it) } ?: MISSING_VALUE,
+                mono = true
+            )
+            PrimaryActionButton(
+                label = stringResource(R.string.dashboard_open_live_call),
+                onClick = { onOpenLiveCall(call.callId) }
+            )
         }
     }
 }
 
 /**
- * What the call card's timing tile counts and how it names itself. The ring before the line
- * connects counts from placement and is labelled Dialing, the live screen's own word, so it never
- * reads as a call duration; the system's call chip also starts at the answer. From the connect the
- * tile is the conversation's Duration and counts from the bridge's connect stamp, and "Connected
- * at" takes the same stamp, not the placement time. Once the call has ended the count stops at the
+ * The last call after it ended, kept for review as one plain row: the phase, the destination and
+ * when it connected, and the duration it ended with.
+ */
+@Composable
+internal fun LastCallSection(call: CallState, nowEpochMs: Long) {
+    val context = LocalContext.current
+    val timing = callTiming(call)
+    val connectedAt = stringResource(R.string.dashboard_connected_at)
+    Section(title = stringResource(R.string.dashboard_call_title)) {
+        ValueRow(
+            label = phaseLabel(call.phase),
+            value = monoText(
+                timing.elapsedStartEpochMs
+                    ?.let { formatElapsedTime(secondsBetween(it, timing.elapsedEndEpochMs ?: nowEpochMs)) }
+                    ?: MISSING_VALUE
+            ),
+            supporting = joinLine(
+                listOfNotNull(
+                    LinePart(formatPhoneNumber(call.destinationMasked), mono = true),
+                    timing.connectedAtEpochMs?.let { LinePart(timeOf(context, it), mono = true, label = connectedAt) }
+                )
+            )
+        )
+    }
+}
+
+/**
+ * What the call's timing row counts and how it names itself. The ring before the line connects
+ * counts from placement and is labelled Dialing, the live screen's own word, so it never reads as
+ * a call duration; the system's call chip also starts at the answer. From the connect the row is
+ * the conversation's Duration and counts from the bridge's connect stamp, and "Connected at"
+ * takes the same stamp, not the placement time. Once the call has ended the count stops at the
  * bridge's end stamp, so the last call keeps the duration it ended with.
  */
 internal data class CallTiming(
     val labelRes: Int,
     val elapsedStartEpochMs: Long?,
-    /** Where the count stops; null while the call is still running and the card uses its clock. */
+    /** Where the count stops; null while the call is still running and the screen uses its clock. */
     val elapsedEndEpochMs: Long?,
     val connectedAtEpochMs: Long?
 )

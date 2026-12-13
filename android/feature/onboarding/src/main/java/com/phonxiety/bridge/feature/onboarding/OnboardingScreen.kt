@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -14,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,18 +32,18 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.phonxiety.bridge.designsystem.BrandLockup
 import com.phonxiety.bridge.designsystem.PhonxietyTheme
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
 import com.phonxiety.bridge.designsystem.component.SetupStepList
 import com.phonxiety.bridge.designsystem.component.SetupStepState
+import com.phonxiety.bridge.root.DetectedProvider
 import com.phonxiety.bridge.root.RuntimePermission
 import com.phonxiety.bridge.root.WizardState
 
 /**
- * The one-button setup screen. The answer comes first: the current state and its one action sit
- * above the six-step plan, which is a one-line summary until it is opened. The action bar is pinned
- * to the bottom, so no state ever pushes its own action below the fold.
+ * The setup screen: every wizard state is one step that fills the screen. Each state supplies its
+ * parts ([wizardStep]) and [WizardStepLayout] places them the same way every time, with the
+ * state's actions pinned to the bottom so no state ever pushes them below the fold.
  *
  * [pairingSheetVisible] is controlled by the host when the scanner needs to hand the person over to
  * the paste field; when it is null the screen owns the sheet.
@@ -76,49 +76,31 @@ fun OnboardingScreen(
         }
     }
 
+    val wizard = state.wizard
+    val step = wizardStep(state = state, callbacks = callbacks, onPasteLink = { setSheetVisible(true) })
+    // A rejection is inline next to the command at the pairing step. A deep link that arrives while
+    // the wizard is at another step has no such place, so the note sits in that step instead of the
+    // feedback being dropped.
+    val rejection = state.pairingError?.takeIf { wizard !is WizardState.NeedsPairing }
+
     // The screen owns its background in tests and in the app: without this, text outside a Surface
     // inherits the platform's black instead of the scheme's onSurface.
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    SetupHeader()
-                    // A rejection is inline next to the field at the pairing step. A deep link that
-                    // arrives while the wizard is at another step has no such place, so the note
-                    // stays here in the person's words instead of the feedback being dropped.
-                    state.pairingError?.takeIf { state.wizard !is WizardState.NeedsPairing }?.let { error ->
-                        PairingRejectionNote(error, callbacks.onDismissPairingError)
-                    }
-                    WizardCard(state = state, callbacks = callbacks)
-                    StepsSection(
-                        wizard = state.wizard,
-                        expanded = stepsExpanded,
-                        onToggle = { stepsExpanded = !stepsExpanded }
-                    )
-                    state.leftovers.forEach { leftover -> LeftoverRow(leftover) }
-                    Text(
-                        text = stringResource(R.string.onboarding_privacy_footer),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                ActionBar(
-                    state = state,
-                    callbacks = callbacks,
-                    onPasteLink = { setSheetVisible(true) }
-                )
-            }
-        }
+        WizardStepLayout(
+            wizard = wizard,
+            step = step,
+            stepsExpanded = stepsExpanded,
+            onToggleSteps = { stepsExpanded = !stepsExpanded },
+            modifier = modifier,
+            notice = if (rejection == null) {
+                null
+            } else {
+                { PairingRejectionNote(rejection, callbacks.onDismissPairingError) }
+            },
+            // The finished step is a title, a sentence and the way out; the migration report stays
+            // with the steps that still act on this phone.
+            leftovers = if (wizard == WizardState.Ready) emptyList() else state.leftovers
+        )
     }
 
     if (sheetVisible) {
@@ -136,26 +118,77 @@ fun OnboardingScreen(
     }
 }
 
+/**
+ * The one layout of every wizard state: the progress line, the step's title and caption, its
+ * explanation, what it needs to show, the call-audio line, and the footer with the one filled
+ * action and the text actions under it. A state without an action (it is already working) has no
+ * footer.
+ */
 @Composable
-private fun SetupHeader() {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        BrandLockup(height = 24.dp)
-        Text(
-            text = stringResource(R.string.onboarding_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.semantics { heading() }
-        )
-        Text(
-            text = stringResource(R.string.onboarding_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+private fun WizardStepLayout(
+    wizard: WizardState,
+    step: WizardStep,
+    stepsExpanded: Boolean,
+    onToggleSteps: () -> Unit,
+    modifier: Modifier = Modifier,
+    notice: (@Composable () -> Unit)? = null,
+    leftovers: List<DetectedProvider> = emptyList()
+) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                StepProgress(wizard = wizard, expanded = stepsExpanded, onToggle = onToggleSteps)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = step.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                    step.caption?.let { caption ->
+                        Text(
+                            text = caption,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                step.explanation?.let { explanation ->
+                    Text(
+                        text = explanation,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                notice?.invoke()
+                step.content?.invoke(this)
+                leftovers.forEach { leftover -> LeftoverSection(leftover) }
+                if (step.showsPrivacyLine) {
+                    Text(
+                        text = stringResource(R.string.onboarding_privacy_footer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            step.primary?.let { primary -> StepFooter(primary = primary, secondary = step.secondary) }
+        }
     }
 }
 
+/** "Step 2 of 6 · Module", and the way to open the whole plan under it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StepsSection(wizard: WizardState, expanded: Boolean, onToggle: () -> Unit) {
+private fun StepProgress(wizard: WizardState, expanded: Boolean, onToggle: () -> Unit) {
     val steps = wizard.toSteps()
     val completed = steps.count { it.state == SetupStepState.DONE }
     val currentIndex = steps.indexOfFirst { it.state == SetupStepState.ACTIVE }
@@ -181,7 +214,7 @@ private fun StepsSection(wizard: WizardState, expanded: Boolean, onToggle: () ->
         ) {
             Text(
                 text = summary,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             TextButton(onClick = onToggle) {
@@ -204,104 +237,25 @@ private fun StepsSection(wizard: WizardState, expanded: Boolean, onToggle: () ->
 }
 
 @Composable
-private fun ActionBar(
-    state: OnboardingUiState,
-    callbacks: OnboardingCallbacks,
-    onPasteLink: () -> Unit
-) {
-    val wizard = state.wizard
-    if (wizard.isTransitional()) return
-    val deniedManager = (wizard as? WizardState.RootDenied)?.provider?.let { provider ->
-        provider.managerPackage ?: provider.id.managerPackage()
-    }
-    val primaryLabel = when (wizard) {
-        is WizardState.NoRoot -> stringResource(R.string.onboarding_action_check_again)
-
-        is WizardState.RootDenied -> if (deniedManager != null) {
-            stringResource(R.string.onboarding_action_open_manager)
-        } else {
-            stringResource(R.string.onboarding_action_check_again)
-        }
-
-        is WizardState.ProviderPrep -> stringResource(R.string.onboarding_action_install_metamodule)
-
-        is WizardState.ReadyToInstall -> if (wizard.update) {
-            stringResource(R.string.onboarding_action_update_module)
-        } else {
-            stringResource(R.string.onboarding_action_install_module)
-        }
-
-        is WizardState.InstallFailed -> stringResource(R.string.onboarding_action_retry)
-
-        is WizardState.RebootPending -> stringResource(R.string.onboarding_action_reboot_now)
-
-        is WizardState.Verify -> stringResource(R.string.onboarding_action_verify_now)
-
-        is WizardState.NeedsRuntime -> stringResource(R.string.onboarding_action_grant_permissions)
-
-        is WizardState.NeedsPairing -> stringResource(R.string.onboarding_action_scan)
-
-        WizardState.Ready -> stringResource(R.string.onboarding_action_open_dashboard)
-
-        is WizardState.Doctor, is WizardState.Indeterminate, is WizardState.Conflict ->
-            stringResource(R.string.onboarding_action_check_again)
-
-        WizardState.Checking, is WizardState.Installing, is WizardState.FirstLinkTest -> ""
-    }
-    val primary: (() -> Unit) = when (wizard) {
-        is WizardState.NeedsPairing -> callbacks.onScanQr
-
-        is WizardState.RootDenied -> if (deniedManager != null) {
-            { callbacks.onOpenManager(deniedManager) }
-        } else {
-            callbacks.onPrimary
-        }
-
-        WizardState.Ready -> callbacks.onFinished
-
-        else -> callbacks.onPrimary
-    }
-    val secondary: Pair<String, () -> Unit>? = when (wizard) {
-        is WizardState.RebootPending ->
-            stringResource(R.string.onboarding_action_later) to callbacks.onRebootLater
-
-        is WizardState.RootDenied ->
-            stringResource(R.string.onboarding_action_check_again) to callbacks.onPrimary
-
-        is WizardState.ProviderPrep ->
-            stringResource(R.string.onboarding_action_install_later) to callbacks.onSecondary
-
-        is WizardState.NeedsRuntime ->
-            stringResource(R.string.onboarding_action_allow_background) to callbacks.onSecondary
-
-        is WizardState.NeedsPairing ->
-            stringResource(R.string.onboarding_action_paste_link) to onPasteLink
-
-        is WizardState.Verify ->
-            if (wizard.report?.passed == false) {
-                stringResource(R.string.onboarding_action_open_doctor) to callbacks.onOpenDoctor
-            } else {
-                null
-            }
-
-        is WizardState.Doctor ->
-            stringResource(R.string.onboarding_action_open_doctor) to callbacks.onOpenDoctor
-
-        else -> null
-    }
+private fun StepFooter(primary: StepAction, secondary: StepAction?) {
     Column(modifier = Modifier.fillMaxWidth()) {
         HorizontalDivider()
-        Surface(color = MaterialTheme.colorScheme.surface) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                PrimaryActionButton(label = primaryLabel, onClick = primary)
-                if (secondary != null) {
-                    TextButton(onClick = secondary.second) { Text(secondary.first) }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            PrimaryActionButton(label = primary.label, onClick = primary.onClick)
+            if (secondary != null) {
+                TextButton(
+                    onClick = secondary.onClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text(secondary.label)
                 }
             }
         }

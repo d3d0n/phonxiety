@@ -19,6 +19,7 @@ import com.phonxiety.bridge.root.RootId
 import com.phonxiety.bridge.root.RuntimePermission
 import com.phonxiety.bridge.root.VerifyCheck
 import com.phonxiety.bridge.root.VerifyOutcome
+import com.phonxiety.bridge.root.VerifyReport
 import com.phonxiety.bridge.root.WizardState
 
 internal fun RootId.managerName(): String = when (this) {
@@ -97,7 +98,11 @@ internal fun WizardState.title(): String = stringResource(
 
         is WizardState.InstallFailed -> R.string.onboarding_card_install_failed
 
-        is WizardState.RebootPending -> R.string.onboarding_card_reboot_pending
+        is WizardState.RebootPending -> if (reason == RebootReason.METAMODULE_INSTALL) {
+            R.string.onboarding_reboot_metamodule_title
+        } else {
+            R.string.onboarding_reboot_module_title
+        }
 
         is WizardState.Verify -> R.string.onboarding_card_verify
 
@@ -131,26 +136,13 @@ internal fun WizardState.subtitle(): String? {
     return provider?.providerLabel()
 }
 
-/** The verdict of the checks after the reboot; the card's title already says every other state. */
+/** The verdict of the checks after the reboot, as the word next to its status dot. */
 @Composable
-internal fun WizardState.pillLabel(): String? {
-    val report = (this as? WizardState.Verify)?.report ?: return null
-    return stringResource(
-        if (report.passed) R.string.onboarding_pill_verified else R.string.onboarding_pill_failed
-    )
-}
+internal fun VerifyReport.verdictLabel(): String = stringResource(
+    if (passed) R.string.onboarding_verdict_verified else R.string.onboarding_verdict_failed
+)
 
-internal fun WizardState.pillTone(): StatusTone = if ((this as? WizardState.Verify)?.report?.passed == true) {
-    StatusTone.POSITIVE
-} else {
-    StatusTone.WARNING
-}
-
-/** A state where the screen is already showing what is happening and offers no action. */
-internal fun WizardState.isTransitional(): Boolean = this is WizardState.Checking ||
-    this is WizardState.Installing ||
-    this is WizardState.FirstLinkTest ||
-    (this is WizardState.Verify && report == null)
+internal fun VerifyReport.verdictTone(): StatusTone = if (passed) StatusTone.POSITIVE else StatusTone.WARNING
 
 @Composable
 internal fun WizardState.toSteps(): List<SetupStep> {

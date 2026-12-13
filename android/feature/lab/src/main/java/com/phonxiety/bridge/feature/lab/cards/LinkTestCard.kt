@@ -1,43 +1,39 @@
 package com.phonxiety.bridge.feature.lab.cards
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.phonxiety.bridge.designsystem.LocalPhonxietyType
+import com.phonxiety.bridge.designsystem.LocalStatusColors
 import com.phonxiety.bridge.designsystem.asString
 import com.phonxiety.bridge.designsystem.component.ErrorCard
 import com.phonxiety.bridge.designsystem.component.KeyValueRow
 import com.phonxiety.bridge.designsystem.component.PrimaryActionButton
-import com.phonxiety.bridge.designsystem.component.STACK_AT_FONT_SCALE
 import com.phonxiety.bridge.designsystem.component.Section
-import com.phonxiety.bridge.designsystem.component.StatTile
-import com.phonxiety.bridge.designsystem.component.StatTone
-import com.phonxiety.bridge.designsystem.component.StatusPill
+import com.phonxiety.bridge.designsystem.component.StatusLabel
+import com.phonxiety.bridge.designsystem.component.StatusTone
 import com.phonxiety.bridge.feature.lab.LabCallbacks
-import com.phonxiety.bridge.feature.lab.LatencyPercentileChart
 import com.phonxiety.bridge.feature.lab.LinkTestUi
 import com.phonxiety.bridge.feature.lab.LocalLabClock
+import com.phonxiety.bridge.feature.lab.MILLIS_UNIT
 import com.phonxiety.bridge.feature.lab.R
 import com.phonxiety.bridge.feature.lab.RttHistoryChart
 import com.phonxiety.bridge.feature.lab.codecLabel
 import com.phonxiety.bridge.feature.lab.localTime
 import com.phonxiety.bridge.feature.lab.millisText
 import com.phonxiety.bridge.feature.lab.monoMillis
-import com.phonxiety.bridge.feature.lab.p95Tone
 import com.phonxiety.bridge.feature.lab.percentText
 import com.phonxiety.bridge.feature.lab.rateLabel
 import com.phonxiety.bridge.feature.lab.tone
@@ -45,46 +41,42 @@ import com.phonxiety.bridge.feature.lab.transportLabel
 import com.phonxiety.bridge.feature.lab.verdictLabel
 import com.phonxiety.bridge.model.LinkTestResult
 
+/** The codecs the link test offers; null lets the bridge pick. */
+private val LINK_CODECS: List<String?> = listOf(null, "opus", "pcm")
+
+/** The transports the link test offers, in the daemon's words. */
+private val LINK_TRANSPORTS = listOf("stream", "datagram")
+
+/** How many past runs the history lists as rows; the chart above them draws every stored run. */
+private const val HISTORY_ROWS = 5
+
 @Composable
 internal fun LinkTestCard(link: LinkTestUi, callbacks: LabCallbacks) {
     val seconds = link.seconds.toInt()
-    val durationName = stringResource(R.string.lab_link_duration)
-    val durationState = stringResource(R.string.lab_link_duration_state, seconds)
     Section(
         title = stringResource(R.string.lab_link_title),
-        subtitle = stringResource(R.string.lab_link_subtitle),
-        status = {
-            link.last?.let {
-                StatusPill(label = verdictLabel(it.verdict, it.healthy), tone = it.tone())
-            }
-        }
+        subtitle = stringResource(R.string.lab_link_subtitle)
     ) {
-        WrapRow {
-            CodecChoice(stringResource(R.string.lab_codec_auto), link.codec == null) { callbacks.onLinkCodec(null) }
-            CodecChoice(stringResource(R.string.lab_codec_opus), link.codec == "opus") { callbacks.onLinkCodec("opus") }
-            CodecChoice(stringResource(R.string.lab_codec_pcm), link.codec == "pcm") { callbacks.onLinkCodec("pcm") }
-        }
-        WrapRow {
-            CodecChoice(stringResource(R.string.lab_transport_stream), link.transport == "stream") {
-                callbacks.onLinkTransport("stream")
-            }
-            CodecChoice(stringResource(R.string.lab_transport_datagram), link.transport == "datagram") {
-                callbacks.onLinkTransport("datagram")
-            }
-        }
-        Text(
-            text = "$durationName · $durationState",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        SegmentedChoice(
+            label = stringResource(R.string.lab_link_codec),
+            options = LINK_CODECS,
+            selected = link.codec,
+            onSelect = callbacks.onLinkCodec,
+            optionLabel = { codecLabel(it) }
         )
-        Slider(
+        SegmentedChoice(
+            label = stringResource(R.string.lab_link_transport),
+            options = LINK_TRANSPORTS,
+            selected = link.transport,
+            onSelect = callbacks.onLinkTransport,
+            optionLabel = { transportLabel(it) }
+        )
+        LabeledSlider(
+            name = stringResource(R.string.lab_link_duration),
+            valueText = stringResource(R.string.lab_link_duration_state, seconds),
             value = link.seconds,
             onValueChange = callbacks.onLinkSeconds,
-            valueRange = 1f..30f,
-            modifier = Modifier.semantics {
-                contentDescription = durationName
-                stateDescription = durationState
-            }
+            valueRange = 1f..30f
         )
         PrimaryActionButton(
             label = stringResource(if (link.running) R.string.lab_link_running else R.string.lab_link_run),
@@ -111,112 +103,121 @@ internal fun LinkTestCard(link: LinkTestUi, callbacks: LabCallbacks) {
         }
         link.last?.let { result ->
             HorizontalDivider()
-            LatencyStats(result)
-            LatencyPercentileChart(result.p50, result.p95, result.max)
-            LinkTestDetails(result)
-        }
-        if (link.history.isNotEmpty()) {
-            HorizontalDivider()
-            Text(
-                text = stringResource(R.string.lab_history_title),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.semantics { heading() }
-            )
-            RttHistoryChart(link.history.mapNotNull { it.p95 }.reversed())
-            link.history.take(5).forEach { run -> HistoryRow(run) }
+            LinkResult(result)
         }
     }
 }
 
 /**
- * Four measurements: two per row while a half-width tile still holds its caption, one per row from
- * [STACK_AT_FONT_SCALE], where the p95 caption would otherwise wrap a word or two per line.
+ * Past runs, newest first: the p95 trend with its newest value at the end, then one row per run.
+ * Nothing at all before the first run.
  */
 @Composable
-private fun LatencyStats(result: LinkTestResult) {
-    val stacked = LocalDensity.current.fontScale >= STACK_AT_FONT_SCALE
-    val readings = listOf(
-        LatencyReading(
-            label = stringResource(R.string.lab_stat_median),
-            value = result.p50?.let(::monoMillis) ?: stringResource(R.string.lab_none)
-        ),
-        LatencyReading(
-            label = stringResource(R.string.lab_stat_p95),
-            value = result.p95?.let(::monoMillis) ?: stringResource(R.string.lab_none),
-            tone = result.p95Tone(),
-            caption = stringResource(R.string.lab_stat_p95_caption)
-        ),
-        LatencyReading(
-            label = stringResource(R.string.lab_stat_worst),
-            value = result.max?.let(::monoMillis) ?: stringResource(R.string.lab_none)
-        ),
-        LatencyReading(
-            label = stringResource(R.string.lab_stat_loss),
-            value = result.loss?.let(::percentText) ?: stringResource(R.string.lab_none)
-        )
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (stacked) {
-            readings.forEach { reading ->
-                StatTile(
-                    label = reading.label,
-                    value = reading.value,
-                    mono = true,
-                    tone = reading.tone,
-                    caption = reading.caption,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        } else {
-            readings.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { reading ->
-                        StatTile(
-                            label = reading.label,
-                            value = reading.value,
-                            mono = true,
-                            tone = reading.tone,
-                            caption = reading.caption,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
+internal fun LinkHistorySection(history: List<LinkTestResult>) {
+    if (history.isEmpty()) return
+    Section(title = stringResource(R.string.lab_history_title)) {
+        RttHistoryChart(history.mapNotNull { it.p95 }.reversed())
+        Column {
+            history.take(HISTORY_ROWS).forEach { run -> HistoryRow(run) }
         }
     }
 }
 
-/** One latency measurement, collected before layout so both arrangements draw the same facts. */
-private data class LatencyReading(
-    val label: String,
-    val value: String,
-    val tone: StatTone = StatTone.NEUTRAL,
-    val caption: String? = null
-)
-
+/**
+ * The result of the last run: the p95 as the one large figure, coloured by the verdict, with the
+ * verdict in words under it; every other measurement on its own labelled row.
+ */
 @Composable
-private fun HistoryRow(run: LinkTestResult) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = localTime(run.at, LocalLabClock.current()) ?: stringResource(R.string.lab_none),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
-            )
-            StatusPill(label = verdictLabel(run.verdict, run.healthy), tone = run.tone())
-        }
+private fun LinkResult(result: LinkTestResult) {
+    val none = stringResource(R.string.lab_none)
+    val tone = result.tone()
+    val figureColor = toneColor(tone)
+    val type = LocalPhonxietyType.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+    ) {
         Text(
-            text = stringResource(
-                R.string.lab_history_row,
-                codecLabel(run.codec),
-                run.p95?.let(::millisText) ?: stringResource(R.string.lab_none),
-                run.loss?.let(::percentText) ?: stringResource(R.string.lab_none)
-            ),
-            style = MaterialTheme.typography.bodySmall,
+            text = stringResource(R.string.lab_stat_p95),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row {
+            Text(
+                text = result.p95?.toString() ?: none,
+                style = type.code(MaterialTheme.typography.displayMedium, tabular = true),
+                color = if (result.p95 != null) figureColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline()
+            )
+            if (result.p95 != null) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = MILLIS_UNIT,
+                    style = type.code(MaterialTheme.typography.titleMedium),
+                    color = figureColor,
+                    modifier = Modifier.alignByBaseline()
+                )
+            }
+        }
+        StatusLabel(
+            text = verdictLabel(result.verdict, result.healthy),
+            tone = tone,
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
+        Text(
+            text = stringResource(R.string.lab_stat_p95_caption),
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+    KeyValueRow(
+        label = stringResource(R.string.lab_stat_median),
+        value = result.p50?.let(::monoMillis) ?: none,
+        mono = true
+    )
+    KeyValueRow(
+        label = stringResource(R.string.lab_stat_worst),
+        value = result.max?.let(::monoMillis) ?: none,
+        mono = true
+    )
+    KeyValueRow(
+        label = stringResource(R.string.lab_stat_loss),
+        value = result.loss?.let(::percentText) ?: none,
+        mono = true
+    )
+    LinkTestDetails(result)
+}
+
+/** The verdict's colour for a figure: the tone's text colour, so it reads on the page background. */
+@Composable
+private fun toneColor(tone: StatusTone): Color {
+    val status = LocalStatusColors.current
+    return when (tone) {
+        StatusTone.POSITIVE -> status.positive.content
+        StatusTone.WARNING -> status.warning.content
+        StatusTone.NEGATIVE -> status.negative.content
+        StatusTone.NEUTRAL -> MaterialTheme.colorScheme.onSurface
+        StatusTone.ACCENT -> status.accent.content
+    }
+}
+
+/** One past run: when as the headline, codec, p95 and loss under it, the verdict at the end. */
+@Composable
+private fun HistoryRow(run: LinkTestResult) {
+    val none = stringResource(R.string.lab_none)
+    val p95 = run.p95?.let(::millisText) ?: none
+    val loss = run.loss?.let(::percentText) ?: none
+    ResultRow(
+        headline = localTime(run.at, LocalLabClock.current()) ?: none,
+        supporting = monoValues(
+            stringResource(R.string.lab_history_row, codecLabel(run.codec), p95, loss),
+            p95,
+            loss
+        ),
+        status = verdictLabel(run.verdict, run.healthy),
+        tone = run.tone()
+    )
 }
 
 /** Each measured fact on its own labelled row, so no value travels without its name. */

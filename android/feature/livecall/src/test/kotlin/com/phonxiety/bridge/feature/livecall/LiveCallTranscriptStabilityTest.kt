@@ -84,7 +84,7 @@ class LiveCallTranscriptStabilityTest {
             }
         }
 
-        // Park the list on the first partial: heading 0, turns 1..10, the anchor at 11. The other
+        // Park the list on the first partial: caption line 0, turns 1..10, the anchor at 11. The other
         // speaker's partial sits under it, and the turns below give the list enough content to
         // scroll the anchor to the top of the viewport.
         val anchorIndex = 1 + turns.size

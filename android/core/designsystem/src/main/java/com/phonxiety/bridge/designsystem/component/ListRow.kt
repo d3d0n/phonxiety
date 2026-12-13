@@ -23,10 +23,11 @@ import com.phonxiety.bridge.designsystem.LocalPhonxietyType
 
 /**
  * One row of a flat section: an optional leading slot, a headline with an optional supporting
- * line, an optional value at the end ([valueMono] for numbers and identifiers, with tabular
- * figures), and an optional trailing slot. With [onClick] the whole row is one button and, unless a
- * trailing slot is given, ends in a chevron. At [STACK_AT_FONT_SCALE] and above the value drops
- * under the headline so neither is squeezed.
+ * line ([supportingMono] when that line is a version, an address or an identifier), an optional
+ * value at the end ([valueMono] for numbers and identifiers, with tabular figures), and an optional
+ * trailing slot. With [onClick] the whole row is one button and, unless a trailing slot is given,
+ * ends in a chevron. At [STACK_AT_FONT_SCALE] and above the value drops under the headline so
+ * neither is squeezed.
  */
 @Composable
 fun ListRow(
@@ -38,11 +39,15 @@ fun ListRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    supportingMono: Boolean = false
 ) {
     val stacked = LocalDensity.current.fontScale >= STACK_AT_FONT_SCALE
     val valueStyle = MaterialTheme.typography.bodyMedium.let { style ->
         if (valueMono) LocalPhonxietyType.current.code(style, tabular = true) else style
+    }
+    val supportingStyle = MaterialTheme.typography.bodyMedium.let { style ->
+        if (supportingMono) LocalPhonxietyType.current.code(style, tabular = true) else style
     }
     val variant = MaterialTheme.colorScheme.onSurfaceVariant
     val click = if (onClick != null) {
@@ -63,7 +68,7 @@ fun ListRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(text = headline, style = MaterialTheme.typography.bodyLarge)
             if (supporting != null) {
-                Text(text = supporting, style = MaterialTheme.typography.bodyMedium, color = variant)
+                Text(text = supporting, style = supportingStyle, color = variant)
             }
             if (stacked && value != null) {
                 Text(text = value, style = valueStyle, color = variant)

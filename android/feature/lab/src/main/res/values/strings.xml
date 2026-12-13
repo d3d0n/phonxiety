@@ -12,6 +12,7 @@
     <!-- Link test -->
     <string name="lab_link_title">Link test</string>
     <string name="lab_link_subtitle">Frames sized like a real call, both ways.</string>
+    <string name="lab_link_codec">Codec</string>
     <string name="lab_codec_auto">Auto</string>
     <string name="lab_codec_opus">Opus</string>
     <string name="lab_codec_pcm">PCM</string>
@@ -39,8 +40,6 @@
     <string name="lab_verdict_good">Good</string>
     <string name="lab_verdict_poor">Poor</string>
     <string name="lab_verdict_failed">Failed</string>
-    <string name="lab_chart_caption">%1$s %2$s</string>
-    <string name="lab_chart_description">Median %1$s, p95 %2$s, worst %3$s</string>
     <string name="lab_history_chart_description">p95 of recent runs, newest %1$s</string>
 
     <!-- Path probe -->
@@ -126,6 +125,7 @@
 
     <!-- Test call result -->
     <string name="lab_test_result_title">Test call result</string>
+    <string name="lab_test_result_outcome">Outcome</string>
     <string name="lab_test_result_duration">Duration</string>
     <string name="lab_test_result_codec">Codec</string>
     <string name="lab_test_result_waiting">Reading the call record…</string>
@@ -169,6 +169,7 @@
     <!-- App log -->
     <string name="lab_log_title">App log</string>
     <string name="lab_log_filter">Filter</string>
+    <string name="lab_log_level">Level</string>
     <string name="lab_log_copy">Copy log</string>
     <string name="lab_log_export">Export log</string>
     <string name="lab_log_writing">Writing…</string>

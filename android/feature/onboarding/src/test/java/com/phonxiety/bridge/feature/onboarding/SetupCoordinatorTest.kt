@@ -170,6 +170,28 @@ class SetupCoordinatorTest {
     }
 
     @Test
+    fun anAnswerToOnePermissionOpensNoOtherDialog() = runTest {
+        backend.detection = RootDetection(SuStatus.GRANTED, listOf(MAGISK))
+        backend.module = ModuleState.Enabled("0.3.0", 3)
+        backend.verify = PASSED
+        permissions.missingState = mutableListOf(RuntimePermission.RECORD_AUDIO, RuntimePermission.ACCESS_LOCAL_NETWORK)
+        pairing.pairedState.value = false
+        coordinator.start()
+        hosts.clear()
+
+        permissions.missingState = mutableListOf(RuntimePermission.ACCESS_LOCAL_NETWORK)
+        coordinator.onPermissionAnswered()
+
+        val runtime = coordinator.wizard.value as WizardState.NeedsRuntime
+        assertEquals(listOf(RuntimePermission.ACCESS_LOCAL_NETWORK), runtime.missing)
+        assertTrue(hosts.isEmpty())
+
+        permissions.missingState = mutableListOf()
+        coordinator.onPermissionAnswered()
+        assertTrue(coordinator.wizard.value is WizardState.NeedsPairing)
+    }
+
+    @Test
     fun permissionsThenPairingThenLinkTest() = runTest {
         backend.detection = RootDetection(SuStatus.GRANTED, listOf(MAGISK))
         backend.module = ModuleState.Enabled("0.3.0", 3)
