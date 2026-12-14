@@ -35,6 +35,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.phonxiety.bridge.designsystem.PhonxietyTheme
 import com.phonxiety.bridge.designsystem.UiText
@@ -641,13 +642,22 @@ class LiveCallScreenshotTest {
     /** The sheet's frame names its pane after its title. */
     private fun sheetTitled(title: String): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, title)
 
-    /** A sheet is its own window: the capture and the gate run on the sheet, not on the screen. */
+    /**
+     * A sheet is its own window: the capture and the gate run on the sheet, not on the screen. The
+     * capture still holds the screen under the scrim, where blending rounds a few dozen pixels
+     * differently between a Mac and the Linux runner (26 of 3.3 million), so it allows that much.
+     */
     private fun renderSheet(name: String, control: String, content: () -> Unit) {
         content()
         openControl(control)
         composeRule.pinAnimationFrame()
         val sheet = composeRule.onNode(sheetTitled(control))
-        sheet.captureRoboImage("src/test/screenshots/live_call_$name.png")
+        sheet.captureRoboImage(
+            filePath = "src/test/screenshots/live_call_$name.png",
+            roborazziOptions = RoborazziOptions(
+                compareOptions = RoborazziOptions.CompareOptions(changeThreshold = SCRIM_TOLERANCE)
+            )
+        )
         sheet.assertAccessible()
     }
 
@@ -718,6 +728,9 @@ class LiveCallScreenshotTest {
 
 /** A call that has been going for a minute, with all three surfaces of the screen occupied. */
 private const val UNCONFIRMED_REASON = "hangup_unconfirmed: the phone did not answer"
+
+/** The share of a sheet capture's pixels that may differ: about 330 of 3.3 million. */
+private const val SCRIM_TOLERANCE = 0.0001f
 
 /** A voice backend that honours every control, as a fully featured daemon reports one. */
 private val ALL_CONTROLS = LiveControls(
