@@ -46,6 +46,12 @@ It has been tested on exactly one Mac and one Pixel 6a, and the phone has to be 
 > [!WARNING]
 > These are real calls. They go out from your number, your carrier bills you for them, and a real person picks up and talks to a machine. Every connected call is recorded, and nothing on the call says so. Check whether that is legal where you and the other person are.
 
+<p align="center">
+  <img src="docs/brand/social/readme-screens.png" alt="The phone app: the link to the computer, a call in progress with its transcript, the call history, and one call's record" width="100%">
+</p>
+
+The phone app shows the link to your computer, the call while it runs, and every call afterwards. You never have to open it for a call to happen.
+
 ## What a call looks like
 
 You write a brief: who to call, what to get, what not to agree to. The rest happens without you. These three are real calls from testing, with the author on a second phone playing the other side.
