@@ -1,4 +1,4 @@
-# Phonxiety bridge, next release
+# Phonxiety bridge 0.6.0
 
 ## Calls
 
